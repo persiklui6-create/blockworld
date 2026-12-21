@@ -41,7 +41,9 @@ for(let i=0;i<cloudClusterCount;i++){
 }
 cloudMesh.instanceMatrix.needsUpdate=true;cloudLayer.add(cloudMesh);
 renderer.shadowMap.enabled=gameSettings.shadows;renderer.shadowMap.autoUpdate=true;renderer.shadowMap.needsUpdate=true;sun.castShadow=gameSettings.shadows;scene.fog.density=.11/gameSettings.renderDistance;
+const pixelTextureCache=new Map();
 function pixelTexture(type,face="side"){
+ const cacheKey=type+":"+face;if(pixelTextureCache.has(cacheKey))return pixelTextureCache.get(cacheKey);
  const canvas=document.createElement("canvas");canvas.width=canvas.height=32;
  const ctx=canvas.getContext("2d",{alpha:false});
  const pixel=(x,y,c,w=1,h=1)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
@@ -120,7 +122,7 @@ function pixelTexture(type,face="side"){
  }
  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
  tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestMipmapNearestFilter;tex.generateMipmaps=true;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
- return tex;
+ pixelTextureCache.set(cacheKey,tex);return tex;
 }
 function blockMat(type,face){return new THREE.MeshLambertMaterial({map:pixelTexture(type,face),color:0xffffff})}
 const mats={
