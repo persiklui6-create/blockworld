@@ -48,3 +48,32 @@
   #joystick{display:block!important;width:84px;height:84px}
   #hotbar #inventoryBtn{width:43px;height:43px;min-width:43px;font-size:18px}
 }
+
+
+/* 8.6: force touch joystick in landscape; put inventory panel beside the hotbar */
+@media (pointer:coarse) {
+  #joystick { display:block !important; }
+}
+@media screen and (orientation:landscape) and (max-height:600px) {
+  #mobileControls { display:block !important; }
+  #joystick {
+    display:block !important;
+    position:absolute;
+    left:max(14px,env(safe-area-inset-left));
+    bottom:50%;
+    transform:translateY(50%);
+  }
+  #inventoryPanel {
+    left:auto;
+    right:max(12px,env(safe-area-inset-right));
+    top:50%;
+    transform:translateY(-50%);
+    width:min(300px,34vw);
+    max-height:86dvh;
+    overflow:auto;
+  }
+}
+@media screen and (orientation:landscape) and (max-height:420px) {
+  #inventoryPanel { width:min(270px,32vw); padding:8px; }
+  #inventoryGrid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
