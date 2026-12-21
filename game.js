@@ -232,12 +232,12 @@ function buildMeshesNear(centerX,centerZ){
  const types=["grass","dirt","stone","wood","sand","snow","leaf","coal","iron","copper","gold","diamond","furnace","water","flower_red","flower_yellow","flower_blue","tall_grass","planks","crafting_table","obsidian","netherrack","portal","lava"],groups=Object.fromEntries(types.map(t=>[t,[]]));
  for(let x=minX;x<=maxX;x++)for(let z=minZ;z<=maxZ;z++)for(let y=-40;y<=180;y++){
   const k=key(x,y,z),type=world.get(k);if(!type||!groups[type])continue;
-  if(type==="water"){if(world.get(key(x,y+1,z))!=="water")groups.water.push(k);continue}
+  if(type==="water"){if([key(x+1,y,z),key(x-1,y,z),key(x,y+1,z),key(x,y-1,z),key(x,y,z+1),key(x,y,z-1)].some(n=>world.get(n)!=="water"))groups.water.push(k);continue}
   let visible=false;for(const nk of [key(x+1,y,z),key(x-1,y,z),key(x,y+1,z),key(x,y-1,z),key(x,y,z+1),key(x,y,z-1)]){const q=world.get(nk),plant=q&&(q.startsWith("flower_")||q==="tall_grass");if(!q||plant||q==="leaf"||q==="water"){visible=true;break}}
   if(visible)groups[type].push(k);
  }
- for(const type of types){const entries=groups[type];if(!entries.length)continue;const plant=!!flowerGeometries[type],water=type==="water";const mesh=new THREE.InstancedMesh(water?waterSurfaceGeometry:plant?flowerGeometries[type]:cube,water?mats.water:plant?plantMaterial:mats[type],entries.length);mesh.castShadow=!water&&!plant;mesh.receiveShadow=!water&&!plant;mesh.userData.keys=entries;
-  for(let i=0;i<entries.length;i++){const [x,y,z]=entries[i].split(",").map(Number);dummy.position.set(x,water?y+.495:y,z);dummy.scale.set(1,1,1);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);meshIndex.set(entries[i],{mesh,index:i})}
+ for(const type of types){const entries=groups[type];if(!entries.length)continue;const plant=!!flowerGeometries[type],water=type==="water";const mesh=new THREE.InstancedMesh(plant?flowerGeometries[type]:cube,water?mats.water:plant?plantMaterial:mats[type],entries.length);mesh.castShadow=!water&&!plant;mesh.receiveShadow=!water&&!plant;mesh.userData.keys=entries;
+  for(let i=0;i<entries.length;i++){const [x,y,z]=entries[i].split(",").map(Number);dummy.position.set(x,y,z);dummy.scale.set(1,1,1);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);meshIndex.set(entries[i],{mesh,index:i})}
   mesh.instanceMatrix.needsUpdate=true;scene.add(mesh);mesh.userData.activeCount=entries.length;localPatchMeshes.add(mesh);
  }
 }
