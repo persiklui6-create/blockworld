@@ -1,72 +1,31 @@
 (()=>{'use strict';
-const $=id=>document.getElementById(id);
-const money=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
-const letters=['А','В','Е','К','М','Н','О','Р','С','Т','У','Х'];
-const rarities=[
- {id:'common',name:'Обычный',chance:45,color:'#a6b0bd',mult:1},
- {id:'uncommon',name:'Необычный',chance:28,color:'#68c995',mult:1.5},
- {id:'rare',name:'Редкий',chance:16,color:'#62a8ed',mult:3.2},
- {id:'epic',name:'Эпический',chance:7.5,color:'#b18af1',mult:8},
- {id:'legendary',name:'Легендарный',chance:2.8,color:'#e8b858',mult:25},
- {id:'mythic',name:'Мифический',chance:.7,color:'#f06f82',mult:100}
-];
-const specials=[
- {n:'А777АА',r:'777',rarity:'legendary',title:'Тройная семёрка',desc:'Три семёрки — классика красивых номеров.',value:777000},
- {n:'А001АА',r:'001',rarity:'epic',title:'Первый номер',desc:'Аккуратная единица и зеркальные буквы.',value:120000},
- {n:'А111АА',r:'111',rarity:'epic',title:'Три единицы',desc:'Чистая повторяющаяся комбинация.',value:145000},
- {n:'А888АА',r:'888',rarity:'legendary',title:'Три восьмёрки',desc:'Очень редкая и эффектная комбинация.',value:888000},
- {n:'А999АА',r:'999',rarity:'legendary',title:'Последний рубеж',desc:'Три девятки — номер коллекционного уровня.',value:999000},
- {n:'А007АА',r:'007',rarity:'rare',title:'Агент 007',desc:'Знаменитая комбинация для ценителей.',value:68000},
- {n:'А100АА',r:'100',rarity:'rare',title:'Сотня',desc:'Круглое число и одинаковые буквы.',value:52000},
- {n:'А555АА',r:'555',rarity:'epic',title:'Тройной повтор',desc:'Повтор цифр выглядит особенно чисто.',value:155000},
- {n:'А123АА',r:'123',rarity:'rare',title:'По порядку',desc:'Последовательность, которую легко запомнить.',value:42000},
- {n:'А000АА',r:'000',rarity:'mythic',title:'Абсолютный ноль',desc:'Практически невозможная комбинация.',value:2500000}
-];
-let state={balance:25000,owned:[],pending:null,spinning:false};
-try{const saved=JSON.parse(localStorage.getItem('nomer_save_v1'));if(saved&&typeof saved.balance==='number'&&Array.isArray(saved.owned))state={...state,...saved,pending:null,spinning:false}}catch(e){}
-function save(){localStorage.setItem('nomer_save_v1',JSON.stringify({balance:state.balance,owned:state.owned}))}
+const $=id=>document.getElementById(id),money=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
+const letters=['А','В','Е','К','М','Н','О','Р','С','Т','У','Х'],regions=['01','02','03','04','05','06','07','08','09','10','11','12','13','14','15','16','17','18','19','21','22','23','24','25','26','27','28','29','30','31','32','33','34','35','36','37','38','39','40','41','42','43','44','45','46','47','48','49','50','51','52','53','54','55','56','57','58','59','60','61','62','63','64','65','66','67','68','69','70','71','72','73','74','75','76','77','78','79','86','87','89','90','97','99','102','116','123','124','125','134','136','138','142','150','152','154','159','161','163','164','173','174','177','178','186','190','196','197','199','777','790','797','799'];
+const rarities=[{id:'common',name:'Обычный',color:'#a6b0bd'},{id:'uncommon',name:'Необычный',color:'#68c995'},{id:'rare',name:'Редкий',color:'#62a8ed'},{id:'epic',name:'Эпический',color:'#b18af1'},{id:'legendary',name:'Легендарный',color:'#e8b858'},{id:'mythic',name:'Мифический',color:'#f06f82'}];
+let state={balance:25000,owned:[],pending:null,busy:false,parts:{digit:'1',letter1:'А',letter2:'А',letter3:'А',tail1:'1',tail2:'1',region:'77'}};
+try{const s=JSON.parse(localStorage.getItem('nomer_save_v2'));if(s&&typeof s.balance==='number'&&Array.isArray(s.owned))state={...state,...s,pending:null,busy:false}}catch(e){}
+function save(){localStorage.setItem('nomer_save_v2',JSON.stringify({balance:state.balance,owned:state.owned}))}
 function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2100)}
-function drawPlate(root,num,region){root.querySelector('strong').textContent=num;root.querySelector('.plate-main span').textContent=region}
-function weightedRarity(){let x=Math.random()*100;for(const r of rarities){x-=r.chance;if(x<=0)return r}return rarities[0]}
-function randomNumber(rarity){
- const specialPool=specials.filter(s=>s.rarity===rarity.id);
- if(specialPool.length&&Math.random()<(rarity.id==='mythic'?.72:rarity.id==='legendary'?.5:.2)){const s=specialPool[Math.floor(Math.random()*specialPool.length)];return {...s,id:crypto.randomUUID?.()||String(Date.now()+Math.random()),rarityName:rarity.name}}
- let a=letters[Math.floor(Math.random()*letters.length)],b=letters[Math.floor(Math.random()*letters.length)],c=letters[Math.floor(Math.random()*letters.length)];
- let digits=String(Math.floor(Math.random()*1000)).padStart(3,'0'),region=['77','97','99','177','197','777','799','50','150','750','78','178'][Math.floor(Math.random()*12)];
- let sameLetters=a===b&&b===c,sameDigits=/^(\d)\1{2}$/.test(digits),mirror=digits[0]===digits[2],sequence=['123','234','345','456','567','678','789','321','432','543','654','765','876','987'].includes(digits),zero=digits==='000';
- let title='Стандартная комбинация',desc='Обычный номер без редких повторов.',base=1200;
- if(rarity.id==='uncommon'){title=sameLetters?'Одинаковые буквы':'Интересная комбинация';desc='Запоминается лучше стандартного номера.';base=2500}
- if(rarity.id==='rare'){title=sequence?'Числа по порядку':mirror?'Зеркальные цифры':'Красивый рисунок';desc='Удачное сочетание цифр и букв.';base=9000}
- if(rarity.id==='epic'){title=sameLetters?'Три одинаковые буквы':'Особенный номер';desc='Редкая комбинация с заметным рисунком.';base=26000}
- if(rarity.id==='legendary'){title='Коллекционный номер';desc='Очень редкое сочетание символов.';base=95000}
- if(rarity.id==='mythic'){title='Эксклюзив';desc='Фантастическая удача — номер почти не встречается.';base=400000}
- if(sameDigits){title='Тройной повтор';base*=4}if(sameLetters){base*=2.5}if(sequence){base*=2.2}
- let value=Math.round(base*rarity.mult*(.75+Math.random()*.5));
- return {id:crypto.randomUUID?.()||String(Date.now()+Math.random()),n:a+digits+b+c,r:region,rarity:rarity.id,rarityName:rarity.name,title,desc,value};
-}
-function generate(){const rar=weightedRarity();return randomNumber(rar)}
-function update(){
- $('balance').textContent=money(state.balance);$('ownedCount').textContent=state.owned.length;
- const best=state.owned.reduce((m,x)=>Math.max(m,x.value),0);$('bestValue').textContent=best?money(best):'—';
- $('collectionTotal').textContent=state.owned.length+' '+(state.owned.length===1?'номер':state.owned.length<5?'номера':'номеров');
- $('collectionGrid').innerHTML='';
- if(!state.owned.length){$('collectionGrid').innerHTML='<div class="empty"><span>№</span><b>Здесь пока пусто</b><small>Выиграй первый номер в рулетке</small></div>';return}
- [...state.owned].sort((a,b)=>b.value-a.value).forEach(item=>{
- const el=document.createElement('div');el.className='item '+item.rarity+'-item';
- el.innerHTML='<div class="plate"><div class="flag"><i></i><i></i><i></i></div><div class="plate-main"><strong></strong><span></span></div><div class="plate-caption">RUS</div></div><div class="item-meta"><b></b><small></small><button>Продать за '+money(item.value)+'</button></div>';
- drawPlate(el,item.n,item.r);el.querySelector('.item-meta b').textContent=item.title;el.querySelector('.item-meta small').textContent=item.rarityName+' · '+money(item.value);
- el.querySelector('button').addEventListener('click',()=>{state.balance+=item.value;state.owned=state.owned.filter(x=>x.id!==item.id);save();update();toast('Продано за '+money(item.value))});$('collectionGrid').appendChild(el);
- });
-}
-function showResult(item){state.pending=item;drawPlate($('wonPlate'),item.n,item.r);$('wonRarity').textContent=item.rarityName.toUpperCase();$('wonRarity').style.color=rarities.find(x=>x.id===item.rarity).color;$('wonTitle').textContent=item.title;$('wonDescription').textContent=item.desc;$('wonPrice').textContent=money(item.value);$('result').classList.remove('hidden');$('result').scrollIntoView({behavior:'smooth',block:'nearest'})}
-$('spinBtn').addEventListener('click',()=>{
- if(state.spinning)return;if(state.balance<1500){toast('Не хватает денег на крутку');return}
- state.balance-=1500;state.spinning=true;state.pending=null;$('result').classList.add('hidden');$('spinBtn').disabled=true;$('rollStatus').textContent='Рулетка набирает скорость…';update();
- const final=generate(),roulette=$('roulette');roulette.style.transition='none';roulette.style.transform='rotate(0deg)';void roulette.offsetWidth;roulette.style.transition='transform 4.1s cubic-bezier(.08,.72,.12,1)';roulette.style.transform='rotate('+(1440+Math.random()*720+Math.random()*360)+'deg)';
- let ticks=0;const ticker=setInterval(()=>{const fake=generate();drawPlate(roulette,fake.n,fake.r);ticks++},90);
- setTimeout(()=>{clearInterval(ticker);drawPlate(roulette,final.n,final.r);state.spinning=false;$('spinBtn').disabled=false;$('rollStatus').textContent='Есть результат!';save();update();showResult(final)},4200);
-});
+function format(p){return p.digit+' '+p.letter1+p.letter2+p.letter3+' '+p.tail1+p.tail2}
+function draw(root,p){const els=root.querySelectorAll('[data-part]');els.forEach(e=>{e.textContent=p[e.dataset.part]})}
+function rarityFor(p){const digits=p.digit+p.tail1+p.tail2,lets=p.letter1+p.letter2+p.letter3;let score=0,why=[];
+if(/^([0-9])\1\1$/.test(digits)){score+=5;why.push('три одинаковые цифры')}
+else if(p.tail1===p.tail2){score+=1.3;why.push('повтор цифр')}
+if(lets[0]===lets[1]&&lets[1]===lets[2]){score+=4;why.push('три одинаковые буквы')}
+else if(lets[0]===lets[1]||lets[1]===lets[2]||lets[0]===lets[2]){score+=1.2;why.push('повтор букв')}
+if(p.digit==='1'&&p.tail1==='1'&&p.tail2==='1'){score+=1.5;why.push('единицы')}
+if(['77','777','97','99','177','199','777','799'].includes(p.region)){score+=1.2;why.push('популярный регион')}
+if(digits==='777'||digits==='888'||digits==='999'){score+=2.5}
+let idx=score>=8?5:score>=6?4:score>=4?3:score>=2.2?2:score>=1?1:0;const r=rarities[idx];
+const value=Math.round([1800,4200,12000,45000,180000,750000][idx]*(1+score*.12)*(p.region==='777'?1.5:1));
+return {rarity:r.id,rarityName:r.name,value,title:why.length?why.slice(0,2).map(x=>x[0].toUpperCase()+x.slice(1)).join(' · '):'Стандартная комбинация',desc:why.length?'Редкость: '+why.join(', ')+'.':'Обычный номер без редких повторов.'}}
+function randomPart(key){if(key.startsWith('letter'))return letters[Math.floor(Math.random()*letters.length)];if(key==='region')return regions[Math.floor(Math.random()*regions.length)];return String(Math.floor(Math.random()*10))}
+function update(){ $('balance').textContent=money(state.balance);$('ownedCount').textContent=state.owned.length;const best=state.owned.reduce((m,x)=>Math.max(m,x.value),0);$('bestValue').textContent=best?money(best):'—';$('collectionTotal').textContent=state.owned.length+' '+(state.owned.length===1?'номер':state.owned.length<5?'номера':'номеров');$('collectionGrid').innerHTML='';if(!state.owned.length){$('collectionGrid').innerHTML='<div class="empty"><span>№</span><b>Здесь пока пусто</b><small>Собери первый номер</small></div>';return}
+[...state.owned].sort((a,b)=>b.value-a.value).forEach(item=>{const el=document.createElement('div');el.className='item '+item.rarity+'-item';el.innerHTML='<div class="plate"><div class="flag"><i></i><i></i><i></i></div><div class="plate-main"><span class="part"></span><span class="part"></span><span class="part"></span><span class="part"></span><span class="part"></span><span class="part"></span><span class="region-part"></span></div><div class="plate-caption">RUS</div></div><div class="item-meta"><b></b><small></small><button>Продать за '+money(item.value)+'</button></div>';const p=item.parts;draw(el,p);el.querySelector('.item-meta b').textContent=format(p);el.querySelector('.item-meta small').textContent=item.rarityName+' · '+money(item.value);el.querySelector('button').addEventListener('click',()=>{state.balance+=item.value;state.owned=state.owned.filter(x=>x.id!==item.id);save();update();toast('Продано за '+money(item.value))});$('collectionGrid').appendChild(el)})}
+function showResult(item){state.pending=item;draw($('wonPlate'),item.parts);$('wonRarity').textContent=item.rarityName.toUpperCase();$('wonRarity').style.color=rarities.find(x=>x.id===item.rarity).color;$('wonTitle').textContent=item.title;$('wonDescription').textContent=item.desc;$('wonPrice').textContent=money(item.value);$('result').classList.remove('hidden');$('result').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function build(){if(state.busy)return;if(state.balance<1500){toast('Не хватает денег');return}state.balance-=1500;state.busy=true;state.pending=null;$('result').classList.add('hidden');$('spinBtn').disabled=true;$('rollStatus').textContent='Подбираем каждую позицию отдельно…';update();const keys=['digit','letter1','letter2','letter3','tail1','tail2','region'],final={};let completed=0;keys.forEach((key,i)=>{const el=document.querySelector('[data-part="'+key+'"]');el.classList.add('rolling');const duration=650+i*190;const timer=setInterval(()=>{el.textContent=randomPart(key)},55);setTimeout(()=>{clearInterval(timer);const val=randomPart(key);final[key]=val;state.parts[key]=val;el.textContent=val;el.classList.remove('rolling');completed++;if(completed===keys.length){const meta=rarityFor(final),item={id:String(Date.now())+Math.random(),parts:final,...meta};state.busy=false;$('spinBtn').disabled=false;$('rollStatus').textContent='Готово — все части выбраны отдельно';save();update();showResult(item)}},duration)})}
+$('spinBtn').addEventListener('click',build);
 $('keepBtn').addEventListener('click',()=>{if(!state.pending)return;state.owned.push(state.pending);state.pending=null;save();update();$('result').classList.add('hidden');toast('Номер добавлен в коллекцию')});
-$('sellBtn').addEventListener('click',()=>{if(!state.pending)return;state.balance+=state.pending.value;const v=state.pending.value;state.pending=null;save();update();$('result').classList.add('hidden');toast('Продано за '+money(v))});
-update();drawPlate($('roulette'),'А000АА','77');
+$('sellBtn').addEventListener('click',()=>{if(!state.pending)return;const v=state.pending.value;state.balance+=v;state.pending=null;save();update();$('result').classList.add('hidden');toast('Продано за '+money(v))});
+draw($('buildPlate'),state.parts);update();
 })();
