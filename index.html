@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
 <title>Blockworld 11.0</title>
-<link rel="stylesheet" href="style.css?v=11.2">
+<link rel="stylesheet" href="style.css?v=11.3">
 </head>
 <body>
 <div id="game"></div>
@@ -69,13 +69,14 @@
     <div class="actions">
       <button id="jumpBtn" aria-label="Прыжок">↑</button>
       <button id="sprintBtn" aria-label="Бег">⇢</button>
+      <button id="attackBtn" aria-label="Удар" title="Ударить моба">⚔</button>
     </div>
   </div>
   <div id="flyControls" class="hidden">
     <button id="flyUpBtn">▲</button><button id="flyDownBtn">▼</button>
   </div>
 </div>
-<script type="module" src="game.js?v=11.2"></script>
+<script type="module" src="game.js?v=11.3"></script>
 <script>
 if ("serviceWorker" in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
@@ -85,7 +86,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./service-worker.js?v=11.2", {scope:"./"});
+      const reg = await navigator.serviceWorker.register("./service-worker.js?v=11.3", {scope:"./"});
       reg.update();
       document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update(); });
     } catch (err) { console.warn("Blockworld update check failed", err); }
