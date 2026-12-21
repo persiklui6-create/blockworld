@@ -224,3 +224,6 @@
 
 /* 12.8: desktop inventory drag cursor */
 #dragGhost{position:fixed;z-index:99999;display:none;align-items:center;gap:8px;max-width:180px;padding:7px 10px;border:1px solid #ffffff70;border-radius:9px;background:#17251feF;color:#fff;box-shadow:0 5px 18px #0009;pointer-events:none;transform:translate(-35%,-50%);font-size:12px;font-weight:700;white-space:nowrap}#dragGhost svg{width:30px;height:30px;flex:none}#dragGhost .itemSwatch{width:26px;height:26px}
+
+#eatBtn{color:#ffd38b!important;border-color:#e9b96b88!important}
+#dropBtn{color:#f2d8c5!important;border-color:#d9bba688!important}
