@@ -311,6 +311,7 @@ function tree(x,z,h,biome="forest"){
   for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++)for(let dy=tall-2;dy<=tall+1;dy++)if(Math.abs(dx)+Math.abs(dz)+(dy===tall+1?1:0)<=3)put(x+dx,h+dy,z+dz,"leaf");
  }
 }
+const villageSpawnPoints=[];
 function* generateChunkSteps(cx,cz){
  const id=chunkKey(cx,cz);if(loadedChunks.has(id))return false;generatingWorld=true;
  const startX=cx*CHUNK_SIZE,startZ=cz*CHUNK_SIZE,sea=3;
@@ -367,36 +368,38 @@ function* generateChunkSteps(cx,cz){
  }
  // Deterministic village placement, restricted to flat plains and desert chunks.
  const villageRoll=hash2(cx*37+911,cz*53-417),villageX=startX+8,villageZ=startZ+8,villageBiome=biomeAt(villageX,villageZ);
- if(villageRoll>.925&&(villageBiome==="plains"||villageBiome==="desert")&&Math.abs(terrain(villageX,villageZ,villageBiome)-terrain(villageX+5,villageZ-4,villageBiome))<3){
+ if(villageRoll>.86&&(villageBiome==="plains"||villageBiome==="desert")&&Math.abs(terrain(villageX,villageZ,villageBiome)-terrain(villageX+5,villageZ-4,villageBiome))<3){
   const base=Math.round(terrain(villageX,villageZ,villageBiome)),desert=villageBiome==="desert",ground=desert?"sand":"grass",wall=desert?"sand":"planks",roof=desert?"brick":"wood";
   const vp=(x,y,z,t)=>{if(x<startX+1||x>=startX+CHUNK_SIZE-1||z<startZ+1||z>=startZ+CHUNK_SIZE-1)return;const k=key(x,y,z);if(t===null)world.delete(k);else put(x,y,z,t)};
-  // Level the central village plot and clear trees and plants.
-  for(let x=villageX-6;x<=villageX+6;x++)for(let z=villageZ-6;z<=villageZ+6;z++){
+  for(let x=villageX-7;x<=villageX+7;x++)for(let z=villageZ-7;z<=villageZ+7;z++){
    const h=Math.round(terrain(x,z,villageBiome));for(let y=base+1;y<=h+9;y++)world.delete(key(x,y,z));
    for(let y=base-2;y<=base;y++)vp(x,y,z,y===base?ground:"stone");
   }
-  // Gravel/sand paths connect the four homes to the central well.
-  for(let i=-6;i<=6;i++)for(let w=-1;w<=1;w++){vp(villageX+i,base+1,villageZ+w,desert?"sand":"gravel");vp(villageX+w,base+1,villageZ+i,desert?"sand":"gravel")}
-  function villageHouse(hx,hz,w,d){
-   const x0=hx-Math.floor(w/2),z0=hz-Math.floor(d/2),y=base+1;
-   for(let x=x0;x<x0+w;x++)for(let z=z0;z<z0+d;z++){
-    vp(x,y,z,"stone");
-    for(let yy=y+1;yy<=y+3;yy++)for(let xx=x0;xx<x0+w;xx++){
-     const edge=xx===x0||xx===x0+w-1||z===z0||z===z0+d-1;
-     if(!edge){vp(xx,yy,z,null);continue}
-     const door=z===z0&&xx===hx&&yy<=y+2;
-     const window=yy===y+2&&(xx===x0||xx===x0+w-1);
-     vp(xx,yy,z,door?null:window?"glass":wall);
+  for(let n=-6;n<=6;n++)for(let w=-1;w<=1;w++){vp(villageX+n,base+1,villageZ+w,desert?"sand":"gravel");vp(villageX+w,base+1,villageZ+n,desert?"sand":"gravel")}
+  function villageHouse(hx,hz,doorSide){
+   const x0=hx-1,z0=hz-1,y=base+1,w=4,d=4;
+   for(let x=x0;x<x0+w;x++)for(let z=z0;z<z0+d;z++)vp(x,y,z,"stone");
+   for(let yy=y+1;yy<=y+3;yy++){
+    for(let x=x0;x<x0+w;x++)for(let z of [z0,z0+d-1]){
+     const door=doorSide==="z"&&z===(hz>villageZ?z0:z0+d-1)&&x===hx&&yy<=y+2;
+     const window=yy===y+2&&Math.abs(x-hx)===1&&z===(doorSide==="z"?(hz>villageZ?z0+d-1:z0):z0);
+     vp(x,yy,z,door?null:window?"glass":wall);
+    }
+    for(let z=z0+1;z<z0+d-1;z++)for(let x of [x0,x0+w-1]){
+     const door=doorSide==="x"&&x===(hx>villageX?x0:x0+w-1)&&z===hz&&yy<=y+2;
+     const window=yy===y+2&&z===hz&&x===(doorSide==="x"?(hx>villageX?x0+w-1:x0):x0);
+     vp(x,yy,z,door?null:window?"glass":wall);
     }
    }
    for(let layer=0;layer<2;layer++){const yy=y+4+layer;for(let x=x0-1+layer;x<x0+w+1-layer;x++)for(let z=z0-1+layer;z<z0+d+1-layer;z++)vp(x,yy,z,roof)}
-   vp(hx,y+1,hz+1,desert?"bookshelf":"crafting_table");
+   vp(hx,y+1,hz,desert?"bookshelf":"crafting_table");
+   vp(hx,y+1,hz+(hz>villageZ?-1:1),"furnace");
   }
-  villageHouse(villageX-4,villageZ-4,4,5);villageHouse(villageX+4,villageZ-4,5,4);villageHouse(villageX-4,villageZ+4,5,4);villageHouse(villageX+4,villageZ+4,4,5);
-  // A stone well with water, four wooden posts and a simple canopy.
+  villageHouse(villageX-5,villageZ-5,"x");villageHouse(villageX+5,villageZ-5,"z");villageHouse(villageX-5,villageZ+5,"z");villageHouse(villageX+5,villageZ+5,"x");
   for(let x=villageX-1;x<=villageX+1;x++)for(let z=villageZ-1;z<=villageZ+1;z++)vp(x,base+1,z,(Math.abs(x-villageX)===1||Math.abs(z-villageZ)===1)?"stone":"water");
   for(const [dx,dz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){vp(villageX+dx,base+2,villageZ+dz,"wood");vp(villageX+dx,base+3,villageZ+dz,"wood")}
   for(let x=villageX-2;x<=villageX+2;x++)for(let z=villageZ-2;z<=villageZ+2;z++)if(Math.abs(x-villageX)===2||Math.abs(z-villageZ)===2)vp(x,base+4,z,"wood");
+  villageSpawnPoints.push({x:villageX,z:villageZ,y:base+1});
  }
  const chunkEdits=[...pendingWorldEdits.entries()].filter(([k])=>{const [x,,z]=k.split(",").map(Number);return Math.floor(x/CHUNK_SIZE)===cx&&Math.floor(z/CHUNK_SIZE)===cz});
  for(const [k,t] of chunkEdits){if(t===null)world.delete(k);else world.set(k,t);pendingWorldEdits.delete(k)}
@@ -739,14 +742,14 @@ function save(quiet=false){try{const data={mode,player,inventory,armor,seed:worl
 function load(){try{const d=JSON.parse(localStorage.getItem(activeWorldKey)||localStorage.getItem("blockworld7-save"));if(!d)return false;world.clear();loadedChunks.clear();editedBlocks.clear();fallingSand.clear();surfaceCache.clear();pendingChunks.length=0;pendingChunkSet.clear();pendingWorldEdits.clear();pendingMeshCenters.length=0;pendingMeshChunkCounts.clear();activeChunkJob=null;chunksSinceMesh=0;worldSeed=d.seed||worldSeed||1;worldClock=Number.isFinite(d.clock)?d.clock:45;if(Array.isArray(d.edits)){legacyWorld=false;for(const [k,t] of d.edits){pendingWorldEdits.set(k,t);editedBlocks.set(k,t)}const px=Math.floor((d.player?.x||0)/CHUNK_SIZE),pz=Math.floor((d.player?.z||0)/CHUNK_SIZE);generateChunk(px,pz)}else{legacyWorld=true;for(const [k,t] of d.blocks||[]){world.set(k,t);if(t==="sand")fallingSand.add(k);if(t!=="leaf"){const [x,,z]=k.split(",").map(Number);loadedChunks.add(chunkKey(Math.floor(x/CHUNK_SIZE),Math.floor(z/CHUNK_SIZE)))}}for(const id of d.chunks||[])loadedChunks.add(id)}Object.assign(player,d.player||{});player.hunger=Number.isFinite(player.hunger)?Math.max(0,Math.min(20,player.hunger)):20;inventory=d.inventory||{};armor=d.armor||{helmet:null,chestplate:null,leggings:null,boots:null};hotbarSlots=(Array.isArray(d.hotbarSlots)&&d.hotbarSlots.length===9?d.hotbarSlots:[...(Array.isArray(d.hotbarSlots)?d.hotbarSlots:[]),...Array(9).fill(null)].slice(0,9)).map(type=>type&&(inventory[type]||0)>0?type:null);selected=hotbarSlots.find(Boolean)||null;inventoryOrder=Array.isArray(d.inventoryOrder)?d.inventoryOrder:[];mode=d.mode||"survival";renderInventory();renderHotbar();return true}catch{return false}}
 function mobPixelTexture(type,part){
  const c=document.createElement("canvas");c.width=c.height=32;const x=c.getContext("2d");
- const palettes={skeleton:["#d8d4c5","#77766e","#f0eadb"],zombie:["#4d9850","#344c9b","#2e6338"],creeper:["#4a994b","#347b3c","#285f32"],cow:["#f0eee5","#252525","#d6d2c7"],pig:["#e99b9b","#c8787e","#f2b4ad"],sheep:["#e8e5d9","#b8b4aa","#f6f2e8"],chicken:["#eee8d7","#c7bca2","#fff9ed"],rabbit:["#b99b7d","#6c5544","#e8d8c6"]};
+ const palettes={skeleton:["#d8d4c5","#77766e","#f0eadb"],zombie:["#4d9850","#344c9b","#2e6338"],creeper:["#4a994b","#347b3c","#285f32"],cow:["#f0eee5","#252525","#d6d2c7"],pig:["#e99b9b","#c8787e","#f2b4ad"],sheep:["#e8e5d9","#b8b4aa","#f6f2e8"],chicken:["#eee8d7","#c7bca2","#fff9ed"],rabbit:["#b99b7d","#6c5544","#e8d8c6"],villager:["#b98b65","#49352b","#e1b99a"]};
  const p=palettes[type]||palettes.sheep,base=part==="dark"?p[1]:part==="face"?p[2]:p[0];let seed=type.length*157+part.length*79;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],b=rgb(base),q=rgb(p[part==="dark"?2:1]);
  for(let yy=0;yy<32;yy++)for(let xx=0;xx<32;xx++){const n=rnd(),t=n>.88?.34:n>.65?.2:n>.4?.1:0;x.fillStyle="#"+b.map((v,i)=>Math.round(v*(1-t)+q[i]*t).toString(16).padStart(2,"0")).join("");x.fillRect(xx,yy,1,1)}
  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.generateMipmaps=true;return tex;
 }
 function makeMob(type,x,z,spawnFloorY=null){
- const g=new THREE.Group(),skeleton=type==="skeleton",zombie=type==="zombie",creeper=type==="creeper",cow=type==="cow",pig=type==="pig",sheep=type==="sheep",chicken=type==="chicken",rabbit=type==="rabbit";
+ const g=new THREE.Group(),skeleton=type==="skeleton",zombie=type==="zombie",creeper=type==="creeper",cow=type==="cow",pig=type==="pig",sheep=type==="sheep",chicken=type==="chicken",rabbit=type==="rabbit",villager=type==="villager";
  const skin=new THREE.MeshLambertMaterial({map:mobPixelTexture(type,"skin"),color:0xffffff});
  const dark=new THREE.MeshLambertMaterial({map:mobPixelTexture(type,"dark"),color:0xffffff});
  const face=new THREE.MeshLambertMaterial({map:mobPixelTexture(type,"face"),color:0xffffff}),legs=[];
@@ -839,14 +842,14 @@ function makeMob(type,x,z,spawnFloorY=null){
  let fire=null;if(zombie||skeleton){fire=new THREE.Group();const flameMat=new THREE.MeshBasicMaterial({color:0xff8a19}),hotMat=new THREE.MeshBasicMaterial({color:0xffd34a});for(let i=0;i<3;i++){const flame=new THREE.Mesh(new THREE.ConeGeometry(.13,.42,5),i===1?hotMat:flameMat);flame.position.set((i-1)*.2,.45+(i%2)*.15,0);fire.add(flame)}fire.visible=false;g.add(fire)}
  const groundOffset=zombie||skeleton?.59:creeper?.5:chicken?.28:rabbit?.34:.38;
  // Invisible, forgiving target volume: makes small/mobile animals much easier to hit.
- const hitW=sheep?1.65:cow?1.45:pig?1.25:chicken?1.28:rabbit?1.38:zombie?1.15:skeleton?1.0:.95;
- const hitH=zombie||skeleton?2.05:creeper?1.85:rabbit?1.72:chicken?1.62:1.65;
- const hitD=sheep?1.22:cow?1.15:pig?1.0:chicken?1.05:rabbit?1.18:zombie||skeleton?.95:.9;
+ const hitW=villager?1.0:sheep?1.65:cow?1.45:pig?1.25:chicken?1.28:rabbit?1.38:zombie?1.15:skeleton?1.0:.95;
+ const hitH=villager?1.95:zombie||skeleton?2.05:creeper?1.85:rabbit?1.72:chicken?1.62:1.65;
+ const hitD=villager?1.0:sheep?1.22:cow?1.15:pig?1.0:chicken?1.05:rabbit?1.18:zombie||skeleton?.95:.9;
  const hitbox=new THREE.Mesh(new THREE.BoxGeometry(hitW,hitH,hitD),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false}));
  hitbox.position.y=hitH*.5;hitbox.userData.mobType=type;g.add(hitbox);
  g.position.set(x,(Number.isFinite(spawnFloorY)?spawnFloorY:surfaceAt(x,z))+groundOffset,z);scene.add(g);mobs.push({type,group:g,legs,hp:zombie?3:skeleton?3:creeper?1:2,phase:Math.random()*6,hit:0,fuse:0,nextFuseSound:0,nextCall:performance.now()/1000+3+Math.random()*8,fire,turn:0,groundOffset,hitbox});
 }
-function spawnMobs(){for(const m of mobs)scene.remove(m.group);mobs.length=0;for(let i=0;i<6;i++){const a=Math.random()*Math.PI*2,r=4+Math.random()*5,types=["sheep","cow","pig","chicken","rabbit"];makeMob(types[i%types.length],player.x+Math.cos(a)*r,player.z+Math.sin(a)*r)}}
+function spawnMobs(){for(const m of mobs)scene.remove(m.group);mobs.length=0;for(let i=0;i<6;i++){const a=Math.random()*Math.PI*2,r=4+Math.random()*5,types=["sheep","cow","pig","chicken","rabbit"];makeMob(types[i%types.length],player.x+Math.cos(a)*r,player.z+Math.sin(a)*r)}for(const v of villageSpawnPoints){if(Math.hypot(v.x-player.x,v.z-player.z)<45){for(let n=0;n<3;n++)makeMob("villager",v.x+(n-1)*1.8,v.z+2,v.y)}}}
 let isNight=false,inNether=false,nextZombieSpawn=0,nextCreeperSpawn=0;
 function spawnNightCreepers(t){if(!isNight||mode!=="survival"||t<nextCreeperSpawn||mobs.filter(m=>m.type==="creeper").length>=3)return;nextCreeperSpawn=t+14000;const a=Math.random()*Math.PI*2,r=13+Math.random()*9;makeMob("creeper",player.x+Math.cos(a)*r,player.z+Math.sin(a)*r)}
 function findCaveSpawn(){
@@ -1038,7 +1041,7 @@ function updateMobs(dt,t,daylight){
   }else if(m.type==="skeleton"&&mode==="survival"){
    m.group.rotation.y=Math.atan2(dx,dz);
    if(d<17&&d>2.8&&Math.abs(player.y-m.group.position.y)<3.5&&t/1000>=m.nextShot){shootSkeletonArrow(m,dx,dz);m.nextShot=t/1000+2.2+Math.random()*1.1}
-  }else if(["sheep","cow","pig","chicken","rabbit"].includes(m.type)){
+  }else if(m.type==="villager"){if(Math.random()<.006)m.group.rotation.y+=(Math.random()-.5)*1.4;mobTryMove(m,Math.sin(m.group.rotation.y),Math.cos(m.group.rotation.y),dt,.18);if(d<4)m.group.rotation.y=Math.atan2(-dx,-dz)}else if(["sheep","cow","pig","chicken","rabbit"].includes(m.type)){
    if(Math.random()<.008)m.group.rotation.y+=(Math.random()-.5)*1.8;
    const speed=m.type==="pig"?.42:m.type==="rabbit"?.62:m.type==="chicken"?.38:.32;
    let moveDir=m.group.rotation.y;
