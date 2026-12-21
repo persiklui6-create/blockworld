@@ -1,32 +1,39 @@
-const CACHE = "blockworld-shell-8.8";
+const CACHE = "blockworld-shell-8.9";
 const THREE_MODULE = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-const ASSETS = [
+const LOCAL_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=8.8",
-  "./game.js?v=8.8",
+  "./style.css?v=8.9",
+  "./game.js?v=8.9",
   "./manifest.webmanifest",
-  "./icon.svg",
-  THREE_MODULE
+  "./icon.svg"
 ];
 
 self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE)
-      .then(cache => cache.addAll(ASSETS))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    // The local game shell must be cached for offline launch.
+    await cache.addAll(LOCAL_ASSETS);
+    // Three.js is required by the game. Try to save it now, but do not
+    // cancel the service-worker installation if the CDN is temporarily unavailable.
+    try {
+      const response = await fetch(THREE_MODULE, { mode: "cors", cache: "no-cache" });
+      if (response.ok) await cache.put(THREE_MODULE, response);
+    } catch (error) {
+      // It can still be cached on the next online game launch.
+    }
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(
-        keys.filter(key => key.startsWith("blockworld-shell-") && key !== CACHE)
-          .map(key => caches.delete(key))
-      ))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys
+      .filter(key => key.startsWith("blockworld-shell-") && key !== CACHE)
+      .map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener("fetch", event => {
@@ -40,9 +47,7 @@ self.addEventListener("fetch", event => {
     const cache = await caches.open(CACHE);
     try {
       const response = await fetch(request);
-      if (response && response.ok) {
-        await cache.put(request, response.clone());
-      }
+      if (response && response.ok) await cache.put(request, response.clone());
       return response;
     } catch (error) {
       const cached = await cache.match(request);
