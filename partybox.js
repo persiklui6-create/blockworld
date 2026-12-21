@@ -29,5 +29,4 @@ function archery(){quickGame('🏹 Стрельба из лука','Соревн
 function blockblast(){header('🧩 Блок Бласт','Нажимай клетки, заполняй поле и набирай очки.');let score=0,grid=Array(64).fill(0);content.insertAdjacentHTML('beforeend','<div class="status" id="bbScore">Очки: 0</div><div class="blast-board" id="bbBoard"></div>');let el=$('#bbBoard');function draw(){el.innerHTML=grid.map((v,i)=>'<button data-i="'+i+'" style="background:'+(v?colors[0]:'#e4e1d9')+'"></button>').join('');$('#bbScore').textContent='Очки: '+score}el.onclick=e=>{let z=e.target.closest('[data-i]');if(!z)return;let i=+z.dataset.i;if(grid[i])return;grid[i]=1;score++;for(let r=0;r<8;r++)if(grid.slice(r*8,r*8+8).every(Boolean)){grid.fill(0,r*8,r*8+8);score+=10}draw()};draw()}
 function balls(){quickGame('🍬 Съешь больше шариков','Нажимай, чтобы собирать шарики и обгонять друзей.','balls')}
 if('serviceWorker'in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./partybox-sw.js').catch(()=>{}))}
-})();&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./partybox-sw.js').catch(()=>{}))}
 })();
