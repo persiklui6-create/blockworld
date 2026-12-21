@@ -163,3 +163,13 @@
 .worldEmpty{margin:8px 0;text-align:center;color:#aab9ac;font-size:11px}
 #settingsPanel{z-index:8}
 @media(max-width:430px){.menuActions{gap:5px}.menuActions button{font-size:10px}}
+
+/* 10.4: landscape-only play and portrait orientation gate */
+#rotateNotice{display:none}
+@media screen and (orientation:portrait){
+ #rotateNotice{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 35%,#294a38,#101b17 72%);color:#f4f8f1;text-align:center}
+ #rotateNotice .rotateCard{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:280px}
+ #rotateNotice .rotateIcon{font-size:64px;line-height:1;transform:rotate(90deg);color:#a8db75}
+ #rotateNotice strong{font-size:22px;letter-spacing:.3px}
+ #rotateNotice span{font-size:14px;line-height:1.5;color:#c1d1c5}
+}
