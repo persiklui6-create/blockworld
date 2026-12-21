@@ -313,3 +313,9 @@
 #hotbar button .hotbarCount{position:absolute;right:4px;bottom:2px;font-size:12px;line-height:1;color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000;font-weight:900;pointer-events:none}
 #hotbar button .swatch{width:27px;height:27px}
 @media(max-width:799px){#hotbar{gap:2px;padding:4px;max-width:calc(100vw - 8px)}#hotbar button[data-slot]{width:34px;height:46px;min-width:0}#hotbar button .swatch{width:23px;height:23px}#hotbar button .hotbarCount{font-size:10px;right:2px;bottom:1px}}
+
+/* DaynDraft 18.2 — clearer hunger meter */
+#hungerbar{gap:3px;padding:5px 8px;background:rgba(8,13,10,.88);border:1px solid rgba(255,255,255,.48);box-shadow:0 2px 9px #0009}
+#hungerbar span{font-size:19px;opacity:.92;filter:grayscale(1) brightness(.38);text-shadow:0 1px 2px #000,0 0 2px #000}
+#hungerbar span.full{filter:none;opacity:1;text-shadow:0 1px 3px #000}
+#hungerbar span.half{filter:grayscale(.15) brightness(.9);opacity:1;text-shadow:0 1px 3px #000}
