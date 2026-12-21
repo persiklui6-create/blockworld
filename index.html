@@ -11,8 +11,8 @@
 <meta name="apple-touch-fullscreen" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
-<title>Blockworld 9.1</title>
-<link rel="stylesheet" href="style.css?v=9.1">
+<title>Blockworld 9.2</title>
+<link rel="stylesheet" href="style.css?v=9.2">
 </head>
 <body>
 <div id="game"></div>
@@ -41,6 +41,7 @@
   </div>
   <div id="crosshair">＋</div>
   <div id="toast"></div>
+  <div id="healthbar" aria-label="Здоровье"></div>
   <div id="hotbar">
     <button data-block="grass" class="selected"><i class="swatch grass"></i><span>Трава</span></button>
     <button data-block="dirt"><i class="swatch dirt"></i><span>Земля</span></button>
@@ -62,7 +63,7 @@
     <button id="flyUpBtn">▲</button><button id="flyDownBtn">▼</button>
   </div>
 </div>
-<script type="module" src="game.js?v=9.1"></script>
+<script type="module" src="game.js?v=9.2"></script>
 <script>
 if ("serviceWorker" in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
