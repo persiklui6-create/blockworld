@@ -11,8 +11,8 @@
 <meta name="apple-touch-fullscreen" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
-<title>DaynDraft 17.3</title>
-<link rel="stylesheet" href="style.css?v=17.3">
+<title>DaynDraft 17.4</title>
+<link rel="stylesheet" href="style.css?v=17.4">
 </head>
 <body>
 <div id="game"></div>
@@ -56,18 +56,14 @@
   </div>
   <div id="inventoryPanel" class="hidden">
     <div class="inventoryHead"><strong>Инвентарь</strong><span id="inventoryCount">0 / 24</span><button id="closeInventory" aria-label="Закрыть">×</button></div>
-    <div id="inventoryGrid"></div>
-    <div id="creativeCatalog" class="hidden"></div>
-    <div class="armorTitle">Броня · нажми на предмет, чтобы надеть</div><div id="armorSlots"></div>
-    <div id="craftingList"></div>
-    <p>Перетащи предмет пальцем в быстрый слот. E / I / Tab — открыть или закрыть.</p>
+    <div class="inventoryBody"><aside class="playerPreview"><div class="playerPreviewTitle">Игрок</div><svg class="playerAvatar" viewBox="0 0 120 220" role="img" aria-label="Персонаж игрока в стиле Minecraft"><rect x="35" y="8" width="50" height="50" fill="#b97b50" stroke="#382b22" stroke-width="3"/><rect x="35" y="8" width="50" height="15" fill="#563a27"/><rect x="43" y="30" width="8" height="7" fill="#24343b"/><rect x="69" y="30" width="8" height="7" fill="#24343b"/><rect x="53" y="45" width="16" height="5" fill="#70452e"/><rect x="27" y="62" width="66" height="76" fill="#397da0" stroke="#203c4c" stroke-width="3"/><rect x="5" y="64" width="20" height="74" fill="#b97b50" stroke="#382b22" stroke-width="3"/><rect x="95" y="64" width="20" height="74" fill="#b97b50" stroke="#382b22" stroke-width="3"/><rect x="30" y="140" width="28" height="68" fill="#344b79" stroke="#202b45" stroke-width="3"/><rect x="62" y="140" width="28" height="68" fill="#344b79" stroke="#202b45" stroke-width="3"/><rect x="28" y="203" width="31" height="13" fill="#4a352a"/><rect x="61" y="203" width="31" height="13" fill="#4a352a"/></svg><div class="armorTitle">Броня</div><div id="armorSlots"></div></aside><div class="inventoryMain"><div id="inventoryGrid"></div><div id="creativeCatalog" class="hidden"></div><div id="craftingList"></div></div></div><p>Перетащи предмет в быстрый слот. E / I / Tab — закрыть.</p>
   </div>
   <div id="crosshair">＋</div>
   <div id="breakProgress"><div></div></div>
   <div id="toast"></div>
   <div id="healthbar" aria-label="Здоровье"></div>
   <div id="hungerbar" aria-label="Голод"></div>
-  <div id="versionTag">v17.3</div>
+  <div id="versionTag">v17.4</div>
   <div id="hotbar">
     <button data-slot="0" aria-label="Пустой слот"><span class="hotbarEmpty">—</span></button>
     <button data-slot="1" aria-label="Пустой слот"><span class="hotbarEmpty">—</span></button>
@@ -92,7 +88,7 @@
     <button id="flyUpBtn">▲</button><button id="flyDownBtn">▼</button>
   </div>
 </div>
-<script type="module" src="game.js?v=17.3"></script>
+<script type="module" src="game.js?v=17.4"></script>
 <script>
 if ("serviceWorker" in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
@@ -102,7 +98,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./service-worker.js?v=17.3", {scope:"./"});
+      const reg = await navigator.serviceWorker.register("./service-worker.js?v=17.4", {scope:"./"});
       reg.update();
       document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update(); });
     } catch (err) { console.warn("DaynDraft update check failed", err); }
