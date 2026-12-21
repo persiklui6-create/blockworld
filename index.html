@@ -11,8 +11,8 @@
 <meta name="apple-touch-fullscreen" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
-<title>DaynDraft 14.7</title>
-<link rel="stylesheet" href="style.css?v=14.7">
+<title>DaynDraft 14.8</title>
+<link rel="stylesheet" href="style.css?v=14.8">
 </head>
 <body>
 <div id="game"></div>
@@ -58,7 +58,7 @@
   <div id="toast"></div>
   <div id="healthbar" aria-label="Здоровье"></div>
   <div id="hungerbar" aria-label="Голод"></div>
-  <div id="versionTag">v14.7</div>
+  <div id="versionTag">v14.8</div>
   <div id="hotbar">
     <button data-slot="0" aria-label="Пустой слот"><span class="hotbarEmpty">—</span></button>
     <button data-slot="1" aria-label="Пустой слот"><span class="hotbarEmpty">—</span></button>
@@ -75,13 +75,15 @@
       <button id="attackBtn" aria-label="Удар" title="Ударить моба">⚔</button>
       <button id="placeBtn" aria-label="Поставить блок" title="Поставить выбранный блок">▧</button>
       <button id="interactBtn" aria-label="Взаимодействовать" title="Открыть верстак или печь">▣</button>
+      <button id="eatBtn" aria-label="Есть" title="Съесть выбранную еду">🍖</button>
+      <button id="dropBtn" aria-label="Выбросить предмет" title="Выбросить предмет">⇩</button>
     </div>
   </div>
   <div id="flyControls" class="hidden">
     <button id="flyUpBtn">▲</button><button id="flyDownBtn">▼</button>
   </div>
 </div>
-<script type="module" src="game.js?v=14.7"></script>
+<script type="module" src="game.js?v=14.8"></script>
 <script>
 if ("serviceWorker" in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
@@ -91,7 +93,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./service-worker.js?v=14.7", {scope:"./"});
+      const reg = await navigator.serviceWorker.register("./service-worker.js?v=14.8", {scope:"./"});
       reg.update();
       document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update(); });
     } catch (err) { console.warn("DaynDraft update check failed", err); }
