@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#17251c">
-<title>Blockworld 8.3</title>
-<link rel="stylesheet" href="style.css?v=8.3">
+<title>Blockworld 8.4</title>
+<link rel="stylesheet" href="style.css?v=8.4">
 </head>
 <body>
 <div id="game"></div>
@@ -24,7 +24,6 @@
   <div class="topbar">
     <div class="pill" id="modeLabel">ВЫЖИВАНИЕ</div>
     <div class="pill stats" id="stats">♥ 20</div>
-    <button class="small" id="inventoryBtn">Инвентарь</button>
     <button class="small" id="saveBtn">Сохранить</button>
     <button class="small" id="menuBtn">Ⅱ</button>
   </div>
@@ -41,6 +40,7 @@
     <button data-block="stone"><i class="swatch stone"></i><span>Камень</span></button>
     <button data-block="wood"><i class="swatch wood"></i><span>Дерево</span></button>
     <button data-block="sand"><i class="swatch sand"></i><span>Песок</span></button>
+    <button id="inventoryBtn" aria-label="Инвентарь" title="Инвентарь">▦<span>Сумка</span></button>
   </div>
   <div id="mobileControls">
     <div id="joystick"><div id="stick"></div></div>
@@ -55,6 +55,6 @@
     <button id="flyUpBtn">▲</button><button id="flyDownBtn">▼</button>
   </div>
 </div>
-<script type="module" src="game.js?v=8.3"></script>
+<script type="module" src="game.js?v=8.4"></script>
 </body>
 </html>
