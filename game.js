@@ -44,8 +44,8 @@ renderer.shadowMap.enabled=gameSettings.shadows;renderer.shadowMap.autoUpdate=tr
 const pixelTextureCache=new Map();
 function pixelTexture(type,face="side"){
  const cacheKey=type+":"+face;if(pixelTextureCache.has(cacheKey))return pixelTextureCache.get(cacheKey);
- const canvas=document.createElement("canvas");canvas.width=canvas.height=32;
- const ctx=canvas.getContext("2d",{alpha:false});
+ const canvas=document.createElement("canvas");canvas.width=canvas.height=64;
+ const ctx=canvas.getContext("2d",{alpha:false});ctx.scale(2,2);
  const pixel=(x,y,c,w=1,h=1)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
  const rect=(x,y,w,h,c)=>pixel(x,y,c,w,h);
  const hash=(x,y,s=0)=>{let n=Math.imul(x+31,374761393)^Math.imul(y+17,668265263)^Math.imul(s+7,1442695041);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295};
@@ -129,6 +129,34 @@ function pixelTexture(type,face="side"){
   fill("#e7eff0");rect(0,0,32,32,"#e7eff0");speckle(["#d1e0e2","#ffffff","#c3d6d9"],38,1,[0,0,32,32],81);
  }else{
   speckle(["#888888","#999999","#777777"],26,1,[0,0,32,32],91);
+ }
+ // Fine-grain material pass: layered micro-variation gives every block more depth.
+ if(type!=="glass"){
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);
+  const detailPalettes={
+   grass:["#a5c96b","#315d2e","#6e9e45"],dirt:["#b17b50","#593b2b","#8c5b39"],
+   stone:["#c0c2b9","#50585a","#777e7d"],wood:["#d2a06a","#503521","#95643b"],
+   planks:["#d9aa70","#573a26","#a87849"],sand:["#f4e3aa","#a8955f","#d4c080"],
+   leaf:["#7ebd55","#24552c","#46883b"],coal:["#a0a4a0","#25282a","#555b5b"],
+   iron:["#e2d4bd","#655c50","#a99a83"],copper:["#f0a06a","#673b2d","#b96743"],
+   gold:["#fff0a0","#72531f","#c69a35"],diamond:["#a8fff0","#236b70","#4bb6ae"],
+   snow:["#ffffff","#9ebbc2","#d9e8e9"],glass:["#ffffff","#8fc8d0","#c5eff0"],
+   brick:["#d9866c","#5b302c","#a34f43"],mossy_stone:["#a8b49a","#3e543d","#697d59"],
+   bookshelf:["#d1a16c","#4b3020","#94613b"],gravel:["#c4c0b5","#4c504e","#85827d"],
+   obsidian:["#89709c","#171322","#382b49"],netherrack:["#dc7665","#4b2527","#843b39"],
+   furnace:["#c1c6c1","#454b4d","#777d80"],crafting_table:["#d2a06a","#51341f","#98643b"]
+  };
+  const pal=detailPalettes[type]||["#bbbbbb","#555555","#888888"];
+  for(let i=0;i<520;i++){
+   const x=Math.floor(hash(i,17,worldSeed+type.length)*64),y=Math.floor(hash(i+31,43,worldSeed+type.length*7)*64);
+   const pick=hash(i+7,y,worldSeed+13),c=pick>.78?pal[0]:pick<.2?pal[1]:pal[2];
+   ctx.globalAlpha=.10+hash(x,y,29)*.12;ctx.fillStyle=c;ctx.fillRect(x,y,1+(hash(y,x,8)>.92?1:0),1+(hash(x,y,9)>.94?1:0));
+  }
+  ctx.globalAlpha=1;
+  // Soft bevel and corner wear, subtle enough to preserve the material's base color.
+  ctx.fillStyle="rgba(255,255,255,.10)";ctx.fillRect(0,0,64,1);ctx.fillRect(0,0,1,64);
+  ctx.fillStyle="rgba(0,0,0,.12)";ctx.fillRect(0,63,64,1);ctx.fillRect(63,0,1,64);
+  ctx.restore();
  }
  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
  tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestMipmapNearestFilter;tex.generateMipmaps=true;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
@@ -368,7 +396,8 @@ function* generateChunkSteps(cx,cz){
  }
  // Deterministic village placement, restricted to flat plains and desert chunks.
  const villageRoll=hash2(cx*37+911,cz*53-417),villageX=startX+8,villageZ=startZ+8,villageBiome=biomeAt(villageX,villageZ);
- if(villageRoll>.86&&(villageBiome==="plains"||villageBiome==="desert")&&Math.abs(terrain(villageX,villageZ,villageBiome)-terrain(villageX+5,villageZ-4,villageBiome))<3){
+ const nearbyVillage=(()=>{for(let ox=-1;ox<=1;ox++)for(let oz=-1;oz<=1;oz++){if(ox===0&&oz===0)continue;if(hash2((cx+ox)*37+911,(cz+oz)*53-417)>.97)return true}return false})();
+ if(villageRoll>.97&&!nearbyVillage&&(villageBiome==="plains"||villageBiome==="desert")&&Math.abs(terrain(villageX,villageZ,villageBiome)-terrain(villageX+5,villageZ-4,villageBiome))<3){
   const base=Math.round(terrain(villageX,villageZ,villageBiome)),desert=villageBiome==="desert",ground=desert?"sand":"grass",wall=desert?"sand":"planks",roof=desert?"brick":"wood";
   const vp=(x,y,z,t)=>{if(x<startX+1||x>=startX+CHUNK_SIZE-1||z<startZ+1||z>=startZ+CHUNK_SIZE-1)return;const k=key(x,y,z);if(t===null)world.delete(k);else put(x,y,z,t)};
   for(let x=villageX-7;x<=villageX+7;x++)for(let z=villageZ-7;z<=villageZ+7;z++){
