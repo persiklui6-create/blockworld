@@ -879,13 +879,13 @@ function enterNether(){
   const d=Math.hypot(x-px,z-pz);if(d>23)continue;
   const n=Math.sin(x*.19)*1.4+Math.cos(z*.17)*1.1+Math.sin((x+z)*.11)*1.1;
   const top=3+Math.round(n);
-  for(let y=top+1;y<=42;y++){const k=key(x,y,z);if(world.has(k))remove(x,y,z)}
-  for(let y=-3;y<=top;y++)put(x,y,z,"netherrack",true);
-  if(d>13&&d<21&&((x*7+z*3)%11===0))for(let y=top+1;y<top+5+(Math.abs(x+z)%4);y++)put(x,y,z,"netherrack",true);
-  if(d>7&&d<18&&Math.abs(Math.sin(x*.31+z*.22))>.91)put(x,top+1,z,"lava",true);
+  for(let y=top+1;y<=42;y++){const k=key(x,y,z);if(world.has(k)){world.delete(k);if(!legacyWorld)editedBlocks.set(k,null)}}
+  for(let y=-3;y<=top;y++){const k=key(x,y,z);world.set(k,"netherrack");if(!legacyWorld)editedBlocks.set(k,"netherrack")}
+  if(d>13&&d<21&&((x*7+z*3)%11===0))for(let y=top+1;y<top+5+(Math.abs(x+z)%4);y++){const k=key(x,y,z);world.set(k,"netherrack");if(!legacyWorld)editedBlocks.set(k,"netherrack")}
+  if(d>7&&d<18&&Math.abs(Math.sin(x*.31+z*.22))>.91){const k=key(x,top+1,z);world.set(k,"lava");if(!legacyWorld)editedBlocks.set(k,"lava")}
  }
  for(let x=px-1;x<=px+2;x++)for(let y=5;y<=9;y++){if(x===px-1||x===px+2||y===5||y===9)put(x,y,pz,"obsidian",true);else put(x,y,pz,"portal",true)}
- player.x=px+.5;player.z=pz-2;player.y=12;player.vy=0;inNether=true;ensureChunks(player.x,player.z);requestMeshRebuild(px,pz);save(true);toast("Добро пожаловать в Незер!")
+ surfaceCache.clear();player.x=px+.5;player.z=pz-2;player.y=12;player.vy=0;inNether=true;ensureChunks(player.x,player.z);requestMeshRebuild(px,pz);save(true);toast("Добро пожаловать в Незер!")
 }
 function checkPortal(){if(portalCooldown>0){portalCooldown--;return}const x=Math.round(player.x),y=Math.round(player.y-1.2),z=Math.round(player.z);let near=false;for(let dx=-1;dx<=1;dx++)for(let dy=-2;dy<=1;dy++)for(let dz=-1;dz<=1;dz++)if(world.get(key(x+dx,y+dy,z+dz))==="portal")near=true;if(!near)return;portalCooldown=90;if(inNether||player.x>4900){player.x=netherReturn.x;player.y=netherReturn.y;player.z=netherReturn.z;inNether=false}else enterNether();ensureChunks(player.x,player.z);requestMeshRebuild(player.x,player.z);save(true)}
 function useSelectedItem(){if(selected==="flint_and_steel"){activatePortal();return}if(selected?.endsWith("_spawn_egg")){const type=selected.replace("_spawn_egg","");const a=Math.random()*Math.PI*2;makeMob(type,player.x-Math.sin(player.yaw)*2+Math.cos(a)*.5,player.z-Math.cos(player.yaw)*2+Math.sin(a)*.5);toast("Призвано: "+(spawnEggs[selected]||type));return}placeBlock()}
