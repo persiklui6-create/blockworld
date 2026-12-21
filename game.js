@@ -23,7 +23,7 @@ function pixelTexture(type,face="side"){
 }
 function blockMat(type,face){return new THREE.MeshLambertMaterial({map:pixelTexture(type,face),color:0xffffff})}
 const mats={
- grass:[blockMat("grass"),blockMat("grass"),blockMat("grass","top"),blockMat("dirt"),blockMat("grass"),blockMat("grass")],
+ grass:[blockMat("grass"),blockMat("grass"),new THREE.MeshLambertMaterial({color:0x68ad49}),blockMat("dirt"),blockMat("grass"),blockMat("grass")],
  dirt:Array.from({length:6},()=>blockMat("dirt")),
  stone:Array.from({length:6},()=>blockMat("stone")),
  wood:[blockMat("wood"),blockMat("wood"),blockMat("wood","end"),blockMat("wood","end"),blockMat("wood"),blockMat("wood")],
