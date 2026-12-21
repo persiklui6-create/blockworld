@@ -135,12 +135,27 @@ function plantGeometry(kind,petal=0xffffff){const p=[],c=[];const add=(a,b,d,col
  if(kind==="flower"){for(const z of [-.018,.018]){add([-.018,-.5,z],[.018,-.5,z],[.018,.2,z],green);add([-.018,-.5,z],[.018,.2,z],[-.018,.2,z],green)}for(const x of [-.018,.018]){add([x,-.5,-.018],[x,-.5,.018],[x,.2,.018],green);add([x,-.5,-.018],[x,.2,.018],[x,.2,-.018],green)}add([0,-.22,0],[-.22,-.12,0],[-.06,-.08,.025],0x4b963f);add([0,-.22,0],[.22,-.12,0],[.06,-.08,-.025],0x4b963f);for(let i=0;i<5;i++){const a=i*Math.PI*2/5,ux=Math.cos(a),uz=Math.sin(a),vx=-uz,vz=ux,base=[ux*.055,.25,uz*.055],tip=[ux*.24,.29,uz*.24],left=[ux*.12+vx*.095,.27,uz*.12+vz*.095],right=[ux*.12-vx*.095,.27,uz*.12-vz*.095];add(base,left,tip,petal);add(base,tip,right,petal)}const gold=0xffdf63;for(let i=0;i<6;i++){const a=i*Math.PI/3;add([0,.29,0],[Math.cos(a)*.055,.29,Math.sin(a)*.055],[Math.cos(a+.7)*.055,.29,Math.sin(a+.7)*.055],gold)}}else{for(let i=0;i<7;i++){const a=i*Math.PI/7,ux=Math.cos(a),uz=Math.sin(a),w=.035+((i%3)*.008),tipY=.42+(i%3)*.09;add([0,-.5,0],[ux*w,-.5,uz*w],[ux*.15,tipY,uz*.15],i%2?0x65b94a:0x3f963d);add([0,-.5,0],[ux*.15,tipY,uz*.15],[-ux*w,-.5,-uz*w],i%2?0x65b94a:0x3f963d)}}const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(p,3));geo.setAttribute("color",new THREE.Float32BufferAttribute(c,3));geo.computeVertexNormals();return geo}
 const flowerGeometries={flower_red:plantGeometry("flower",0xe34c62),flower_yellow:plantGeometry("flower",0xf3d34a),flower_blue:plantGeometry("flower",0x648fe9),tall_grass:plantGeometry("grass")};const plantMaterial=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
 const waterSurfaceGeometry=new THREE.PlaneGeometry(1,1);waterSurfaceGeometry.rotateX(-Math.PI/2);
-function buildChunkMeshes(cx,cz){
+function buildChunkMeshes(cx,cz,centers=null){
  const id=chunkKey(cx,cz),prefix=id+"|";
- for(const name of Object.keys(blockMeshes))if(name.startsWith(prefix)){scene.remove(blockMeshes[name]);delete blockMeshes[name]}
- const keys=chunkBlockKeys.get(id);if(!keys||!keys.size)return;
  const types=["grass","dirt","stone","wood","sand","snow","leaf","coal","iron","copper","gold","diamond","furnace","water","flower_red","flower_yellow","flower_blue","tall_grass","planks","crafting_table"],groups=Object.fromEntries(types.map(t=>[t,[]]));
- for(const k of keys){
+ const inRegion=k=>{if(!centers)return true;const p=k.split(","),x=Number(p[0]),z=Number(p[2]);for(const center of centers)if(Math.abs(x-center.x)<=2&&Math.abs(z-center.z)<=2)return true;return false};
+ if(centers){
+  for(const name of Object.keys(blockMeshes)){
+   if(!name.startsWith(prefix))continue;
+   const type=name.slice(prefix.length),mesh=blockMeshes[name];
+   if(!groups[type]||!mesh.userData.keys)continue;
+   for(const k of mesh.userData.keys)if(!inRegion(k))groups[type].push(k);
+  }
+ }
+ const keys=chunkBlockKeys.get(id),candidates=new Set();
+ if(keys&&!centers){for(const k of keys)candidates.add(k)}
+ else if(centers){
+  for(const center of centers)for(let x=center.x-2;x<=center.x+2;x++)for(let z=center.z-2;z<=center.z+2;z++){
+   if(Math.floor(x/CHUNK_SIZE)!==cx||Math.floor(z/CHUNK_SIZE)!==cz)continue;
+   for(let y=-36;y<=140;y++){const k=key(x,y,z);if(world.has(k))candidates.add(k)}
+  }
+ }
+ for(const k of candidates){
   const type=world.get(k);if(!groups[type])continue;
   const [x,y,z]=k.split(",").map(Number);
   if(type==="water"){if(world.get(key(x,y+1,z))!=="water")groups.water.push(k);continue}
@@ -151,6 +166,7 @@ function buildChunkMeshes(cx,cz){
   }
   if(visible)groups[type].push(k);
  }
+ for(const name of Object.keys(blockMeshes))if(name.startsWith(prefix)){scene.remove(blockMeshes[name]);delete blockMeshes[name]}
  const dummy=new THREE.Object3D();
  for(const type of types){
   const entries=groups[type];if(!entries.length)continue;
@@ -202,11 +218,17 @@ function ensureChunks(x,z,radius=gameSettings.renderDistance){
  for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++){const id=chunkKey(cx+dx,cz+dz);if(!loadedChunks.has(id)&&!pendingChunkSet.has(id))queue.push({cx:cx+dx,cz:cz+dz,d:dx*dx+dz*dz})}
  queue.sort((a,b)=>a.d-b.d);for(const q of queue){pendingChunkSet.add(chunkKey(q.cx,q.cz));pendingChunks.push(q)}return queue.length>0;
 }
-const dirtyMeshChunks=new Set();let meshRebuildQueued=false;
-function queueMeshChunk(cx,cz){dirtyMeshChunks.add(chunkKey(cx,cz));if(meshRebuildQueued)return;meshRebuildQueued=true;setTimeout(()=>{meshRebuildQueued=false;const ids=[...dirtyMeshChunks];dirtyMeshChunks.clear();for(const id of ids){const [x,z]=id.split(",").map(Number);buildChunkMeshes(x,z)}},80)}
+const dirtyMeshChunks=new Map();let meshRebuildQueued=false;
+function queueMeshChunk(cx,cz,center=null){
+ const id=chunkKey(cx,cz);
+ if(!dirtyMeshChunks.has(id))dirtyMeshChunks.set(id,center?new Map([[center.x+","+center.z,center]]):null);
+ else if(dirtyMeshChunks.get(id)!==null){if(!center)dirtyMeshChunks.set(id,null);else dirtyMeshChunks.get(id).set(center.x+","+center.z,center)}
+ if(meshRebuildQueued)return;meshRebuildQueued=true;
+ setTimeout(()=>{meshRebuildQueued=false;const jobs=[...dirtyMeshChunks.entries()];dirtyMeshChunks.clear();for(const [chunk,region] of jobs){const [x,z]=chunk.split(",").map(Number);buildChunkMeshes(x,z,region? [...region.values()]:null)}},80)
+}
 function requestMeshRebuildAt(x,y,z){
- const cx=Math.floor(x/CHUNK_SIZE),cz=Math.floor(z/CHUNK_SIZE),lx=((x%CHUNK_SIZE)+CHUNK_SIZE)%CHUNK_SIZE,lz=((z%CHUNK_SIZE)+CHUNK_SIZE)%CHUNK_SIZE;
- queueMeshChunk(cx,cz);if(lx===0)queueMeshChunk(cx-1,cz);if(lx===CHUNK_SIZE-1)queueMeshChunk(cx+1,cz);if(lz===0)queueMeshChunk(cx,cz-1);if(lz===CHUNK_SIZE-1)queueMeshChunk(cx,cz+1);
+ const minCx=Math.floor((x-2)/CHUNK_SIZE),maxCx=Math.floor((x+2)/CHUNK_SIZE),minCz=Math.floor((z-2)/CHUNK_SIZE),maxCz=Math.floor((z+2)/CHUNK_SIZE),center={x,z};
+ for(let cx=minCx;cx<=maxCx;cx++)for(let cz=minCz;cz<=maxCz;cz++)queueMeshChunk(cx,cz,center);
 }
 function processChunkQueue(){if(!pendingChunks.length)return false;const q=pendingChunks.shift(),id=chunkKey(q.cx,q.cz);pendingChunkSet.delete(id);const changed=generateChunk(q.cx,q.cz);if(changed){queueMeshChunk(q.cx,q.cz);queueMeshChunk(q.cx-1,q.cz);queueMeshChunk(q.cx+1,q.cz);queueMeshChunk(q.cx,q.cz-1);queueMeshChunk(q.cx,q.cz+1)}return changed}
 function generate(){
