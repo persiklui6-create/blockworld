@@ -79,15 +79,35 @@
 }
 
 
-/* 8.7: landscape touch controls — slightly lower joystick and larger action buttons */
+/* 8.9: larger, lower joystick in landscape mode */
 @media screen and (orientation:landscape) and (max-height:600px) {
-  #joystick { bottom:43% !important; }
+  #joystick {
+    width:128px !important;
+    height:128px !important;
+    bottom:34% !important;
+  }
+  #stick {
+    width:50px !important;
+    height:50px !important;
+    left:37px !important;
+    top:37px !important;
+  }
   .actions { grid-template-columns:repeat(2,64px) !important; gap:9px !important; }
   .actions button, #flyControls button { width:64px !important; height:64px !important; font-size:29px !important; }
   #flyControls button { height:48px !important; font-size:22px !important; }
 }
 @media screen and (orientation:landscape) and (max-height:420px) {
-  #joystick { bottom:40% !important; }
+  #joystick {
+    width:112px !important;
+    height:112px !important;
+    bottom:30% !important;
+  }
+  #stick {
+    width:44px !important;
+    height:44px !important;
+    left:32px !important;
+    top:32px !important;
+  }
   .actions { grid-template-columns:repeat(2,58px) !important; gap:7px !important; }
   .actions button { width:58px !important; height:58px !important; font-size:27px !important; }
 }
