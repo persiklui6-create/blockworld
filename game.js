@@ -556,15 +556,22 @@ function sound(kind,material=""){
    dirt:{filter:"lowpass",freq:520,duration:.12,volume:.055,tone:105},
    sand:{filter:"highpass",freq:1700,duration:.16,volume:.035,tone:0},
    stone:{filter:"bandpass",freq:1450,duration:.10,volume:.035,tone:520},
-   wood:{filter:"bandpass",freq:650,duration:.11,volume:.04,tone:185},
+   wood:{filter:"bandpass",freq:520,duration:.24,volume:.052,tone:115},
    leaf:{filter:"highpass",freq:2200,duration:.14,volume:.025,tone:0}
   };
   if(kind==="break"||kind==="place"||kind==="step"){
    const p=profiles[material]||profiles.dirt;
    const scale=kind==="step"?.58:kind==="place"?.72:1;
-   noise(p.duration,p.filter,p.freq,p.volume*scale);
-   if(p.tone)tone(p.tone,kind==="step"?.065:.09,"sine",.025*scale,p.tone*.62);
-   if(kind==="place")tone(p.tone||240,.085,"sine",.018, (p.tone||240)*1.25);
+   if(material==="wood"&&kind==="break"){
+    noise(.28,"lowpass",780,.085);noise(.16,"bandpass",1450,.045);
+    tone(92,.22,"triangle",.065,48);tone(178,.13,"sawtooth",.025,82);tone(310,.08,"sine",.012,190);
+   }else if(material==="wood"&&kind==="place"){
+    noise(.12,"lowpass",430,.045);tone(125,.13,"triangle",.035,78);
+   }else{
+    noise(p.duration,p.filter,p.freq,p.volume*scale);
+    if(p.tone)tone(p.tone,kind==="step"?.065:.09,"triangle",.025*scale,p.tone*.62);
+    if(kind==="place")tone(p.tone||240,.085,"triangle",.018,(p.tone||240)*1.25);
+   }
   }else if(kind==="hit"){
    tone(118,.12,"sine",.055,62);noise(.065,"lowpass",330,.035);
   }else if(kind==="mob_hit"){
@@ -582,8 +589,13 @@ function sound(kind,material=""){
    tone(260,.12,"sine",.035,430);
   }else if(kind==="pickup"){
    tone(680,.07,"sine",.025,920);tone(920,.09,"sine",.018,1120);
-  }else if(kind==="sheep"){
-   tone(430,.16,"sine",.025,360);
+  }else if(kind==="animal"||kind==="sheep"){
+   if(material==="cow"){tone(118,.48,"sawtooth",.055,82);tone(236,.42,"triangle",.028,155);tone(354,.34,"sine",.012,230);noise(.28,"lowpass",520,.022)}
+   else if(material==="pig"){tone(390,.10,"sawtooth",.035,270);tone(285,.15,"triangle",.045,185);tone(520,.07,"sine",.012,390);noise(.10,"bandpass",1050,.024)}
+   else if(material==="sheep"){tone(510,.18,"sawtooth",.026,430);tone(690,.28,"triangle",.034,380);tone(1020,.12,"sine",.012,650);noise(.12,"bandpass",1450,.018)}
+   else if(material==="zombie"){tone(95,.42,"sawtooth",.05,58);tone(142,.32,"triangle",.022,80);noise(.2,"bandpass",430,.04)}
+   else if(material==="creeper"){tone(165,.20,"triangle",.025,70);noise(.14,"lowpass",290,.025)}
+   else tone(240,.12,"triangle",.025,120);
   }
  }catch{}
 }
@@ -724,7 +736,7 @@ function makeMob(type,x,z){
  const hitD=sheep?1.22:cow?1.15:pig?1.0:zombie?.95:.9;
  const hitbox=new THREE.Mesh(new THREE.BoxGeometry(hitW,hitH,hitD),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false}));
  hitbox.position.y=hitH*.5;hitbox.userData.mobType=type;g.add(hitbox);
- g.position.set(x,surfaceAt(x,z)+groundOffset,z);scene.add(g);mobs.push({type,group:g,legs,hp:zombie?3:creeper?1:2,phase:Math.random()*6,hit:0,fuse:0,nextFuseSound:0,fire,turn:0,groundOffset,hitbox});
+ g.position.set(x,surfaceAt(x,z)+groundOffset,z);scene.add(g);mobs.push({type,group:g,legs,hp:zombie?3:creeper?1:2,phase:Math.random()*6,hit:0,fuse:0,nextFuseSound:0,nextCall:performance.now()/1000+3+Math.random()*8,fire,turn:0,groundOffset,hitbox});
 }
 function spawnMobs(){for(const m of mobs)scene.remove(m.group);mobs.length=0;for(let i=0;i<6;i++){const a=Math.random()*Math.PI*2,r=4+Math.random()*5,types=["sheep","cow","pig"];makeMob(types[i%3],player.x+Math.cos(a)*r,player.z+Math.sin(a)*r)}}
 let isNight=false,nextZombieSpawn=0,nextCreeperSpawn=0;
@@ -851,7 +863,7 @@ function updateMobs(dt,t,daylight){for(const m of [...mobs]){
  }else if(m.type==="zombie"&&mode==="survival"&&d<13&&d>1.1){
   m.group.position.x+=dx/d*dt*1.25;m.group.position.z+=dz/d*dt*1.25;m.group.rotation.y=Math.atan2(dx,dz);
   if(d<1.35&&t%1.5<dt){player.health=Math.max(0,player.health-Math.max(0,1-Math.floor(armorProtection()/4)));sound("hit");updateStats();toast("Зомби атакует!");if(player.health===0){player.health=20;player.x=0;player.z=0;player.y=surfaceAt(0,0)+2.3;toast("Ты погиб. Возрождение.")}}
- }else if(["sheep","cow","pig"].includes(m.type)){if(Math.random()<.008)m.group.rotation.y+=(Math.random()-.5)*1.8;const speed=m.type==="pig"?.42:.32;m.group.position.x+=Math.sin(m.group.rotation.y)*speed*dt;m.group.position.z+=Math.cos(m.group.rotation.y)*speed*dt}
+ }else if(["sheep","cow","pig"].includes(m.type)){if(Math.random()<.008)m.group.rotation.y+=(Math.random()-.5)*1.8;const speed=m.type==="pig"?.42:.32;m.group.position.x+=Math.sin(m.group.rotation.y)*speed*dt;m.group.position.z+=Math.cos(m.group.rotation.y)*speed*dt;if(d<18&&t/1000>=(m.nextCall||0)){sound("animal",m.type);m.nextCall=t/1000+9+Math.random()*17}}
  if(m.type==="zombie"){const burning=daylight>.48;if(m.fire)m.fire.visible=burning;if(burning&&mode==="survival"){m.hp-=dt*.75;if(m.hp<=0){scene.remove(m.group);mobs.splice(mobs.indexOf(m),1);continue}}}
  const waterTop=waterSurfaceNear(m.group.position.x,m.group.position.z,m.group.position.y);
  if(waterTop!==null&&["sheep","cow","pig"].includes(m.type)){
