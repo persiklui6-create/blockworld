@@ -549,7 +549,7 @@ function makeMob(type,x,z){
   if(sheep){
    const wool=new THREE.MeshLambertMaterial({color:0xf5f1e8});
    // One fleece object covers only the torso; the head stays fully visible.
-   const fleece=new THREE.Mesh(new THREE.BoxGeometry(.78,.70,1.14),wool);
+   const fleece=new THREE.Mesh(new THREE.BoxGeometry(.78,.70,1.122),wool);
    fleece.position.set(0,.89,-.06);g.add(fleece);
    part(.32,.38,.34,face,0,1.04,.62);
   }else{
