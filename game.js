@@ -300,7 +300,7 @@ function processChunkQueue(){
  if(!activeChunkJob){if(!pendingChunks.length)return false;const q=pendingChunks.shift();activeChunkJob={cx:q.cx,cz:q.cz,id:chunkKey(q.cx,q.cz),iterator:generateChunkSteps(q.cx,q.cz)}}
  const job=activeChunkJob;
  for(let i=0;i<2;i++){
-  const result=job.iterator.next();
+  generatingWorld=true;const result=job.iterator.next();if(!result.done)generatingWorld=false;
   if(result.done){
    pendingChunkSet.delete(job.id);activeChunkJob=null;
    if(result.value){chunksSinceMesh++;const sx=job.cx*CHUNK_SIZE,sz=job.cz*CHUNK_SIZE;for(const x of [sx+2,sx+7,sx+12,sx+15])for(const z of [sz+2,sz+7,sz+12,sz+15])pendingMeshCenters.push({x,z})}
