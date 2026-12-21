@@ -77,3 +77,17 @@
   #inventoryPanel { width:min(270px,32vw); padding:8px; }
   #inventoryGrid { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
+
+
+/* 8.7: landscape touch controls — slightly lower joystick and larger action buttons */
+@media screen and (orientation:landscape) and (max-height:600px) {
+  #joystick { bottom:43% !important; }
+  .actions { grid-template-columns:repeat(2,64px) !important; gap:9px !important; }
+  .actions button, #flyControls button { width:64px !important; height:64px !important; font-size:29px !important; }
+  #flyControls button { height:48px !important; font-size:22px !important; }
+}
+@media screen and (orientation:landscape) and (max-height:420px) {
+  #joystick { bottom:40% !important; }
+  .actions { grid-template-columns:repeat(2,58px) !important; gap:7px !important; }
+  .actions button { width:58px !important; height:58px !important; font-size:27px !important; }
+}
