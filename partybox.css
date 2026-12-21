@@ -7,3 +7,7 @@
 .mode-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:520px;margin:26px auto}.mode-card{min-height:180px;border:0;border-radius:22px;background:#fff;padding:18px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#252631;font:inherit;box-shadow:0 5px 0 #e5e1d8}.mode-card:active{transform:translateY(3px);box-shadow:0 2px 0 #e5e1d8}.mode-card>span{font-size:38px}.mode-card strong{font-size:19px}.mode-card small{font-size:11px;color:#777985;font-weight:800}@media(max-width:360px){.mode-options{grid-template-columns:1fr}.mode-card{min-height:130px}}
 
 .arch3d-wrap{width:100%;height:min(112vw,510px);min-height:350px;max-height:510px;margin:12px auto;border:5px solid #292a35;border-radius:22px;overflow:hidden;background:#9bd18e;box-shadow:0 7px 0 #c9c4b8}.arch3d-wrap canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}.capture-target{position:relative}.board8 button.capture-target:after{content:'';position:absolute;width:25%;height:25%;border-radius:50%;background:#75e3a5;border:2px solid #fff;box-shadow:0 0 0 2px #247d51;pointer-events:none}.board8 button.capture-target{display:grid;place-items:center}
+
+/* 1v1: face the opposite player */
+#gameContent.face-player-two{transform:rotate(180deg);transform-origin:center center}
+#gameContent{transition:transform .35s ease}
