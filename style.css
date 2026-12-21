@@ -248,7 +248,7 @@
 .creativeTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:8px}
 .creativeTabs button{min-width:0;padding:7px 3px;border:1px solid #ffffff28;border-radius:7px;background:#ffffff12;color:#dce8d7;font-size:10px;font-weight:800}
 .creativeTabs button.active{background:#83bd4d;color:#14200f;border-color:#c5ee9b}
-.creativeItems{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;max-height:34dvh;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+.creativeItems{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;max-height:34dvh;overflow-y:auto;overscroll-behavior:contain;padding:2px}
 .creativeItem{min-width:0;min-height:55px;padding:4px 2px;border:1px solid #ffffff24;border-radius:7px;background:#ffffff12;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .creativeItem:active{background:#58734a}
 .creativeItem .itemSwatch{width:23px;height:23px}
@@ -297,11 +297,15 @@
 .itemBlockIcon{image-rendering:pixelated}
 
 /* DaynDraft 17.4 — wider Minecraft-style inventory and player preview */
-#inventoryPanel{width:min(760px,calc(100vw - 30px));max-height:min(88dvh,760px);overflow:auto;padding:18px;background:#c6c6c6;border:3px solid #373737;border-radius:3px;color:#242424;box-shadow:0 12px 45px #000b;backdrop-filter:none}
+#inventoryPanel{width:min(940px,calc(100vw - 30px));max-height:min(88dvh,760px);overflow:auto;padding:18px;background:#c6c6c6;border:3px solid #373737;border-radius:3px;color:#242424;box-shadow:0 12px 45px #000b;backdrop-filter:none}
 #inventoryPanel .inventoryHead{color:#262626;margin-bottom:14px}#inventoryPanel .inventoryHead span{color:#444}#inventoryPanel .inventoryHead button{background:#777;color:white;border:2px solid #333;border-radius:2px}
 .inventoryBody{display:grid;grid-template-columns:142px minmax(0,1fr);gap:15px;align-items:start}.playerPreview{background:#a9a9a9;border:2px solid #777;padding:8px;display:flex;flex-direction:column;align-items:center;min-width:0}.playerPreviewTitle{font-size:12px;font-weight:900;color:#333}.playerAvatar{width:100%;max-width:120px;height:190px;image-rendering:pixelated;filter:drop-shadow(2px 3px 1px #3336)}
 #inventoryPanel .armorTitle{color:#333;font-size:10px;text-align:center;margin:5px 0}#armorSlots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;width:100%}#armorSlots .armorSlot{min-width:0;height:46px;background:#777;border:2px solid #444;border-radius:2px;color:white}
 #inventoryGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}#inventoryPanel .invSlot{height:62px;background:#8b8b8b;border:2px solid #555;border-radius:2px;box-shadow:inset 2px 2px #bcbcbc,inset -2px -2px #666;color:#fff}#inventoryPanel .invSlot.empty{background:#999;border-style:solid}
 #craftingList{margin-top:12px;padding-top:10px;border-top:2px solid #888;color:#242424}.craftWorkbench{display:flex;align-items:center;gap:12px;margin:8px 0 10px}.craftGrid{display:grid;grid-template-columns:repeat(2,42px);grid-template-rows:repeat(2,42px);gap:4px}.craftCell,.craftResult{position:relative;width:42px;height:42px;background:#8b8b8b;border:2px solid #555;box-shadow:inset 2px 2px #bcbcbc,inset -2px -2px #666;display:grid;place-items:center}.craftCell i,.craftResult i{width:27px;height:27px}.craftCell b{position:absolute;right:2px;bottom:1px;color:white;font-size:11px;text-shadow:1px 1px #000}.craftArrow{font-size:26px;color:#444}.craftRecipes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#craftingList .craftRecipe{min-width:0;min-height:44px;padding:5px 7px;background:#858585;border:2px solid #555;border-radius:2px;color:#fff;text-align:left}#craftingList .craftRecipe small{display:block;color:#eee;font-size:9px;white-space:normal}#inventoryPanel p{color:#444}
 @media(max-width:560px){#inventoryPanel{width:calc(100vw - 12px);padding:9px;max-height:86dvh}.inventoryBody{grid-template-columns:84px minmax(0,1fr);gap:7px}.playerAvatar{height:125px}.playerPreview{padding:4px}#inventoryGrid{gap:3px}.invSlot{height:49px!important}.craftGrid{grid-template-columns:repeat(2,31px);grid-template-rows:repeat(2,31px)}.craftCell,.craftResult{width:31px;height:31px}.craftCell i,.craftResult i{width:21px;height:21px}.craftRecipes{grid-template-columns:1fr 1fr}}
-@media screen and (orientation:landscape) and (max-height:600px){#inventoryPanel{width:min(760px,78vw);max-height:84dvh;left:50%;right:auto;top:50%;transform:translate(-50%,-50%)}}
+@media screen and (orientation:landscape) and (max-height:600px){#inventoryPanel{width:min(940px,88vw);max-height:84dvh;left:50%;right:auto;top:50%;transform:translate(-50%,-50%)}}
+
+/* DaynDraft 17.5 — nine-column inventory and native-resolution rendering */
+#inventoryPanel{max-width:940px}#inventoryGrid{grid-template-columns:repeat(9,minmax(0,1fr))}#inventoryPanel .invSlot{min-width:0}
+@media(max-width:560px){#inventoryGrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
