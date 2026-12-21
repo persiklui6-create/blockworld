@@ -1,10 +1,10 @@
-const CACHE = "blockworld-shell-12.9";
+const CACHE = "blockworld-shell-13.0";
 const THREE_MODULE = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 const LOCAL_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=12.9",
-  "./game.js?v=12.9",
+  "./style.css?v=13.0",
+  "./game.js?v=13.0",
   "./manifest.webmanifest",
   "./icon.svg"
 ];
@@ -46,7 +46,7 @@ self.addEventListener("fetch", event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
-      const response = await fetch(request);
+      const response = await fetch(new Request(request, {cache:"no-store"}));
       if (response && response.ok) await cache.put(request, response.clone());
       return response;
     } catch (error) {
