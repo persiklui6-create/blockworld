@@ -111,7 +111,7 @@ function generateChunk(cx,cz){
   }
   if(h<sea-1)for(let wy=h+1;wy<=sea;wy++)put(x,wy,z,"water");
   const chance=hash2(x*17+31,z*19-47),treeChance=biome==="forest"?.38:biome==="plains"?.13:.025;
-  if(chance<treeChance)tree(x,z,h);
+  if(h>=sea-1&&chance<treeChance)tree(x,z,h);
  }
  for(let i=0;i<5;i++){const tx=startX+2+Math.floor(hash2(cx*31+i,cz*17-i)*12),tz=startZ+2+Math.floor(hash2(cx*13-i,cz*29+i)*12),base=-8-Math.floor(hash2(tx,tz)*20),radius=2+Math.floor(hash2(tz,tx)*3),dir=hash2(tx+19,tz-11)>.5?1:-1;for(let x=tx-radius;x<=tx+radius;x++)for(let z=tz-radius;z<=tz+radius;z++)for(let y=base-radius;y<=base+radius;y++)if((x-tx)**2+(z-tz)**2+(y-base)**2<radius*radius*1.8)world.delete(key(x,y,z));for(let step=0;step<13;step++)for(let oy=-1;oy<=1;oy++)for(let side=-1;side<=1;side++){const xx=tx+step*dir,zz=tz+side,yy=base+oy;if(oy*oy+side*side<=2)world.delete(key(xx,yy,zz));}}
  return true;
