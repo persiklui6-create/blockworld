@@ -972,22 +972,31 @@ function updateHostileArrows(dt){
   if(a.age>3.2){scene.remove(a.group);hostileArrows.splice(i,1)}
  }
 }
+function mobTryMove(m,dx,dz,dt,speed){
+ const nx=m.group.position.x+dx*speed*dt,nz=m.group.position.z+dz*speed*dt;
+ const floor=Math.round(m.group.position.y-m.groundOffset),nextFloor=Math.round(surfaceAt(nx,nz,floor+2));
+ if(Math.abs(nextFloor-floor)>1)return false;
+ const bx=Math.round(nx),bz=Math.round(nz),feet=nextFloor+1;
+ const blocked=(world.get(key(bx,feet,bz))&&world.get(key(bx,feet,bz))!=="water")||(world.get(key(bx,feet+1,bz))&&world.get(key(bx,feet+1,bz))!=="water");
+ if(blocked)return false;
+ m.group.position.x=nx;m.group.position.z=nz;return true;
+}
 function updateMobs(dt,t,daylight){for(const m of [...mobs]){
  m.phase+=dt*(m.type==="rabbit"?7:5);m.legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(m.phase+(i%2?Math.PI:0))*(m.type==="chicken"?.22:.48)});
  if(m.hit>0){m.hit-=dt;m.group.scale.setScalar(1.12)}else m.group.scale.setScalar(1);
  const dx=player.x-m.group.position.x,dz=player.z-m.group.position.z,d=Math.hypot(dx,dz);
  if(d>30){scene.remove(m.group);mobs.splice(mobs.indexOf(m),1);continue}
  if(m.type==="creeper"&&mode==="survival"){
-  if(d<9&&d>1.65){m.group.position.x+=dx/d*dt*1.05;m.group.position.z+=dz/d*dt*1.05;m.group.rotation.y=Math.atan2(dx,dz)}
+  if(d<9&&d>1.65){if(!mobTryMove(m,dx/d,dz/d,dt,1.05)){m.group.rotation.y+=Math.PI*.65}else m.group.rotation.y=Math.atan2(dx,dz)}
   if(d<2.8){m.fuse+=dt;if(t/1000>=m.nextFuseSound){sound("fuse");m.nextFuseSound=t/1000+Math.max(.13,.48-m.fuse*.16)}m.group.scale.setScalar(1+Math.sin(m.fuse*18)*Math.min(.24,m.fuse*.12));if(m.fuse>1.65){explodeCreeper(m);continue}}
   else m.fuse=Math.max(0,m.fuse-dt*1.8);
  }else if(m.type==="zombie"&&mode==="survival"&&d<13&&d>1.1){
-  if(Math.abs(player.y-m.group.position.y)<4){m.group.position.x+=dx/d*dt*1.25;m.group.position.z+=dz/d*dt*1.25}m.group.rotation.y=Math.atan2(dx,dz);
+  if(Math.abs(player.y-m.group.position.y)<4){if(!mobTryMove(m,dx/d,dz/d,dt,1.25))m.group.rotation.y+=Math.PI*.55;else m.group.rotation.y=Math.atan2(dx,dz)}
   if(d<1.35&&t%1.5<dt){player.health=Math.max(0,player.health-Math.max(0,1-Math.floor(armorProtection()/4)));sound("hit");updateStats();toast("Зомби атакует!");if(player.health===0){player.health=20;player.x=0;player.z=0;player.y=surfaceAt(0,0)+2.3;toast("Ты погиб. Возрождение.")}}
  }else if(m.type==="skeleton"&&mode==="survival"){
   m.group.rotation.y=Math.atan2(dx,dz);
   if(d<17&&d>2.8&&Math.abs(player.y-m.group.position.y)<3.5&&t/1000>=m.nextShot){shootSkeletonArrow(m,dx,dz);m.nextShot=t/1000+2.2+Math.random()*1.1}
- }else if(["sheep","cow","pig","chicken","rabbit"].includes(m.type)){if(Math.random()<.008)m.group.rotation.y+=(Math.random()-.5)*1.8;const speed=m.type==="pig"?.42:m.type==="rabbit"?.62:m.type==="chicken"?.38:.32;m.group.position.x+=Math.sin(m.group.rotation.y)*speed*dt;m.group.position.z+=Math.cos(m.group.rotation.y)*speed*dt;if(d<18&&t/1000>=(m.nextCall||0)){sound("animal",m.type);m.nextCall=t/1000+9+Math.random()*17}}
+ }else if(["sheep","cow","pig","chicken","rabbit"].includes(m.type)){if(Math.random()<.008)m.group.rotation.y+=(Math.random()-.5)*1.8;const speed=m.type==="pig"?.42:m.type==="rabbit"?.62:m.type==="chicken"?.38:.32;let moveDir=m.group.rotation.y;if(d<5){moveDir=Math.atan2(-dx,-dz);m.group.rotation.y=moveDir}else if(Math.random()<.008)m.group.rotation.y+=(Math.random()-.5)*1.8;if(!mobTryMove(m,Math.sin(moveDir),Math.cos(moveDir),dt,speed))m.group.rotation.y+=Math.PI*(.35+Math.random()*.3);if(d<18&&t/1000>=(m.nextCall||0)){sound("animal",m.type);m.nextCall=t/1000+9+Math.random()*17}}
  if(m.type==="chicken"&&mode==="survival"&&t/1000>=(m.nextEgg||0)){m.nextEgg=t/1000+55+Math.random()*65;dropItem("egg",1,m.group.position.x,m.group.position.y+.7,m.group.position.z)}
  if(m.type==="rabbit"&&mode==="survival"&&d<7&&d>1.8){m.group.position.x-=dx/d*dt*.9;m.group.position.z-=dz/d*dt*.9;m.group.rotation.y=Math.atan2(-dx,-dz)}
  if(m.type==="zombie"||m.type==="skeleton"){if(t-(m.lastCoverScan||0)>850){m.covered=false;for(let yy=Math.floor(m.group.position.y+2);yy<Math.min(140,m.group.position.y+45);yy++){const above=world.get(key(Math.round(m.group.position.x),yy,Math.round(m.group.position.z)));if(above&&above!=="water"){m.covered=true;break}}m.lastCoverScan=t}const burning=daylight>.48&&!m.covered;if(m.fire)m.fire.visible=burning;if(burning&&mode==="survival"){m.hp-=dt*2.4;if(m.hp<=0){scene.remove(m.group);mobs.splice(mobs.indexOf(m),1);continue}}}
