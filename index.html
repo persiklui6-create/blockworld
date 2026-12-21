@@ -11,8 +11,8 @@
 <meta name="apple-touch-fullscreen" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
-<title>DaynDraft 15.6</title>
-<link rel="stylesheet" href="style.css?v=15.6">
+<title>DaynDraft 15.7</title>
+<link rel="stylesheet" href="style.css?v=15.7">
 </head>
 <body>
 <div id="game"></div>
@@ -31,7 +31,7 @@
 </div>
   <div id="settingsPanel" class="hidden">
     <div class="inventoryHead"><strong>Настройки</strong><button id="closeSettings" aria-label="Закрыть">×</button></div>
-    <label class="settingRow">Дальность прорисовки <b id="renderValue">2 чанка</b><input id="renderDistance" type="range" min="1" max="4" step="1" value="2"></label>
+    <label class="settingRow">Дальность прорисовки <b id="renderValue">2 чанка</b><input id="renderDistance" type="range" min="1" max="6" step="1" value="2"></label>
     <label class="settingRow">Лимит FPS <b id="fpsValue">60 FPS</b><input id="fpsLimit" type="range" min="30" max="120" step="30" value="60"></label>
     <label class="settingRow">Чувствительность <b id="sensitivityValue">6.0</b><input id="lookSensitivity" type="range" min="2" max="14" step="0.5" value="6"></label>
     <label class="settingCheck"><input id="shadowToggle" type="checkbox" checked> Динамические тени</label>
@@ -67,7 +67,7 @@
   <div id="toast"></div>
   <div id="healthbar" aria-label="Здоровье"></div>
   <div id="hungerbar" aria-label="Голод"></div>
-  <div id="versionTag">v15.6</div>
+  <div id="versionTag">v15.7</div>
   <div id="hotbar">
     <button data-slot="0" aria-label="Пустой слот"><span class="hotbarEmpty">—</span></button>
     <button data-slot="1" aria-label="Пустой слот"><span class="hotbarEmpty">—</span></button>
@@ -92,7 +92,7 @@
     <button id="flyUpBtn">▲</button><button id="flyDownBtn">▼</button>
   </div>
 </div>
-<script type="module" src="game.js?v=15.6"></script>
+<script type="module" src="game.js?v=15.7"></script>
 <script>
 if ("serviceWorker" in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
@@ -102,7 +102,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./service-worker.js?v=15.6", {scope:"./"});
+      const reg = await navigator.serviceWorker.register("./service-worker.js?v=15.7", {scope:"./"});
       reg.update();
       document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update(); });
     } catch (err) { console.warn("DaynDraft update check failed", err); }
