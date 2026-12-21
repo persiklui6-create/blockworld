@@ -7,18 +7,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Blockworld">
+<meta name="apple-mobile-web-app-title" content="DaynDraft">
 <meta name="apple-touch-fullscreen" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
-<title>Blockworld 14.0</title>
-<link rel="stylesheet" href="style.css?v=14.0">
+<title>DaynDraft 14.1</title>
+<link rel="stylesheet" href="style.css?v=14.1">
 </head>
 <body>
 <div id="game"></div>
 <div id="menu" class="screen">
   <section class="panel">
-    <div class="brand">BLOCK<span>WORLD</span><small>ВОЗРОЖДЕНИЕ МИРА</small></div>
+    <div class="brand">DAYN<span>DRAFT</span><small>ВОЗРОЖДЕНИЕ МИРА</small></div>
     <p class="tagline">Исследуй. Строй. Выживай.</p>
     <div class="menuActions"><button id="menuSettings" class="secondary">НАСТРОЙКИ</button><button id="menuExit" class="secondary">ВЫЙТИ ИЗ ИГРЫ</button></div>
     <label for="mode">РЕЖИМ ИГРЫ</label>
@@ -58,7 +58,7 @@
   <div id="toast"></div>
   <div id="healthbar" aria-label="Здоровье"></div>
   <div id="hungerbar" aria-label="Голод"></div>
-  <div id="versionTag">v14.0</div>
+  <div id="versionTag">v14.1</div>
   <div id="hotbar">
     <button data-slot="0" aria-label="Пустой слот"><span class="hotbarEmpty">—</span></button>
     <button data-slot="1" aria-label="Пустой слот"><span class="hotbarEmpty">—</span></button>
@@ -81,7 +81,7 @@
     <button id="flyUpBtn">▲</button><button id="flyDownBtn">▼</button>
   </div>
 </div>
-<script type="module" src="game.js?v=14.0"></script>
+<script type="module" src="game.js?v=14.1"></script>
 <script>
 if ("serviceWorker" in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
@@ -91,10 +91,10 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./service-worker.js?v=14.0", {scope:"./"});
+      const reg = await navigator.serviceWorker.register("./service-worker.js?v=14.1", {scope:"./"});
       reg.update();
       document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update(); });
-    } catch (err) { console.warn("Blockworld update check failed", err); }
+    } catch (err) { console.warn("DaynDraft update check failed", err); }
   });
 }
 </script>
