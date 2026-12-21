@@ -197,7 +197,7 @@ function ensureChunks(x,z,radius=gameSettings.renderDistance){
  queue.sort((a,b)=>a.d-b.d);for(const q of queue){pendingChunkSet.add(chunkKey(q.cx,q.cz));pendingChunks.push(q)}return queue.length>0;
 }
 let meshRebuildQueued=false;function requestMeshRebuild(){if(meshRebuildQueued)return;meshRebuildQueued=true;setTimeout(()=>{meshRebuildQueued=false;buildMeshes()},140)}
-let chunksSinceMesh=0;function processChunkQueue(){if(!pendingChunks.length)return false;const q=pendingChunks.shift(),id=chunkKey(q.cx,q.cz);pendingChunkSet.delete(id);const changed=generateChunk(q.cx,q.cz);if(changed)chunksSinceMesh++;if(changed&&(chunksSinceMesh>=5||pendingChunks.length===0)){buildMeshes();chunksSinceMesh=0}return changed}
+let chunksSinceMesh=0;function processChunkQueue(){if(!pendingChunks.length)return false;const q=pendingChunks.shift(),id=chunkKey(q.cx,q.cz);pendingChunkSet.delete(id);const changed=generateChunk(q.cx,q.cz);if(changed)chunksSinceMesh++;if(changed&&pendingChunks.length===0&&chunksSinceMesh>0){requestMeshRebuild();chunksSinceMesh=0}return changed}
 function generate(){
  world.clear();loadedChunks.clear();editedBlocks.clear();fallingSand.clear();surfaceCache.clear();pendingChunks.length=0;pendingChunkSet.clear();pendingWorldEdits.clear();chunksSinceMesh=0;legacyWorld=false;worldSeed=Math.floor(Math.random()*2147483646)+1;generateChunk(0,0);
 }
