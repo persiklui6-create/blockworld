@@ -47,7 +47,7 @@ const mats={
  leaf:Array.from({length:6},()=>blockMat("leaf")),
  water:new THREE.MeshLambertMaterial({color:0x238ed0,transparent:true,opacity:.43,depthWrite:false,side:THREE.DoubleSide}),snow:Array.from({length:6},()=>new THREE.MeshLambertMaterial({color:0xe8f2f5})),coal:Array.from({length:6},(_,i)=>blockMat("coal",i===2?"top":"side")),iron:Array.from({length:6},()=>blockMat("iron")),copper:Array.from({length:6},()=>blockMat("copper")),gold:Array.from({length:6},()=>blockMat("gold")),diamond:Array.from({length:6},()=>blockMat("diamond")),furnace:Array.from({length:6},(_,i)=>blockMat("furnace",i===2?"top":"side")),flower_red:new THREE.MeshLambertMaterial({color:0xe34c62}),flower_yellow:new THREE.MeshLambertMaterial({color:0xf3d34a}),flower_blue:new THREE.MeshLambertMaterial({color:0x4b83db}),tall_grass:new THREE.MeshLambertMaterial({color:0x5eaa42}),planks:Array.from({length:6},(_,i)=>blockMat("planks",i===2?"top":"side")),crafting_table:Array.from({length:6},(_,i)=>blockMat("crafting_table",i===2?"top":"side"))
 };
-const cube=new THREE.BoxGeometry(1,1,1), world=new Map(), blockMeshes={};
+const cube=new THREE.BoxGeometry(1,1,1), world=new Map(), blockMeshes={}, meshIndex=new Map(), localPatchMeshes=new Set();
 const CHUNK_SIZE=16, key=(x,y,z)=>`${x},${y},${z}`, chunkKey=(x,z)=>`${x},${z}`;
 const loadedChunks=new Set();let generatingWorld=false,legacyWorld=false;const editedBlocks=new Map(),fallingSand=new Set(),surfaceCache=new Map(),pendingChunks=[],pendingChunkSet=new Set(),pendingWorldEdits=new Map();
 let worldSeed=0;
@@ -134,6 +134,8 @@ const flowerGeometries={flower_red:plantGeometry("flower",0xe34c62),flower_yello
 const waterSurfaceGeometry=new THREE.PlaneGeometry(1,1);waterSurfaceGeometry.rotateX(-Math.PI/2);
 function buildMeshes(){
  for(const m of Object.values(blockMeshes))scene.remove(m);
+ for(const m of localPatchMeshes)scene.remove(m);
+ localPatchMeshes.clear();meshIndex.clear();
  for(const t of Object.keys(blockMeshes))delete blockMeshes[t];
  const types=["grass","dirt","stone","wood","sand","snow","leaf","coal","iron","copper","gold","diamond","furnace","water","flower_red","flower_yellow","flower_blue","tall_grass","planks","crafting_table"],groups=Object.fromEntries(types.map(t=>[t,[]]));
  for(const [k,type] of world){
@@ -157,7 +159,24 @@ function buildMeshes(){
    const [x,y,z]=entries[i].split(",").map(Number);
    dummy.position.set(x,water?y+.495:y,z);dummy.scale.set(1,1,1);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
   }
-  mesh.instanceMatrix.needsUpdate=true;scene.add(mesh);blockMeshes[type]=mesh;
+  mesh.instanceMatrix.needsUpdate=true;scene.add(mesh);blockMeshes[type]=mesh;for(let i=0;i<entries.length;i++)meshIndex.set(entries[i],{mesh,index:i});
+ }
+}
+function buildMeshesNear(centerX,centerZ){
+ const minX=centerX-2,maxX=centerX+2,minZ=centerZ-2,maxZ=centerZ+2,dummy=new THREE.Object3D();
+ for(let x=minX;x<=maxX;x++)for(let z=minZ;z<=maxZ;z++)for(let y=-40;y<=180;y++){
+  const k=key(x,y,z),old=meshIndex.get(k);if(old){dummy.position.set(0,0,0);dummy.scale.set(0,0,0);dummy.updateMatrix();old.mesh.setMatrixAt(old.index,dummy.matrix);old.mesh.instanceMatrix.needsUpdate=true;meshIndex.delete(k)}
+ }
+ const types=["grass","dirt","stone","wood","sand","snow","leaf","coal","iron","copper","gold","diamond","furnace","water","flower_red","flower_yellow","flower_blue","tall_grass","planks","crafting_table"],groups=Object.fromEntries(types.map(t=>[t,[]]));
+ for(let x=minX;x<=maxX;x++)for(let z=minZ;z<=maxZ;z++)for(let y=-40;y<=180;y++){
+  const k=key(x,y,z),type=world.get(k);if(!type||!groups[type])continue;
+  if(type==="water"){if(world.get(key(x,y+1,z))!=="water")groups.water.push(k);continue}
+  let visible=false;for(const nk of [key(x+1,y,z),key(x-1,y,z),key(x,y+1,z),key(x,y-1,z),key(x,y,z+1),key(x,y,z-1)]){const q=world.get(nk),plant=q&&(q.startsWith("flower_")||q==="tall_grass");if(!q||plant||q==="leaf"||q==="water"){visible=true;break}}
+  if(visible)groups[type].push(k);
+ }
+ for(const type of types){const entries=groups[type];if(!entries.length)continue;const plant=!!flowerGeometries[type],water=type==="water";const mesh=new THREE.InstancedMesh(water?waterSurfaceGeometry:plant?flowerGeometries[type]:cube,water?mats.water:plant?plantMaterial:mats[type],entries.length);mesh.castShadow=false;mesh.receiveShadow=false;mesh.userData.keys=entries;
+  for(let i=0;i<entries.length;i++){const [x,y,z]=entries[i].split(",").map(Number);dummy.position.set(x,water?y+.495:y,z);dummy.scale.set(1,1,1);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);meshIndex.set(entries[i],{mesh,index:i})}
+  mesh.instanceMatrix.needsUpdate=true;scene.add(mesh);localPatchMeshes.add(mesh);
  }
 }
 function tree(x,z,h){const tall=hash2(x+7,z-9)>.9?6:4;for(let y=1;y<=tall;y++)put(x,h+y,z,"wood");for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=tall-2;dy<=tall+1;dy++)if(Math.abs(dx)+Math.abs(dz)+(dy===tall+1?1:0)<=3)put(x+dx,h+dy,z+dz,"leaf")}
@@ -196,7 +215,7 @@ function ensureChunks(x,z,radius=gameSettings.renderDistance){
  for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++){const id=chunkKey(cx+dx,cz+dz);if(!loadedChunks.has(id)&&!pendingChunkSet.has(id))queue.push({cx:cx+dx,cz:cz+dz,d:dx*dx+dz*dz})}
  queue.sort((a,b)=>a.d-b.d);for(const q of queue){pendingChunkSet.add(chunkKey(q.cx,q.cz));pendingChunks.push(q)}return queue.length>0;
 }
-let meshRebuildQueued=false;function requestMeshRebuild(){if(meshRebuildQueued)return;meshRebuildQueued=true;setTimeout(()=>{meshRebuildQueued=false;buildMeshes()},140)}
+let meshRebuildQueued=false,localMeshRequests=[];function requestMeshRebuild(x,z){if(Number.isFinite(x)&&Number.isFinite(z)){localMeshRequests.push({x:Math.round(x),z:Math.round(z)});if(meshRebuildQueued)return;meshRebuildQueued=true;setTimeout(()=>{meshRebuildQueued=false;const requests=localMeshRequests.splice(0);for(const p of requests)buildMeshesNear(p.x,p.z)},80);return}if(meshRebuildQueued)return;meshRebuildQueued=true;setTimeout(()=>{meshRebuildQueued=false;localMeshRequests.length=0;buildMeshes()},140)}
 let chunksSinceMesh=0;function processChunkQueue(){if(!pendingChunks.length)return false;const q=pendingChunks.shift(),id=chunkKey(q.cx,q.cz);pendingChunkSet.delete(id);const changed=generateChunk(q.cx,q.cz);if(changed)chunksSinceMesh++;if(changed&&pendingChunks.length===0&&chunksSinceMesh>0){requestMeshRebuild();chunksSinceMesh=0}return changed}
 function generate(){
  world.clear();loadedChunks.clear();editedBlocks.clear();fallingSand.clear();surfaceCache.clear();pendingChunks.length=0;pendingChunkSet.clear();pendingWorldEdits.clear();chunksSinceMesh=0;legacyWorld=false;worldSeed=Math.floor(Math.random()*2147483646)+1;generateChunk(0,0);
@@ -386,7 +405,7 @@ $("#settingsBtn").onclick=openSettings;$("#menuSettings").onclick=openSettings;$
 const ray=new THREE.Raycaster();
 function aim(){ray.setFromCamera(new THREE.Vector2(0,0),camera);const objects=Object.entries(blockMeshes).filter(([type,obj])=>obj).map(([,obj])=>obj);const hits=ray.intersectObjects(objects,false);return hits.find(h=>h.distance<6)||null}
 function canMineBlock(type){const tier={wooden_pickaxe:1,stone_pickaxe:2,iron_pickaxe:3,diamond_pickaxe:4}[selected]||0;const required={stone:1,coal:1,iron:2,copper:2,gold:2,diamond:3,furnace:1};return !required[type]||tier>=required[type]}
-function breakBlock(){if(!started||mode==="spectator")return false;const h=aim();if(!h||h.instanceId==null)return false;const k=h.object.userData.keys[h.instanceId];if(!k)return false;const type=world.get(k);if(!type)return false;if(!canMineBlock(type)){toast(type==="stone"?"Камень добывается только киркой":"Нужна кирка уровнем выше");return false}world.delete(k);fallingSand.delete(k);surfaceCache.clear();if(!legacyWorld)editedBlocks.set(k,null);const drops={coal:"coal",iron:"iron_ore",copper:"copper_ore",gold:"gold_ore",diamond:"diamond",stone:"stone"};addItem(drops[type]||type,1);sound("break",type);requestMeshRebuild();return true}
+function breakBlock(){if(!started||mode==="spectator")return false;const h=aim();if(!h||h.instanceId==null)return false;const k=h.object.userData.keys[h.instanceId];if(!k)return false;const type=world.get(k);if(!type)return false;if(!canMineBlock(type)){toast(type==="stone"?"Камень добывается только киркой":"Нужна кирка уровнем выше");return false}world.delete(k);fallingSand.delete(k);surfaceCache.clear();if(!legacyWorld)editedBlocks.set(k,null);const [bx,,bz]=k.split(",").map(Number);const drops={coal:"coal",iron:"iron_ore",copper:"copper_ore",gold:"gold_ore",diamond:"diamond",stone:"stone"};addItem(drops[type]||type,1);sound("break",type);requestMeshRebuild(bx,bz);return true}
 function placeBlock(){
  if(!started||mode==="spectator")return;
  if(!blockItems.includes(selected)){toast("Выбери блок в инвентаре");return}
@@ -397,7 +416,7 @@ function placeBlock(){
  if(world.has(key(x,y,z))){toast("Место занято");return}
  if(blockIntersectsPlayer(x,y,z)){toast("Нельзя поставить блок внутри себя");return}
  if(mode!=="creative"&&(inventory[selected]||0)<=0){toast("Нет блока в инвентаре");return}
- if(put(x,y,z,selected)){if(mode!=="creative"){inventory[selected]--;if(inventory[selected]<=0)delete inventory[selected];renderInventory()}sound("place",selected);requestMeshRebuild()}
+ if(put(x,y,z,selected)){if(mode!=="creative"){inventory[selected]--;if(inventory[selected]<=0)delete inventory[selected];renderInventory()}sound("place",selected);requestMeshRebuild(x,z)}
 }
 const placeBtn=$("#placeBtn");if(placeBtn)placeBtn.onclick=e=>{e.preventDefault();placeBlock()};
 function attackMob(mob){if(!started||mode==="spectator"||!mob)return;sound("hit");const weaponDamage=selected?.endsWith("_sword")?(selected.startsWith("diamond")?5:selected.startsWith("iron")?4:selected.startsWith("stone")?3:2):1;mob.hp-=weaponDamage;mob.hit=.18;if(mob.hp<=0){const x=mob.group.position.x,y=mob.group.position.y,z=mob.group.position.z;scene.remove(mob.group);mobs.splice(mobs.indexOf(mob),1);if(mob.type==="sheep"){dropItem("wool",1+Math.floor(Math.random()*2),x,y,z);dropItem("mutton",1+Math.floor(Math.random()*2),x,y,z)}else if(mob.type==="zombie")dropItem("rotten_flesh",1+Math.floor(Math.random()*2),x,y,z);else if(mob.type==="cow"){dropItem("leather",1+Math.floor(Math.random()*2),x,y,z);dropItem("mutton",1,x,y,z)}else dropItem("mutton",1+Math.floor(Math.random()*2),x,y,z);toast(mob.type==="zombie"?"Зомби повержен — выпала гнилая плоть":mob.type==="cow"?"Корова повержена":mob.type==="pig"?"Свинья повержена":"Овца погибла — выпали шерсть и баранина")}else toast("Попадание!")}
