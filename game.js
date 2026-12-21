@@ -65,8 +65,8 @@ function terrain(x,z){
  const peaks=Math.pow(Math.max(0,mountain-.38),1.45)*105;
  return Math.floor(1+continent*5.5+detail*2.8*rough+peaks);
 }
-function surfaceAt(x,z,maxBlockY=60){
- const bx=Math.round(x),bz=Math.round(z),topY=Math.min(60,Math.floor(maxBlockY));
+function surfaceAt(x,z,maxBlockY=140){
+ const bx=Math.round(x),bz=Math.round(z),topY=Math.min(140,Math.floor(maxBlockY));
  for(let y=topY;y>=-36;y--){
   const type=world.get(key(bx,y,bz));
   if(type&&type!=="leaf")return y;
@@ -110,7 +110,7 @@ function generateChunk(cx,cz){
    put(x,y,z,type);
   }
   if(h<sea-1)for(let wy=h+1;wy<=sea;wy++)put(x,wy,z,"water");
-  const chance=hash2(x*17+31,z*19-47),treeChance=biome==="forest"?.64:biome==="plains"?.24:.025;
+  const chance=hash2(x*17+31,z*19-47),treeChance=biome==="forest"?.38:biome==="plains"?.13:.025;
   if(chance<treeChance)tree(x,z,h);
  }
  for(let i=0;i<5;i++){const tx=startX+2+Math.floor(hash2(cx*31+i,cz*17-i)*12),tz=startZ+2+Math.floor(hash2(cx*13-i,cz*29+i)*12),base=-8-Math.floor(hash2(tx,tz)*20),radius=2+Math.floor(hash2(tz,tx)*3);for(let x=tx-radius;x<=tx+radius;x++)for(let z=tz-radius;z<=tz+radius;z++)for(let y=base-radius;y<=base+radius;y++)if((x-tx)**2+(z-tz)**2+(y-base)**2<radius*radius*1.8)world.delete(key(x,y,z));}
@@ -132,7 +132,7 @@ const mobs=[],drops=[];
 let inventory={},hotbarSlots=["grass","dirt","stone","wood","sand"],draggedType=null;
 const itemNames={grass:"Трава",dirt:"Земля",stone:"Камень",wood:"Дерево",sand:"Песок",leaf:"Листва",coal:"Уголь",iron:"Железо",water:"Вода",wool:"Шерсть",mutton:"Сырая баранина",rotten_flesh:"Гнилая плоть"};
 const itemColors={grass:0x68ad49,dirt:0x8b5a37,stone:0x888d90,wood:0x95602f,sand:0xd9c27a,leaf:0x3c8739,coal:0x333638,iron:0xb9a38b,water:0x4cadd5,wool:0xf0eee5,mutton:0xc87867,rotten_flesh:0x78523e};
-const blockItems=["grass","dirt","stone","wood","sand","coal","iron"];let inventoryOrder=[];
+const blockItems=["grass","dirt","stone","wood","sand","coal","iron","water"];let inventoryOrder=[];
 function addItem(type,count=1){inventory[type]=(inventory[type]||0)+count;renderInventory()}
 function renderInventory(){const grid=$("#inventoryGrid");if(!grid)return;grid.innerHTML="";const available=Object.keys(inventory).filter(k=>(inventory[k]||0)>0);inventoryOrder=inventoryOrder.filter(k=>available.includes(k));for(const k of available)if(!inventoryOrder.includes(k))inventoryOrder.push(k);for(let i=0;i<24;i++){const type=inventoryOrder[i],count=type?inventory[type]:0,slot=document.createElement("button");slot.className="invSlot";slot.dataset.invIndex=String(i);if(type){slot.dataset.item=type;slot.innerHTML="<i style=\"background:#"+(itemColors[type]||0xffffff).toString(16).padStart(6,"0")+"\"></i><span>"+(itemNames[type]||type)+"</span><b>"+count+"</b>";slot.onpointerdown=()=>{draggedType=type;slot.classList.add("dragging")};slot.onclick=()=>{if(blockItems.includes(type)){selected=type;renderHotbar();toast("Выбрано: "+itemNames[type])}}}else slot.classList.add("empty");grid.appendChild(slot)}$("#inventoryCount").textContent=available.length+" / 24"}
 function renderHotbar(){const buttons=$("#hotbar").querySelectorAll("button[data-slot]");buttons.forEach((b,i)=>{const type=hotbarSlots[i]||"grass";b.dataset.block=type;b.innerHTML=`<i class="swatch ${type}" style="background:#${(itemColors[type]||0xffffff).toString(16).padStart(6,"0")}"></i><span>${itemNames[type]||type}</span>`;b.classList.toggle("selected",type===selected);b.onclick=()=>{selected=type;renderHotbar()}})}
