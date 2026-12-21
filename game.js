@@ -191,8 +191,8 @@ function makeReliefBlockGeometry(){
   const start=positions.length/3;
   for(let i=0;i<4;i++)add(point(...outer[i],0),[(outer[i][0]+.5),(.5-outer[i][1])]);
   for(let i=0;i<4;i++)add(point(...inner[i],.018),[(inner[i][0]+.5),(.5-inner[i][1])]);
-  for(let i=0;i<4;i++){const j=(i+1)%4;indices.push(start+i,start+j,start+4+j,start+i,start+4+j,start+4+i)}
-  indices.push(start+4,start+5,start+6,start+4,start+6,start+7);
+  for(let i=0;i<4;i++){const j=(i+1)%4;indices.push(start+i,start+4+j,start+j,start+i,start+4+i,start+4+j)}
+  indices.push(start+4,start+6,start+5,start+4,start+7,start+6);
  }
  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));g.setIndex(indices);g.computeVertexNormals();return g;
 }
