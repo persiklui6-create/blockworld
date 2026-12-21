@@ -70,6 +70,17 @@ function surfaceAt(x,z){
  }
  return -4;
 }
+function playerCanOccupy(x,z,feetY){
+ const radius=.31;
+ for(const ox of [-radius,radius])for(const oz of [-radius,radius]){
+  const bx=Math.round(x+ox),bz=Math.round(z+oz);
+  for(const height of [.62,1.35]){
+   const by=Math.round(feetY+height);
+   if(world.has(key(bx,by,bz)))return false;
+  }
+ }
+ return true;
+}
 function put(x,y,z,type,replace=false){const k=key(x,y,z);if(world.has(k)&&!replace)return false;world.set(k,type);return true}
 function remove(x,y,z){world.delete(key(x,y,z))}
 function buildMeshes(){
@@ -91,7 +102,7 @@ function generate(){
   }
   if(Math.abs(x)>3||Math.abs(z)>3){
    const chance=hash2(x*17+31,z*19-47);
-   const treeChance=biome==="forest"?.075:biome==="plains"?.012:0;
+   const treeChance=biome==="forest"?.25:biome==="plains"?.065:0;
    if(chance<treeChance)tree(x,z,h);
   }
  }
@@ -157,7 +168,12 @@ function sound(kind,material=""){
   }
  }catch{}
 }
-function updateStats(){$("#stats").textContent=mode==="creative"?"∞":`♥ ${player.health}`;$("#modeLabel").textContent=mode==="creative"?"ТВОРЧЕСКИЙ РЕЖИМ":"ВЫЖИВАНИЕ"}
+function updateStats(){
+ $("#stats").textContent=mode==="creative"?"∞":`♥ ${player.health}`;
+ const bar=$("#healthbar");
+ if(bar){bar.innerHTML=Array.from({length:10},(_,i)=>{const value=player.health-i*2;return `<span class="${value>=2?"full":value===1?"half":"empty"}">♥</span>`}).join("");bar.classList.toggle("creative",mode==="creative")}
+ $("#modeLabel").textContent=mode==="creative"?"ТВОРЧЕСКИЙ РЕЖИМ":"ВЫЖИВАНИЕ";
+}
 function save(quiet=false){try{localStorage.setItem("blockworld7-save",JSON.stringify({mode,player,blocks:[...world.entries()],inventory,seed:worldSeed}));if(!quiet)toast("Мир сохранён")}catch{if(!quiet)toast("Не удалось сохранить")}}
 function load(){try{const d=JSON.parse(localStorage.getItem("blockworld7-save"));if(!d)return false;world.clear();for(const [k,t] of d.blocks||[])world.set(k,t);Object.assign(player,d.player||{});inventory=d.inventory||{};worldSeed=d.seed||worldSeed||1;mode=d.mode||"survival";renderInventory();return true}catch{return false}}
 function makeMob(type,x,z){
@@ -229,7 +245,7 @@ function updateMobs(dt,t){for(const m of [...mobs]){
  }else if(m.type==="sheep"&&Math.random()<.006){m.group.rotation.y+=(Math.random()-.5)*1.5}
  m.group.position.y=surfaceAt(m.group.position.x,m.group.position.z)+(m.type==="sheep"?0:.5);
 }}
-function tick(t){requestAnimationFrame(tick);const dt=Math.min(.04,(t-(tick.last||t))/1000);tick.last=t;worldClock+=dt;if(started){const fwd=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw)),right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));let dx=fwd.x*(-moveY)+(keys.KeyW?fwd.x:0)-(keys.KeyS?fwd.x:0)+right.x*moveX+(keys.KeyD?right.x:0)-(keys.KeyA?right.x:0),dz=fwd.z*(-moveY)+(keys.KeyW?fwd.z:0)-(keys.KeyS?fwd.z:0)+right.z*moveX+(keys.KeyD?right.z:0)-(keys.KeyA?right.z:0);const len=Math.hypot(dx,dz);if(len>1){dx/=len;dz/=len}if(len>.08&&player.grounded&&t-lastStepSound>390){sound("step",world.get(key(Math.round(player.x),Math.round(player.z)))||"grass");lastStepSound=t}const speed=mode==="creative"?8:(keys.ShiftLeft||keys.ShiftRight?7.2:4.7);player.x=THREE.MathUtils.clamp(player.x+dx*speed*dt,-HALF+1,HALF-1);player.z=THREE.MathUtils.clamp(player.z+dz*speed*dt,-HALF+1,HALF-1);const floor=surfaceAt(player.x,player.z)+1.8;if(mode==="creative"){player.y+=(flyUp()?1:0)*speed*dt-(flyDown()?1:0)*speed*dt+(keys.Space?1:0)*speed*dt-(keys.ShiftLeft?1:0)*speed*dt;player.y=Math.max(floor,Math.min(45,player.y))}else{player.vy-=17*dt;if(player.grounded&&player.vy===0)fallStartY=player.y;player.y+=player.vy*dt;if(player.y<=floor){const impact=fallStartY===null?0:fallStartY-floor;player.y=floor;if(impact>4.2&&mode==="survival"){const damage=Math.min(18,Math.floor((impact-3)*1.7));player.health=Math.max(0,player.health-damage);updateStats();toast(damage>=10?"Жёсткое падение!":`Урон от падения: ${damage}`);if(player.health===0){player.health=20;player.x=0;player.z=0;player.y=surfaceAt(0,0)+3;toast("Ты погиб. Возрождение.")}}player.vy=0;player.grounded=true;fallStartY=player.y}else{if(player.grounded)fallStartY=player.y;player.grounded=false}}camera.position.set(player.x,player.y,player.z);camera.rotation.order="YXZ";camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;updateMobs(dt,t);updateDrops(dt);sandTimer+=dt;if(sandTimer>.12){sandTimer=0;let changed=false;const falling=[...world.entries()].filter(([,type])=>type==="sand").map(([k])=>k).sort((a,b)=>Number(a.split(",")[1])-Number(b.split(",")[1]));for(const k of falling){if(!world.has(k))continue;const [sx,sy,sz]=k.split(",").map(Number);const below=key(sx,sy-1,sz);if(!world.has(below)&&sy>-3){world.delete(k);world.set(below,"sand");changed=true}}if(changed)buildMeshes()}const dayPhase=(worldClock%180)/180;const daylight=(Math.sin(dayPhase*Math.PI*2-Math.PI/2)+1)/2;const skyDay=new THREE.Color(0x9bd5f1),skyNight=new THREE.Color(0x101a35);scene.background.copy(skyNight).lerp(skyDay,THREE.MathUtils.smoothstep(daylight,.08,.42));scene.fog.color.copy(scene.background);sun.intensity=.12+daylight*2.15;sun.color.setHSL(.11+daylight*.02,.55,.72);sun.position.set(player.x-30,10+daylight*55,player.z+25);sun.target.position.set(player.x,0,player.z);sun.target.updateMatrixWorld();if(t-lastSave>45000){save(true);lastSave=t}}renderer.render(scene,camera)}
+function tick(t){requestAnimationFrame(tick);const dt=Math.min(.04,(t-(tick.last||t))/1000);tick.last=t;worldClock+=dt;if(started){const fwd=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw)),right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));let dx=fwd.x*(-moveY)+(keys.KeyW?fwd.x:0)-(keys.KeyS?fwd.x:0)+right.x*moveX+(keys.KeyD?right.x:0)-(keys.KeyA?right.x:0),dz=fwd.z*(-moveY)+(keys.KeyW?fwd.z:0)-(keys.KeyS?fwd.z:0)+right.z*moveX+(keys.KeyD?right.z:0)-(keys.KeyA?right.z:0);const len=Math.hypot(dx,dz);if(len>1){dx/=len;dz/=len}if(len>.08&&player.grounded&&t-lastStepSound>390){sound("step",world.get(key(Math.round(player.x),Math.round(player.z)))||"grass");lastStepSound=t}const speed=mode==="creative"?8:(keys.ShiftLeft||keys.ShiftRight?7.2:4.7);const nextX=THREE.MathUtils.clamp(player.x+dx*speed*dt,-HALF+1,HALF-1),nextZ=THREE.MathUtils.clamp(player.z+dz*speed*dt,-HALF+1,HALF-1);const feetNow=player.y-1.6;if(playerCanOccupy(nextX,player.z,feetNow))player.x=nextX;if(playerCanOccupy(player.x,nextZ,feetNow))player.z=nextZ;const floor=surfaceAt(player.x,player.z)+1.8;if(mode==="creative"){player.y+=(flyUp()?1:0)*speed*dt-(flyDown()?1:0)*speed*dt+(keys.Space?1:0)*speed*dt-(keys.ShiftLeft?1:0)*speed*dt;player.y=Math.max(floor,Math.min(45,player.y))}else{player.vy-=17*dt;if(player.grounded&&player.vy===0)fallStartY=player.y;player.y+=player.vy*dt;if(player.y<=floor){const impact=fallStartY===null?0:fallStartY-floor;player.y=floor;if(impact>4.2&&mode==="survival"){const damage=Math.min(18,Math.floor((impact-3)*1.7));player.health=Math.max(0,player.health-damage);updateStats();toast(damage>=10?"Жёсткое падение!":`Урон от падения: ${damage}`);if(player.health===0){player.health=20;player.x=0;player.z=0;player.y=surfaceAt(0,0)+3;toast("Ты погиб. Возрождение.")}}player.vy=0;player.grounded=true;fallStartY=player.y}else{if(player.grounded)fallStartY=player.y;player.grounded=false}}camera.position.set(player.x,player.y,player.z);camera.rotation.order="YXZ";camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;updateMobs(dt,t);updateDrops(dt);sandTimer+=dt;if(sandTimer>.12){sandTimer=0;let changed=false;const falling=[...world.entries()].filter(([,type])=>type==="sand").map(([k])=>k).sort((a,b)=>Number(a.split(",")[1])-Number(b.split(",")[1]));for(const k of falling){if(!world.has(k))continue;const [sx,sy,sz]=k.split(",").map(Number);const below=key(sx,sy-1,sz);if(!world.has(below)&&sy>-3){world.delete(k);world.set(below,"sand");changed=true}}if(changed)buildMeshes()}const dayPhase=(worldClock%180)/180;const daylight=(Math.sin(dayPhase*Math.PI*2-Math.PI/2)+1)/2;const skyDay=new THREE.Color(0x9bd5f1),skyNight=new THREE.Color(0x101a35);scene.background.copy(skyNight).lerp(skyDay,THREE.MathUtils.smoothstep(daylight,.08,.42));scene.fog.color.copy(scene.background);sun.intensity=.12+daylight*2.15;sun.color.setHSL(.11+daylight*.02,.55,.72);sun.position.set(player.x-30,10+daylight*55,player.z+25);sun.target.position.set(player.x,0,player.z);sun.target.updateMatrixWorld();if(t-lastSave>45000){save(true);lastSave=t}}renderer.render(scene,camera)}
 generate();spawnMobs();camera.position.set(0,8,0);requestAnimationFrame(tick);addEventListener("pagehide",()=>save(true));
 function resizeGame(){const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))}
 addEventListener("resize",()=>requestAnimationFrame(resizeGame));
