@@ -53,3 +53,8 @@
 
 ## Примечание
 Это развиваемый игровой прототип. Генерация мира ограничена размером карты, а физика блоков и инвентарь будут расширяться в следующих обновлениях.
+
+
+## 8.5 — Mobile Controls Fix
+- Fixed the inventory button click handler so it is not overwritten by the hotbar block-selection handler.
+- Hide the joystick only on wide fine-pointer devices, not touch phones in landscape.
