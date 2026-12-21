@@ -1,10 +1,10 @@
-const CACHE = "blockworld-shell-10.5";
+const CACHE = "blockworld-shell-10.6";
 const THREE_MODULE = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 const LOCAL_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=10.5",
-  "./game.js?v=10.5",
+  "./style.css?v=10.6",
+  "./game.js?v=10.6",
   "./manifest.webmanifest",
   "./icon.svg"
 ];
