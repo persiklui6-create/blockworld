@@ -211,7 +211,7 @@ function createWaterGeometry(entries){
  for(const k of entries){const [x,y,z]=k.split(",").map(Number);
   for(const f of faces){const [dx,dy,dz]=f.d,near=world.get(key(x+dx,y+dy,z+dz));if(near==="water"||isSolid(near))continue;
    const base=positions.length/3;for(let i=0;i<4;i++){const p=f.p[i];positions.push(x+p[0],y+p[1],z+p[2]);uvs.push(i===1||i===2?1:0,i>=2?1:0)}
-   indices.push(base,base+1,base+2,base,base+2,base+3);
+   indices.push(base,base+2,base+1,base,base+3,base+2);
   }
  }
  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));geo.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));geo.setIndex(indices);geo.computeVertexNormals();return geo;
