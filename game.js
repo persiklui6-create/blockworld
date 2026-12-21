@@ -208,7 +208,7 @@ function requestMeshRebuildAt(x,y,z){
  const cx=Math.floor(x/CHUNK_SIZE),cz=Math.floor(z/CHUNK_SIZE),lx=((x%CHUNK_SIZE)+CHUNK_SIZE)%CHUNK_SIZE,lz=((z%CHUNK_SIZE)+CHUNK_SIZE)%CHUNK_SIZE;
  queueMeshChunk(cx,cz);if(lx===0)queueMeshChunk(cx-1,cz);if(lx===CHUNK_SIZE-1)queueMeshChunk(cx+1,cz);if(lz===0)queueMeshChunk(cx,cz-1);if(lz===CHUNK_SIZE-1)queueMeshChunk(cx,cz+1);
 }
-function processChunkQueue(){if(!pendingChunks.length)return false;const q=pendingChunks.shift(),id=chunkKey(q.cx,q.cz);pendingChunkSet.delete(id);const changed=generateChunk(q.cx,q.cz);if(changed)queueMeshChunk(q.cx,q.cz);return changed}
+function processChunkQueue(){if(!pendingChunks.length)return false;const q=pendingChunks.shift(),id=chunkKey(q.cx,q.cz);pendingChunkSet.delete(id);const changed=generateChunk(q.cx,q.cz);if(changed){queueMeshChunk(q.cx,q.cz);queueMeshChunk(q.cx-1,q.cz);queueMeshChunk(q.cx+1,q.cz);queueMeshChunk(q.cx,q.cz-1);queueMeshChunk(q.cx,q.cz+1)}return changed}
 function generate(){
  world.clear();loadedChunks.clear();chunkBlockKeys.clear();dirtyMeshChunks.clear();editedBlocks.clear();fallingSand.clear();surfaceCache.clear();pendingChunks.length=0;pendingChunkSet.clear();pendingWorldEdits.clear();chunksSinceMesh=0;legacyWorld=false;worldSeed=Math.floor(Math.random()*2147483646)+1;generateChunk(0,0);
 }
@@ -434,8 +434,8 @@ const flyUp=hold("#flyUpBtn","up"),flyDown=hold("#flyDownBtn","down");const mine
 function explodeCreeper(mob){
  const x=mob.group.position.x,y=mob.group.position.y,z=mob.group.position.z,radius=3.15;
  scene.remove(mob.group);const index=mobs.indexOf(mob);if(index>=0)mobs.splice(index,1);
- let changed=false;
- for(const [k,type] of [...world.entries()]){const [bx,by,bz]=k.split(",").map(Number);const d=Math.hypot(bx-x,(by-y)*.9,bz-z);if(d<radius&&Math.random()>.12){deleteWorldKey(k);if(!legacyWorld)editedBlocks.set(k,null);changed=true}}
+ let changed=false;const touchedChunks=new Set();
+ for(const [k,type] of [...world.entries()]){const [bx,by,bz]=k.split(",").map(Number);const d=Math.hypot(bx-x,(by-y)*.9,bz-z);if(d<radius&&Math.random()>.12){deleteWorldKey(k);if(!legacyWorld)editedBlocks.set(k,null);touchedChunks.add(chunkKey(Math.floor(bx/CHUNK_SIZE),Math.floor(bz/CHUNK_SIZE)));changed=true}}
  const dx=player.x-x,dy=player.y-y,dz=player.z-z,distance=Math.hypot(dx,dy,dz);
  if(distance<radius+1&&mode==="survival"){
   const force=Math.max(0,1-(distance/(radius+1)))*7.5,horizontal=Math.hypot(dx,dz)||1;
@@ -446,7 +446,7 @@ function explodeCreeper(mob){
   if(player.health===0){player.health=20;player.hunger=20;player.x=0;player.z=0;player.y=surfaceAt(0,0)+2.3;toast("Ты погиб. Возрождение.")}
  }
  else toast("БАБАХ! Крипер взорвался!");
- sound("boom");if(changed){const touched=new Set();for(const k of editedBlocks.keys()){const [bx,,bz]=k.split(",").map(Number);const dx=bx-x,dz=bz-z;if(Math.abs(dx)<=4&&Math.abs(dz)<=4)touched.add(chunkKey(Math.floor(bx/CHUNK_SIZE),Math.floor(bz/CHUNK_SIZE)))}for(const id of touched){const [cx,cz]=id.split(",").map(Number);queueMeshChunk(cx,cz)}}
+ sound("boom");if(changed)for(const id of touchedChunks){const [cx,cz]=id.split(",").map(Number);queueMeshChunk(cx,cz)}
 }
 function updateMobs(dt,t,daylight){for(const m of [...mobs]){
  m.phase+=dt*5;m.legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(m.phase+(i%2?Math.PI:0))*.48});
