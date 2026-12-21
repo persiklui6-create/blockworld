@@ -207,3 +207,11 @@
 
 /* 12.1 touch placement */
 #placeBtn{color:#d9f4a6!important;border-color:#bde58c88!important}
+
+/* 12.3: station menus on the left and hunger meter */
+#inventoryPanel.stationPanel{left:max(12px,env(safe-area-inset-left));right:auto;top:50%;transform:translateY(-50%);width:min(390px,42vw);max-height:86dvh}
+#hungerbar{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);display:flex;gap:2px;padding:4px 7px;border-radius:8px;background:#1420189c;border:1px solid #ffffff30;pointer-events:none;white-space:nowrap}
+#hungerbar span{font-size:16px;line-height:1;text-shadow:0 1px 3px #0008;filter:grayscale(1);opacity:.42}
+#hungerbar span.full{filter:none;opacity:1}#hungerbar span.half{filter:none;opacity:.65}#hungerbar.creative{display:none}
+@media screen and (orientation:landscape) and (max-height:600px){#inventoryPanel.stationPanel{left:max(10px,env(safe-area-inset-left));right:auto;top:50%;transform:translateY(-50%);width:min(360px,40vw);max-height:86dvh}#hungerbar{bottom:63px}}
+@media screen and (max-width:700px){#inventoryPanel.stationPanel{width:min(360px,calc(100vw - 24px));max-height:86dvh}}
