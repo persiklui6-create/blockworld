@@ -179,7 +179,18 @@ function buildMeshesNear(centerX,centerZ){
   mesh.instanceMatrix.needsUpdate=true;scene.add(mesh);mesh.userData.activeCount=entries.length;localPatchMeshes.add(mesh);
  }
 }
-function tree(x,z,h){const tall=hash2(x+7,z-9)>.9?6:4;for(let y=1;y<=tall;y++)put(x,h+y,z,"wood");for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=tall-2;dy<=tall+1;dy++)if(Math.abs(dx)+Math.abs(dz)+(dy===tall+1?1:0)<=3)put(x+dx,h+dy,z+dz,"leaf")}
+function tree(x,z,h,biome="forest"){
+ const roll=hash2(x+7,z-9),pine=biome==="tundra"||biome==="mountains"&&roll<.72,swamp=biome==="swamp";
+ const tall=pine?7+Math.floor(roll*4):swamp?5+Math.floor(roll*2):roll>.9?6:4;
+ for(let y=1;y<=tall;y++)put(x,h+y,z,"wood");
+ if(pine){
+  for(let level=0;level<5;level++){const yy=h+tall-4+level,r=Math.max(1,Math.ceil((4-level)*.72));for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++)if(Math.abs(dx)+Math.abs(dz)<=r+1)put(x+dx,yy,z+dz,"leaf")}
+  put(x,h+tall+1,z,"leaf");
+ }else{
+  const radius=swamp?2:2;
+  for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++)for(let dy=tall-2;dy<=tall+1;dy++)if(Math.abs(dx)+Math.abs(dz)+(dy===tall+1?1:0)<=3)put(x+dx,h+dy,z+dz,"leaf");
+ }
+}
 function generateChunk(cx,cz){
  const id=chunkKey(cx,cz);if(loadedChunks.has(id))return false;generatingWorld=true;loadedChunks.add(id);
  const startX=cx*CHUNK_SIZE,startZ=cz*CHUNK_SIZE,sea=3;
@@ -199,7 +210,7 @@ function generateChunk(cx,cz){
   const waterLevel=lake?4:sea;
   if(h<waterLevel)for(let wy=h+1;wy<=waterLevel;wy++)put(x,wy,z,"water");
   const chance=hash2(x*17+31,z*19-47),treeChance=biome==="forest"?.024:biome==="swamp"?.012:biome==="plains"?.003:biome==="tundra"?.006:0;
-  if(h>=sea-1&&chance<treeChance)tree(x,z,h);
+  if(h>=sea-1&&chance<treeChance)tree(x,z,h,biome);
   else if(top==="grass"&&h>=sea-1){const flora=hash2(x*41+93,z*37-21);if(flora>.975)put(x,h+1,z,"flower_red");else if(flora>.955)put(x,h+1,z,"flower_yellow");else if(flora>.935)put(x,h+1,z,"flower_blue");else if(flora>.88)put(x,h+1,z,"tall_grass")}
  }
  for(let i=0;i<5;i++){const tx=startX+2+Math.floor(hash2(cx*31+i,cz*17-i)*12),tz=startZ+2+Math.floor(hash2(cx*13-i,cz*29+i)*12),base=-8-Math.floor(hash2(tx,tz)*20),radius=2+Math.floor(hash2(tz,tx)*3),dir=hash2(tx+19,tz-11)>.5?1:-1;for(let x=tx-radius;x<=tx+radius;x++)for(let z=tz-radius;z<=tz+radius;z++)for(let y=base-radius;y<=base+radius;y++)if((x-tx)**2+(z-tz)**2+(y-base)**2<radius*radius*1.8)world.delete(key(x,y,z));for(let step=0;step<13;step++)for(let oy=-1;oy<=1;oy++)for(let side=-1;side<=1;side++){const xx=tx+step*dir,zz=tz+side,yy=base+oy;if(oy*oy+side*side<=2)world.delete(key(xx,yy,zz));}}
@@ -463,6 +474,7 @@ function updateMobs(dt,t,daylight){for(const m of [...mobs]){
  m.phase+=dt*5;m.legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(m.phase+(i%2?Math.PI:0))*.48});
  if(m.hit>0){m.hit-=dt;m.group.scale.setScalar(1.12)}else m.group.scale.setScalar(1);
  const dx=player.x-m.group.position.x,dz=player.z-m.group.position.z,d=Math.hypot(dx,dz);
+ if(d>30){scene.remove(m.group);mobs.splice(mobs.indexOf(m),1);continue}
  if(m.type==="creeper"&&mode==="survival"){
   if(d<9&&d>1.65){m.group.position.x+=dx/d*dt*1.05;m.group.position.z+=dz/d*dt*1.05;m.group.rotation.y=Math.atan2(dx,dz)}
   if(d<2.8){m.fuse+=dt;if(t/1000>=m.nextFuseSound){sound("fuse");m.nextFuseSound=t/1000+Math.max(.13,.48-m.fuse*.16)}m.group.scale.setScalar(1+Math.sin(m.fuse*18)*Math.min(.24,m.fuse*.12));if(m.fuse>1.65){explodeCreeper(m);continue}}
