@@ -242,3 +242,20 @@
  #healthbar{bottom:102px}
  #hungerbar{bottom:77px}
 }
+
+/* 15.1 creative inventory catalog */
+#creativeCatalog{margin-top:10px;border-top:1px solid #ffffff2b;padding-top:9px}
+.creativeTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:8px}
+.creativeTabs button{min-width:0;padding:7px 3px;border:1px solid #ffffff28;border-radius:7px;background:#ffffff12;color:#dce8d7;font-size:10px;font-weight:800}
+.creativeTabs button.active{background:#83bd4d;color:#14200f;border-color:#c5ee9b}
+.creativeItems{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;max-height:34dvh;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+.creativeItem{min-width:0;min-height:55px;padding:4px 2px;border:1px solid #ffffff24;border-radius:7px;background:#ffffff12;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.creativeItem:active{background:#58734a}
+.creativeItem .itemSwatch{width:23px;height:23px}
+.creativeItem .itemToolIcon{width:25px;height:25px}
+.creativeItem span{font-size:8px;line-height:1.1;text-align:center;overflow-wrap:anywhere}
+#inventoryPanel:has(#creativeCatalog:not(.hidden)) #inventoryGrid,
+#inventoryPanel:has(#creativeCatalog:not(.hidden)) .armorTitle,
+#inventoryPanel:has(#creativeCatalog:not(.hidden)) #armorSlots,
+#inventoryPanel:has(#creativeCatalog:not(.hidden)) #craftingList{display:none}
+@media(max-width:430px){.creativeItems{grid-template-columns:repeat(5,minmax(0,1fr));max-height:36dvh}.creativeTabs button{font-size:9px}}
