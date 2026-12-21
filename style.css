@@ -319,3 +319,6 @@
 #hungerbar span{font-size:19px;opacity:.92;filter:grayscale(1) brightness(.38);text-shadow:0 1px 2px #000,0 0 2px #000}
 #hungerbar span.full{filter:none;opacity:1;text-shadow:0 1px 3px #000}
 #hungerbar span.half{filter:grayscale(.15) brightness(.9);opacity:1;text-shadow:0 1px 3px #000}
+
+/* DaynDraft 18.4 — player coordinates */
+#coordinates{position:absolute;left:12px;top:12px;z-index:8;padding:5px 8px;border-radius:6px;background:rgba(0,0,0,.48);color:#fff;font:700 12px/1.2 ui-monospace,monospace;text-shadow:0 1px 2px #000;pointer-events:none}
