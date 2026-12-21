@@ -111,3 +111,23 @@
   .actions { grid-template-columns:repeat(2,58px) !important; gap:7px !important; }
   .actions button { width:58px !important; height:58px !important; font-size:27px !important; }
 }
+
+/* 9.2: visible health hearts above the hotbar */
+#healthbar{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);display:flex;gap:3px;padding:4px 8px;border-radius:9px;background:#1420189c;border:1px solid #ffffff30;pointer-events:none;white-space:nowrap}
+#healthbar span{font-size:20px;line-height:1;text-shadow:0 1px 3px #0008}
+#healthbar .full{color:#ff514d}
+#healthbar .half{color:#ff9b91}
+#healthbar .empty{color:#5b6260}
+#healthbar.creative{display:none}
+@media screen and (orientation:landscape) and (max-height:600px){
+ #healthbar{bottom:62px}
+ #joystick{bottom:25% !important}
+}
+@media screen and (orientation:landscape) and (max-height:420px){
+ #healthbar{bottom:54px}
+ #joystick{bottom:22% !important}
+}
+@media screen and (orientation:portrait){
+ #joystick{bottom:78px}
+ #healthbar{bottom:82px}
+}
