@@ -420,24 +420,24 @@ function nearbyBlock(type,radius=4){for(const [k,t] of world){if(t!==type)contin
 function renderCrafting(){
  const root=$("#craftingList");if(!root)return;
  const station=activeStation||(nearbyBlock("furnace")?"furnace":nearbyBlock("crafting_table")?"crafting_table":null);
- root.innerHTML="";
+ root.innerHTML="<div class=\"craftWorkbench\"><div class=\"craftGrid\" aria-label=\"Сетка крафта 2 на 2\">"+Array.from({length:4},(_,i)=>"<div class=\"craftCell\" data-craft-cell=\""+i+"\"></div>").join("")+"</div><div class=\"craftArrow\">➜</div><div class=\"craftResult\" id=\"craftResult\">?</div></div><div class=\"craftRecipes\"></div>";const recipeList=root.querySelector(".craftRecipes");const preview=(needs,out)=>{root.querySelectorAll(".craftCell").forEach((cell,i)=>{const item=Object.keys(needs)[i];cell.innerHTML=item?itemIcon(item)+"<b>"+needs[item]+"</b>":""});root.querySelector("#craftResult").innerHTML=itemIcon(out)};
  const addRecipe=(name,needs,out,count=1)=>{
   const b=document.createElement("button");b.className="craftRecipe";
   const cost=Object.entries(needs).map(([k,v])=>(itemNames[k]||k)+" ×"+v).join(" + ");
   b.innerHTML="<span>"+name+"</span><small>"+cost+"</small>";
   b.disabled=!Object.entries(needs).every(([k,v])=>(inventory[k]||0)>=v);
-  b.onclick=()=>{if(!Object.entries(needs).every(([k,v])=>(inventory[k]||0)>=v))return;
+  b.onclick=()=>{preview(needs,out);if(!Object.entries(needs).every(([k,v])=>(inventory[k]||0)>=v))return;
    for(const [k,v] of Object.entries(needs)){inventory[k]-=v;if(inventory[k]<=0)delete inventory[k]}
    inventory[out]=(inventory[out]||0)+count;renderInventory();renderCrafting();save(true);toast("Создано: "+name)};
-  root.appendChild(b);
+  recipeList.appendChild(b);
  };
  if(station==="furnace"){
-  root.innerHTML="<strong>Печь · готовка и плавка</strong>";
+  root.insertAdjacentHTML("afterbegin","<strong>Печь · готовка и плавка</strong>");
   addRecipe("Жареная баранина",{mutton:1,coal:1},"cooked_mutton");
   for(const r of [{name:"Железный слиток",ore:"iron_ore",out:"iron_ingot"},{name:"Медный слиток",ore:"copper_ore",out:"copper_ingot"},{name:"Золотой слиток",ore:"gold_ore",out:"gold_ingot"}])addRecipe(r.name,{[r.ore]:1,coal:1},r.out);
   return;
  }
- root.innerHTML="<strong>"+(station==="crafting_table"?"Верстак · создание предметов":"Крафт")+"</strong>";
+ root.insertAdjacentHTML("afterbegin","<strong>"+(station==="crafting_table"?"Верстак · создание предметов":"Крафт")+"</strong>");
  addRecipe("Доски ×4",{wood:1},"planks",4);addRecipe("Палки ×4",{planks:2},"stick",4);addRecipe("Верстак",{planks:4},"crafting_table");addRecipe("Печь",{stone:8},"furnace");addRecipe("Огниво",{iron_ingot:1,stone:1},"flint_and_steel");
  if(station==="crafting_table")for(const r of [
 {name:"Деревянная кирка",needs:{planks:3,stick:2},out:"wooden_pickaxe"},{name:"Каменная кирка",needs:{stone:3,stick:2},out:"stone_pickaxe"},{name:"Железная кирка",needs:{iron_ingot:3,stick:2},out:"iron_pickaxe"},{name:"Алмазная кирка",needs:{diamond:3,stick:2},out:"diamond_pickaxe"},
