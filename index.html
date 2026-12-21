@@ -11,10 +11,11 @@
 <meta name="apple-touch-fullscreen" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
-<title>Blockworld 10.3</title>
-<link rel="stylesheet" href="style.css?v=10.3">
+<title>Blockworld 10.4</title>
+<link rel="stylesheet" href="style.css?v=10.4">
 </head>
 <body>
+<div id="rotateNotice" role="status"><div class="rotateCard"><div class="rotateIcon">↻</div><strong>Поверни устройство</strong><span>Blockworld работает только в горизонтальном режиме</span></div></div>
 <div id="game"></div>
 <div id="menu" class="screen">
   <section class="panel">
@@ -53,7 +54,7 @@
   <div id="crosshair">＋</div>
   <div id="toast"></div>
   <div id="healthbar" aria-label="Здоровье"></div>
-  <div id="versionTag">v10.3</div>
+  <div id="versionTag">v10.4</div>
   <div id="hotbar">
     <button data-slot="0" data-block="grass" class="selected"><i class="swatch grass"></i><span>Трава</span></button>
     <button data-slot="1" data-block="dirt"><i class="swatch dirt"></i><span>Земля</span></button>
@@ -75,7 +76,7 @@
     <button id="flyUpBtn">▲</button><button id="flyDownBtn">▼</button>
   </div>
 </div>
-<script type="module" src="game.js?v=10.3"></script>
+<script type="module" src="game.js?v=10.4"></script>
 <script>
 if ("serviceWorker" in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
@@ -85,7 +86,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./service-worker.js", {scope:"./"});
+      const reg = await navigator.serviceWorker.register("./service-worker.js?v=10.4", {scope:"./"});
       reg.update();
       document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update(); });
     } catch (err) { console.warn("Blockworld update check failed", err); }
