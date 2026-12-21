@@ -11,8 +11,8 @@
 <meta name="apple-touch-fullscreen" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
-<title>Blockworld 12.6</title>
-<link rel="stylesheet" href="style.css?v=12.6">
+<title>Blockworld 12.7</title>
+<link rel="stylesheet" href="style.css?v=12.7">
 </head>
 <body>
 <div id="game"></div>
@@ -58,7 +58,7 @@
   <div id="toast"></div>
   <div id="healthbar" aria-label="Здоровье"></div>
   <div id="hungerbar" aria-label="Голод"></div>
-  <div id="versionTag">v12.6</div>
+  <div id="versionTag">v12.7</div>
   <div id="hotbar">
     <button data-slot="0" aria-label="Пустой слот"><span class="hotbarEmpty">—</span></button>
     <button data-slot="1" aria-label="Пустой слот"><span class="hotbarEmpty">—</span></button>
@@ -81,7 +81,7 @@
     <button id="flyUpBtn">▲</button><button id="flyDownBtn">▼</button>
   </div>
 </div>
-<script type="module" src="game.js?v=12.6"></script>
+<script type="module" src="game.js?v=12.7"></script>
 <script>
 if ("serviceWorker" in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
@@ -91,7 +91,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./service-worker.js?v=12.6", {scope:"./"});
+      const reg = await navigator.serviceWorker.register("./service-worker.js?v=12.7", {scope:"./"});
       reg.update();
       document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update(); });
     } catch (err) { console.warn("Blockworld update check failed", err); }
