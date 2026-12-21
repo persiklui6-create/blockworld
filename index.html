@@ -11,8 +11,8 @@
 <meta name="apple-touch-fullscreen" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
-<title>DaynDraft 15.0</title>
-<link rel="stylesheet" href="style.css?v=15.0">
+<title>DaynDraft 15.1</title>
+<link rel="stylesheet" href="style.css?v=15.1">
 </head>
 <body>
 <div id="game"></div>
@@ -49,6 +49,7 @@
   <div id="inventoryPanel" class="hidden">
     <div class="inventoryHead"><strong>Инвентарь</strong><span id="inventoryCount">0 / 24</span><button id="closeInventory" aria-label="Закрыть">×</button></div>
     <div id="inventoryGrid"></div>
+    <div id="creativeCatalog" class="hidden"></div>
     <div class="armorTitle">Броня · нажми на предмет, чтобы надеть</div><div id="armorSlots"></div>
     <div id="craftingList"></div>
     <p>Перетащи предмет пальцем в быстрый слот. E / I / Tab — открыть или закрыть.</p>
@@ -58,7 +59,7 @@
   <div id="toast"></div>
   <div id="healthbar" aria-label="Здоровье"></div>
   <div id="hungerbar" aria-label="Голод"></div>
-  <div id="versionTag">v15.0</div>
+  <div id="versionTag">v15.1</div>
   <div id="hotbar">
     <button data-slot="0" aria-label="Пустой слот"><span class="hotbarEmpty">—</span></button>
     <button data-slot="1" aria-label="Пустой слот"><span class="hotbarEmpty">—</span></button>
@@ -83,7 +84,7 @@
     <button id="flyUpBtn">▲</button><button id="flyDownBtn">▼</button>
   </div>
 </div>
-<script type="module" src="game.js?v=15.0"></script>
+<script type="module" src="game.js?v=15.1"></script>
 <script>
 if ("serviceWorker" in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
@@ -93,7 +94,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./service-worker.js?v=15.0", {scope:"./"});
+      const reg = await navigator.serviceWorker.register("./service-worker.js?v=15.1", {scope:"./"});
       reg.update();
       document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update(); });
     } catch (err) { console.warn("DaynDraft update check failed", err); }
