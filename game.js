@@ -422,6 +422,7 @@ function renderCrafting(){
  const station=activeStation||(nearbyBlock("furnace")?"furnace":nearbyBlock("crafting_table")?"crafting_table":null);
  root.innerHTML="<div class=\"craftWorkbench\"><div class=\"craftGrid\" aria-label=\"Сетка крафта 2 на 2\">"+Array.from({length:4},(_,i)=>"<div class=\"craftCell\" data-craft-cell=\""+i+"\"></div>").join("")+"</div><div class=\"craftArrow\">➜</div><div class=\"craftResult\" id=\"craftResult\">?</div></div><div class=\"craftRecipes\"></div>";const recipeList=root.querySelector(".craftRecipes");const preview=(needs,out)=>{root.querySelectorAll(".craftCell").forEach((cell,i)=>{const item=Object.keys(needs)[i];cell.innerHTML=item?itemIcon(item)+"<b>"+needs[item]+"</b>":""});root.querySelector("#craftResult").innerHTML=itemIcon(out)};
  const addRecipe=(name,needs,out,count=1)=>{
+  if(!root.dataset.previewed){preview(needs,out);root.dataset.previewed="1"}
   const b=document.createElement("button");b.className="craftRecipe";
   const cost=Object.entries(needs).map(([k,v])=>(itemNames[k]||k)+" ×"+v).join(" + ");
   b.innerHTML="<span>"+name+"</span><small>"+cost+"</small>";
