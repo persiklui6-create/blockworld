@@ -171,8 +171,8 @@ function generateChunk(cx,cz){
   const h=ocean?Math.min(rawHeight,-1):lake?Math.min(rawHeight,1):rawHeight;
   const top=biome==="desert"||h<=2?"sand":biome==="tundra"?"snow":"grass";
   for(let y=-24;y<=h;y++){
-   const depth=h-y,caveNoise=valueNoise(x*.12+y*.045+worldSeed*.0001,z*.12-y*.035);
-   if(y<h-5&&y>-23&&caveNoise>.66&&hash2(x*13+y*7,z*11-y*5)>.24)continue;
+   const depth=h-y;
+   if(y<h-5&&y>-23&&valueNoise(x*.12+y*.045+worldSeed*.0001,z*.12-y*.035)>.66&&hash2(x*13+y*7,z*11-y*5)>.24)continue;
    let type=depth===0?top:depth<=(biome==="desert"?4:3)?(biome==="desert"?"sand":"dirt"):"stone";
    if(type==="stone"&&y<-4){const ore=hash2(x*23+y*3,z*29-y*5);if(ore>.9975&&y<-20)type="diamond";else if(ore>.994&&y<-12)type="gold";else if(ore>.986)type=hash2(x+y,z-y)>.58?"coal":hash2(x-y,z+y)>.5?"iron":"copper";}
    put(x,y,z,type);
