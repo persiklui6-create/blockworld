@@ -9,7 +9,16 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));renderer.setSize(innerWi
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
 const ambientLight=new THREE.HemisphereLight(0xd8efff,0x596344,1.55);scene.add(ambientLight);
-const sun=new THREE.DirectionalLight(0xfff0cf,2.1);sun.position.set(-30,55,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;sun.shadow.bias=-.00025;scene.add(sun);const moonLight=new THREE.DirectionalLight(0x8fa8e8,.18);scene.add(moonLight);const sunVisual=new THREE.Mesh(new THREE.SphereGeometry(3,12,8),new THREE.MeshBasicMaterial({color:0xffe7a1}));const moonVisual=new THREE.Mesh(new THREE.SphereGeometry(2.1,12,8),new THREE.MeshBasicMaterial({color:0xd9e4ff}));scene.add(sunVisual,moonVisual);renderer.shadowMap.enabled=gameSettings.shadows;sun.castShadow=gameSettings.shadows;scene.fog.near=Math.max(18,gameSettings.renderDistance*12);scene.fog.far=gameSettings.renderDistance*22;
+const sun=new THREE.DirectionalLight(0xfff0cf,2.1);sun.position.set(-30,55,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;sun.shadow.bias=-.00025;scene.add(sun);const moonLight=new THREE.DirectionalLight(0x8fa8e8,.18);scene.add(moonLight);const sunVisual=new THREE.Mesh(new THREE.SphereGeometry(3,12,8),new THREE.MeshBasicMaterial({color:0xffe7a1}));const moonVisual=new THREE.Mesh(new THREE.SphereGeometry(2.1,12,8),new THREE.MeshBasicMaterial({color:0xd9e4ff}));scene.add(sunVisual,moonVisual);
+const cloudLayer=new THREE.Group();scene.add(cloudLayer);
+const cloudMat=new THREE.MeshLambertMaterial({color:0xf5f8fb,transparent:true,opacity:.92});
+const cloudGeometry=new THREE.SphereGeometry(1,8,6),cloudOffsets=[];
+for(let i=0;i<10;i++){
+ const cloud=new THREE.Group(),seed=i*2.399;
+ const count=4+(i%4);
+ for(let j=0;j<count;j++){const puff=new THREE.Mesh(cloudGeometry,cloudMat);puff.scale.set(2.1+(j%3)*.55,.42+(j%2)*.12,1.15+(j%2)*.22);puff.position.set((j-(count-1)/2)*1.25,(j%2)*.12,Math.sin(j*1.7)*.35);cloud.add(puff)}
+ cloudLayer.add(cloud);cloudOffsets.push({x:Math.cos(seed)*34,z:Math.sin(seed)*34,y:23+(i%3)*2,cloud});
+}renderer.shadowMap.enabled=gameSettings.shadows;sun.castShadow=gameSettings.shadows;scene.fog.near=Math.max(18,gameSettings.renderDistance*12);scene.fog.far=gameSettings.renderDistance*22;
 function pixelTexture(type,face="side"){
  const c=document.createElement("canvas");c.width=c.height=64;const ctx=c.getContext("2d");
  const palettes={grass:["#765034","#68ad49"],dirt:["#8b5a37","#a16b43"],stone:["#777d80","#969b9c"],wood:["#875329","#b17a43"],sand:["#d8c27b","#eadb9d"],leaf:["#286b35","#4b963f"],coal:["#55585a","#272a2b"],iron:["#a18d79","#d2c1a9"]};
@@ -73,16 +82,30 @@ function surfaceAt(x,z,maxBlockY=140){
  surfaceCache.set(cacheKey,result);return result;
 }
 function playerCanOccupy(x,z,feetY){
- const radius=.29,epsilon=.012,headY=feetY+1.8;
+ const radius=.34,epsilon=.025,headY=feetY+1.8;
  const minX=Math.floor(x-radius-.5),maxX=Math.floor(x+radius+.5);
  const minZ=Math.floor(z-radius-.5),maxZ=Math.floor(z+radius+.5);
- const minY=Math.ceil(feetY-.5+epsilon),maxY=Math.floor(headY+.5-epsilon);
+ const minY=Math.floor(feetY-.5+epsilon)+1,maxY=Math.ceil(headY+.5-epsilon)-1;
  for(let bx=minX;bx<=maxX;bx++)for(let bz=minZ;bz<=maxZ;bz++){
   const dx=Math.max(0,Math.abs(x-bx)-.5),dz=Math.max(0,Math.abs(z-bz)-.5);
   if(dx*dx+dz*dz>=radius*radius)continue;
   for(let by=minY;by<=maxY;by++)if(world.has(key(bx,by,bz)))return false;
  }
  return true;
+}
+function floorAtPlayer(x,z,maxBlockY){
+ const r=.31,points=[[0,0],[-r,0],[r,0],[0,-r],[0,r],[-r*.7,-r*.7],[r*.7,-r*.7],[-r*.7,r*.7],[r*.7,r*.7]];
+ let highest=-999;
+ for(const [ox,oz] of points){const y=surfaceAt(x+ox,z+oz,maxBlockY);if(y>highest)highest=y}
+ return highest;
+}
+function movePlayerAxis(axis,amount,feetY){
+ const distance=Math.abs(amount),steps=Math.max(1,Math.ceil(distance/.075)),step=amount/steps;
+ for(let i=0;i<steps;i++){
+  const nx=player.x+(axis==="x"?step:0),nz=player.z+(axis==="z"?step:0);
+  if(!playerCanOccupy(nx,nz,feetY))break;
+  if(axis==="x")player.x=nx;else player.z=nz;
+ }
 }
 function blockIntersectsPlayer(x,y,z){
  const feet=player.y-1.8,head=player.y+.12;
@@ -220,12 +243,41 @@ function migrateOldWorld(){const list=readWorldIndex();if(!list.length){const ol
 function save(quiet=false){try{const data={mode,player,inventory,seed:worldSeed,clock:worldClock,chunks:[...loadedChunks,...pendingChunkSet],hotbarSlots,inventoryOrder};if(legacyWorld)data.blocks=[...world.entries()];else data.edits=[...editedBlocks.entries()];localStorage.setItem(activeWorldKey,JSON.stringify(data));const list=readWorldIndex(),item=list.find(w=>w.key===activeWorldKey);if(item)item.updated=Date.now();else list.push({key:activeWorldKey,name:"Мой мир",updated:Date.now()});writeWorldIndex(list);if(!quiet)toast("Мир сохранён")}catch{if(!quiet)toast("Не удалось сохранить: не хватает места")}}
 function load(){try{const d=JSON.parse(localStorage.getItem(activeWorldKey)||localStorage.getItem("blockworld7-save"));if(!d)return false;world.clear();loadedChunks.clear();editedBlocks.clear();fallingSand.clear();surfaceCache.clear();pendingChunks.length=0;pendingChunkSet.clear();pendingWorldEdits.clear();chunksSinceMesh=0;worldSeed=d.seed||worldSeed||1;worldClock=Number.isFinite(d.clock)?d.clock:45;if(Array.isArray(d.edits)){legacyWorld=false;for(const [k,t] of d.edits){pendingWorldEdits.set(k,t);editedBlocks.set(k,t)}const px=Math.floor((d.player?.x||0)/CHUNK_SIZE),pz=Math.floor((d.player?.z||0)/CHUNK_SIZE);generateChunk(px,pz)}else{legacyWorld=true;for(const [k,t] of d.blocks||[]){world.set(k,t);if(t==="sand")fallingSand.add(k);if(t!=="leaf"){const [x,,z]=k.split(",").map(Number);loadedChunks.add(chunkKey(Math.floor(x/CHUNK_SIZE),Math.floor(z/CHUNK_SIZE)))}}for(const id of d.chunks||[])loadedChunks.add(id)}Object.assign(player,d.player||{});inventory=d.inventory||{};hotbarSlots=Array.isArray(d.hotbarSlots)&&d.hotbarSlots.length===5?d.hotbarSlots:hotbarSlots;inventoryOrder=Array.isArray(d.inventoryOrder)?d.inventoryOrder:[];mode=d.mode||"survival";renderInventory();renderHotbar();return true}catch{return false}}
 function makeMob(type,x,z){
- const g=new THREE.Group(),zombie=type==="zombie",creeper=type==="creeper",cow=type==="cow",pig=type==="pig";
- const skin=new THREE.MeshLambertMaterial({color:zombie||creeper?0x4c9a45:cow?0xeee9dc:pig?0xf0a4a4:0xd9c4a0}),dark=new THREE.MeshLambertMaterial({color:zombie?0x344c9b:creeper?0x397d38:cow?0xeee9dc:pig?0xd88989:0x77736a}),face=new THREE.MeshLambertMaterial({color:zombie||creeper?0x4b9852:cow?0xeee9dc:pig?0xf3b1b1:0xe5dcca}),legs=[];
+ const g=new THREE.Group(),zombie=type==="zombie",creeper=type==="creeper",cow=type==="cow",pig=type==="pig",sheep=type==="sheep";
+ const skin=new THREE.MeshLambertMaterial({color:zombie||creeper?0x4c9a45:cow?0xf4f2ec:pig?0xf0a0a0:0xd9c4a0});
+ const dark=new THREE.MeshLambertMaterial({color:zombie?0x344c9b:creeper?0x397d38:cow?0x242326:pig?0xd88989:0x77736a});
+ const face=new THREE.MeshLambertMaterial({color:zombie||creeper?0x4b9852:cow?0xf4f2ec:pig?0xf3b1b1:0xe5dcca}),legs=[];
  const part=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);g.add(m);return m};
  if(creeper){part(.48,.82,.38,dark,0,.68,0);part(.48,.48,.42,face,0,1.32,0);const eye=new THREE.MeshBasicMaterial({color:0x101810});for(const side of [-1,1])part(.1,.09,.025,eye,side*.12,1.38,.22);part(.2,.13,.025,eye,0,1.23,.225);for(const lx of [-1,1])for(const lz of [-1,1])legs.push(part(.19,.42,.19,dark,lx*.16,.21,lz*.13))}
  else if(zombie){part(.68,.72,.36,dark,0,.78,0);part(.48,.48,.42,face,0,1.38,0);for(const side of [-1,1]){legs.push(part(.22,.62,.23,dark,side*.19,.22,0));const arm=part(.18,.62,.18,skin,side*.48,.84,0);arm.rotation.z=side*-.22}const eye=new THREE.MeshBasicMaterial({color:0x171717});for(const side of [-1,1])part(.07,.07,.025,eye,side*.12,1.42,.22)}
- else{const bodyMat=new THREE.MeshLambertMaterial({color:cow?0xf1eee5:pig?0xe99a9a:0xe9e6dc});part(1,.62,.68,bodyMat,0,.88,0);if(cow){const patch=new THREE.MeshLambertMaterial({color:0x44352b});part(.24,.27,.035,patch,-.25,1.02,.348);part(.22,.20,.035,patch,.27,.72,.348);const horn=new THREE.MeshLambertMaterial({color:0xe5d8b9});part(.08,.20,.08,horn,-.15,1.31,.37);part(.08,.20,.08,horn,.15,1.31,.37)}part(.36,.38,.36,skin,0,1.03,.43);if(pig){part(.27,.17,.12,face,0,.94,.66);const nostril=new THREE.MeshBasicMaterial({color:0x793f43});part(.035,.045,.012,nostril,-.07,.95,.725);part(.035,.045,.012,nostril,.07,.95,.725)}else part(.22,.14,.16,skin,0,.91,.64);const eye=new THREE.MeshBasicMaterial({color:0x24201d});for(const side of [-1,1])part(.04,.05,.025,eye,side*.105,1.1,.605);for(const lx of [-1,1])for(const lz of [-1,1]){const pivot=new THREE.Group();pivot.position.set(lx*.31,.61,lz*.22);const leg=new THREE.Mesh(new THREE.BoxGeometry(.14,.46,.14),skin);leg.position.y=-.23;pivot.add(leg);const hoof=new THREE.Mesh(new THREE.BoxGeometry(.15,.08,.15),new THREE.MeshLambertMaterial({color:0x514b45}));hoof.position.y=-.46;pivot.add(hoof);g.add(pivot);legs.push(pivot)}if(type==="sheep")part(.98,.25,.70,new THREE.MeshLambertMaterial({color:0xf5f1e8}),0,1.22,-.02)}
+ else{
+  const bodyLength=sheep?1.24:cow?1.05:.78,bodyWidth=sheep?.62:cow?.68:.52,bodyHeight=sheep?.58:cow?.62:.48,bodyY=sheep?.88:.84;
+  part(bodyLength,bodyHeight,bodyWidth,skin,0,bodyY,0);
+  if(sheep){
+   const wool=new THREE.MeshLambertMaterial({color:0xf5f1e8});
+   // Separate wool tufts give the sheep a soft, elongated silhouette.
+   for(let ix=-2;ix<=2;ix++)for(let iz=-1;iz<=1;iz++){const tuft=new THREE.Mesh(new THREE.SphereGeometry(.22,7,6),wool);tuft.position.set(ix*.22,1.16,iz*.18);g.add(tuft)}
+   part(.32,.38,.34,face,0,1.04,.62);
+  }else{
+   part(cow?.38:.31,cow?.39:.31,cow?.36:.29,skin,0,1.02,cow?.52:.43);
+   if(cow){
+    // Black patches on both flanks, back and rump.
+    const patchMat=new THREE.MeshLambertMaterial({color:0x202024});
+    part(.30,.30,.025,patchMat,-.25,1.00,.346);part(.25,.23,.025,patchMat,.29,.78,.346);
+    part(.30,.30,.025,patchMat,-.25,1.00,-.346);part(.25,.23,.025,patchMat,.29,.78,-.346);
+    part(.28,.025,.30,patchMat,-.12,1.16,0);
+    const horn=new THREE.MeshLambertMaterial({color:0xe5d8b9});part(.075,.18,.075,horn,-.14,1.32,.48);part(.075,.18,.075,horn,.14,1.32,.48);
+   }
+   if(pig){part(.25,.15,.12,face,0,.93,.59);const nostril=new THREE.MeshBasicMaterial({color:0x793f43});part(.035,.04,.012,nostril,-.065,.94,.655);part(.035,.04,.012,nostril,.065,.94,.655)}
+  }
+  const eye=new THREE.MeshBasicMaterial({color:0x24201d});for(const side of [-1,1])part(.04,.05,.025,eye,side*.105,1.1,sheep?.77:cow?.69:.59);
+  const legX=sheep?.39:cow?.32:.24,legZ=sheep?.21:cow?.22:.16;
+  for(const lx of [-1,1])for(const lz of [-1,1]){
+   const pivot=new THREE.Group();pivot.position.set(lx*legX,.59,lz*legZ);
+   const leg=new THREE.Mesh(new THREE.BoxGeometry(.14,.43,.14),skin);leg.position.y=-.21;pivot.add(leg);
+   const hoof=new THREE.Mesh(new THREE.BoxGeometry(.15,.08,.15),new THREE.MeshLambertMaterial({color:0x514b45}));hoof.position.y=-.43;pivot.add(hoof);g.add(pivot);legs.push(pivot);
+  }
+ }
  let fire=null;if(zombie){fire=new THREE.Group();const flameMat=new THREE.MeshBasicMaterial({color:0xff8a19}),hotMat=new THREE.MeshBasicMaterial({color:0xffd34a});for(let i=0;i<3;i++){const flame=new THREE.Mesh(new THREE.ConeGeometry(.13,.42,5),i===1?hotMat:flameMat);flame.position.set((i-1)*.2,.45+(i%2)*.15,0);fire.add(flame)}fire.visible=false;g.add(fire)}
  g.position.set(x,surfaceAt(x,z)+.03,z);scene.add(g);mobs.push({type,group:g,legs,hp:zombie?3:creeper?1:2,phase:Math.random()*6,hit:0,fuse:0,nextFuseSound:0,fire,turn:0});
 }
@@ -282,7 +334,7 @@ function updateMobs(dt,t,daylight){for(const m of [...mobs]){
  if(m.type==="zombie"){const burning=daylight>.48;if(m.fire)m.fire.visible=burning;if(burning&&mode==="survival"){m.hp-=dt*.75;if(m.hp<=0){scene.remove(m.group);mobs.splice(mobs.indexOf(m),1);continue}}}
  m.group.position.y=surfaceAt(m.group.position.x,m.group.position.z)+.03;
 }}
-function tick(t){requestAnimationFrame(tick);const dt=Math.min(.04,(t-(tick.last||t))/1000);tick.last=t;worldClock+=dt;if(pendingChunks.length&&t-(tick.lastChunk||0)>110){processChunkQueue();tick.lastChunk=t}if(started){const fwd=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw)),right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));let dx=fwd.x*(-moveY)+(keys.KeyW?fwd.x:0)-(keys.KeyS?fwd.x:0)+right.x*moveX+(keys.KeyD?right.x:0)-(keys.KeyA?right.x:0),dz=fwd.z*(-moveY)+(keys.KeyW?fwd.z:0)-(keys.KeyS?fwd.z:0)+right.z*moveX+(keys.KeyD?right.z:0)-(keys.KeyA?right.z:0);const len=Math.hypot(dx,dz);if(len>1){dx/=len;dz/=len}if(len>.08&&player.grounded&&t-lastStepSound>390){sound("step",world.get(key(Math.round(player.x),Math.round(player.z)))||"grass");lastStepSound=t}const speed=mode==="creative"?8:(keys.ShiftLeft||keys.ShiftRight?7.2:4.7);const nextX=player.x+dx*speed*dt,nextZ=player.z+dz*speed*dt;ensureChunks(nextX,nextZ);const feetNow=player.y-1.8;if(playerCanOccupy(nextX,player.z,feetNow))player.x=nextX;if(playerCanOccupy(player.x,nextZ,feetNow))player.z=nextZ;const floor=surfaceAt(player.x,player.z,feetNow-.5)+2.3;if(mode==="creative"){player.y+=(flyUp()?1:0)*speed*dt-(flyDown()?1:0)*speed*dt+(keys.Space?1:0)*speed*dt-(keys.ShiftLeft?1:0)*speed*dt;player.y=Math.max(floor,Math.min(45,player.y))}else{player.vy-=17*dt;if(player.grounded&&player.vy===0)fallStartY=player.y;player.y+=player.vy*dt;if(player.y<=floor){const impact=fallStartY===null?0:fallStartY-floor;player.y=floor;if(impact>4.2&&mode==="survival"){const damage=Math.min(18,Math.floor((impact-3)*1.7));player.health=Math.max(0,player.health-damage);updateStats();toast(damage>=10?"Жёсткое падение!":`Урон от падения: ${damage}`);if(player.health===0){player.health=20;player.x=0;player.z=0;player.y=surfaceAt(0,0)+2.3;toast("Ты погиб. Возрождение.")}}player.vy=0;player.grounded=true;fallStartY=player.y}else{if(player.grounded)fallStartY=player.y;player.grounded=false}}camera.position.set(player.x,player.y,player.z);camera.rotation.order="YXZ";camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;updateMobs(dt,t,isNight?0:1);updateDrops(dt);sandTimer+=dt;if(sandTimer>.12){sandTimer=0;let changed=false;const falling=[...fallingSand].sort((a,b)=>Number(a.split(",")[1])-Number(b.split(",")[1]));for(const k of falling){if(!world.has(k)){fallingSand.delete(k);continue}const [sx,sy,sz]=k.split(",").map(Number),below=key(sx,sy-1,sz);if(!world.has(below)&&sy>-36){world.delete(k);world.set(below,"sand");fallingSand.delete(k);fallingSand.add(below);surfaceCache.clear();if(!legacyWorld){editedBlocks.set(k,null);editedBlocks.set(below,"sand")}changed=true}else fallingSand.delete(k)}if(changed)buildMeshes()}const dayPhase=(worldClock%180)/180,angle=dayPhase*Math.PI*2-Math.PI/2,daylight=(Math.sin(angle)+1)/2;isNight=daylight<.22;const skyDay=new THREE.Color(0x9bd5f1),skyNight=new THREE.Color(0x050914);scene.background.copy(skyNight).lerp(skyDay,THREE.MathUtils.smoothstep(daylight,.10,.58));scene.fog.color.copy(scene.background);sun.intensity=.015+daylight*2.25;ambientLight.intensity=.12+daylight*1.25;moonLight.intensity=isNight?.30:0;sun.color.setHSL(.11+daylight*.02,.55,.72);sun.position.set(player.x+Math.cos(angle)*58,player.y+Math.sin(angle)*58,player.z-22);sun.target.position.set(player.x,0,player.z);sun.target.updateMatrixWorld();moonLight.position.set(player.x-Math.cos(angle)*52,player.y-Math.sin(angle)*52,player.z+18);sunVisual.position.copy(sun.position);moonVisual.position.set(player.x-Math.cos(angle)*58,player.y-Math.sin(angle)*58,player.z-22);sunVisual.visible=daylight>.04;moonVisual.visible=daylight<.68;spawnNightZombies(t);if(t-lastSave>45000){save(true);lastSave=t}}const interval=1000/gameSettings.fps;if(!tick.lastRender||t-tick.lastRender>=interval){renderer.render(scene,camera);tick.lastRender=t}}
+function tick(t){requestAnimationFrame(tick);const dt=Math.min(.04,(t-(tick.last||t))/1000);tick.last=t;worldClock+=dt;if(pendingChunks.length&&t-(tick.lastChunk||0)>110){processChunkQueue();tick.lastChunk=t}if(started){const fwd=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw)),right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));let dx=fwd.x*(-moveY)+(keys.KeyW?fwd.x:0)-(keys.KeyS?fwd.x:0)+right.x*moveX+(keys.KeyD?right.x:0)-(keys.KeyA?right.x:0),dz=fwd.z*(-moveY)+(keys.KeyW?fwd.z:0)-(keys.KeyS?fwd.z:0)+right.z*moveX+(keys.KeyD?right.z:0)-(keys.KeyA?right.z:0);const len=Math.hypot(dx,dz);if(len>1){dx/=len;dz/=len}if(len>.08&&player.grounded&&t-lastStepSound>390){sound("step",world.get(key(Math.round(player.x),Math.round(player.z)))||"grass");lastStepSound=t}const speed=mode==="creative"?8:(keys.ShiftLeft||keys.ShiftRight?7.2:4.7);const nextX=player.x+dx*speed*dt,nextZ=player.z+dz*speed*dt;ensureChunks(nextX,nextZ);const feetNow=player.y-1.8;movePlayerAxis("x",dx*speed*dt,feetNow);movePlayerAxis("z",dz*speed*dt,feetNow);const floor=floorAtPlayer(player.x,player.z,feetNow-.5)+2.3;if(mode==="creative"){player.y+=(flyUp()?1:0)*speed*dt-(flyDown()?1:0)*speed*dt+(keys.Space?1:0)*speed*dt-(keys.ShiftLeft?1:0)*speed*dt;player.y=Math.max(floor,Math.min(45,player.y))}else{player.vy-=17*dt;if(player.grounded&&player.vy===0)fallStartY=player.y;player.y+=player.vy*dt;if(player.y<=floor){const impact=fallStartY===null?0:fallStartY-floor;player.y=floor;if(impact>4.2&&mode==="survival"){const damage=Math.min(18,Math.floor((impact-3)*1.7));player.health=Math.max(0,player.health-damage);updateStats();toast(damage>=10?"Жёсткое падение!":`Урон от падения: ${damage}`);if(player.health===0){player.health=20;player.x=0;player.z=0;player.y=surfaceAt(0,0)+2.3;toast("Ты погиб. Возрождение.")}}player.vy=0;player.grounded=true;fallStartY=player.y}else{if(player.grounded)fallStartY=player.y;player.grounded=false}}for(const c of cloudOffsets){c.cloud.position.set(player.x+c.x,c.y,player.z+c.z);c.cloud.rotation.y=Math.sin(worldClock*.025+c.x)*.025;}camera.position.set(player.x,player.y,player.z);camera.rotation.order="YXZ";camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;updateMobs(dt,t,isNight?0:1);updateDrops(dt);sandTimer+=dt;if(sandTimer>.12){sandTimer=0;let changed=false;const falling=[...fallingSand].sort((a,b)=>Number(a.split(",")[1])-Number(b.split(",")[1]));for(const k of falling){if(!world.has(k)){fallingSand.delete(k);continue}const [sx,sy,sz]=k.split(",").map(Number),below=key(sx,sy-1,sz);if(!world.has(below)&&sy>-36){world.delete(k);world.set(below,"sand");fallingSand.delete(k);fallingSand.add(below);surfaceCache.clear();if(!legacyWorld){editedBlocks.set(k,null);editedBlocks.set(below,"sand")}changed=true}else fallingSand.delete(k)}if(changed)buildMeshes()}const dayPhase=(worldClock%180)/180,angle=dayPhase*Math.PI*2-Math.PI/2,daylight=(Math.sin(angle)+1)/2;isNight=daylight<.22;const skyDay=new THREE.Color(0x9bd5f1),skyNight=new THREE.Color(0x050914);scene.background.copy(skyNight).lerp(skyDay,THREE.MathUtils.smoothstep(daylight,.10,.58));scene.fog.color.copy(scene.background);sun.intensity=.015+daylight*2.25;ambientLight.intensity=.12+daylight*1.25;moonLight.intensity=isNight?.30:0;sun.color.setHSL(.11+daylight*.02,.55,.72);sun.position.set(player.x+Math.cos(angle)*58,player.y+Math.sin(angle)*58,player.z-22);sun.target.position.set(player.x,0,player.z);sun.target.updateMatrixWorld();moonLight.position.set(player.x-Math.cos(angle)*52,player.y-Math.sin(angle)*52,player.z+18);sunVisual.position.copy(sun.position);moonVisual.position.set(player.x-Math.cos(angle)*58,player.y-Math.sin(angle)*58,player.z-22);sunVisual.visible=daylight>.04;moonVisual.visible=daylight<.68;spawnNightZombies(t);if(t-lastSave>45000){save(true);lastSave=t}}const interval=1000/gameSettings.fps;if(!tick.lastRender||t-tick.lastRender>=interval){renderer.render(scene,camera);tick.lastRender=t}}
 requestAnimationFrame(tick);addEventListener("pagehide",()=>{if(started)save(true)});
 function resizeGame(){const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,1.15))}
 addEventListener("resize",()=>requestAnimationFrame(resizeGame));
