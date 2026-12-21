@@ -12,7 +12,7 @@ const sun=new THREE.DirectionalLight(0xfff0cf,2.1);sun.position.set(-30,55,25);s
 function pixelTexture(type,face="side"){
  const c=document.createElement("canvas");c.width=c.height=64;const ctx=c.getContext("2d");
  const palettes={grass:["#765034","#68ad49"],dirt:["#8b5a37","#a16b43"],stone:["#777d80","#969b9c"],wood:["#875329","#b17a43"],sand:["#d8c27b","#eadb9d"],leaf:["#286b35","#4b963f"]};
- const [base,accent]=palettes[type];ctx.fillStyle=base;ctx.fillRect(0,0,64,64);
+ const [base,accent]=palettes[type];ctx.fillStyle=base;ctx.fillRect(0,0,64,64);if(type==="grass"&&face==="top"){ctx.fillStyle="#68ad49";ctx.fillRect(0,0,64,64);}
  if(type==="grass"&&face==="side"){ctx.fillStyle="#68ad49";ctx.fillRect(0,0,64,13);ctx.fillStyle="#4e913c";for(let x=0;x<64;x+=8)ctx.fillRect(x,10,5,4)}
  if(type==="wood"&&face==="end"){ctx.fillStyle="#c18a50";ctx.fillRect(0,0,64,64);for(let r=7;r<31;r+=8){ctx.strokeStyle="#875329";ctx.lineWidth=2;ctx.beginPath();ctx.arc(32,32,r,0,Math.PI*2);ctx.stroke()}}
  let seed=type.length*193+(face==="top"?71:face==="end"?39:11);const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
@@ -64,7 +64,7 @@ function sound(kind){
   audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();
   if(audioCtx.state==="suspended")audioCtx.resume();
   const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
-  const cfg={break:[145,.09,"square"],place:[230,.11,"triangle"],jump:[390,.13,"sine"],step:[95,.055,"triangle"],hit:[78,.16,"sawtooth"],sheep:[620,.18,"sine"]}[kind]||[220,.1,"sine"];
+  const cfg={break:[145,.09,"square"],place:[230,.11,"triangle"],jump:[390,.13,"sine"],step:[95,.055,"triangle"],hit:[78,.16,"sawtooth"],sheep:[620,.18,"sine"],boom:[52,.55,"sawtooth"]}[kind]||[220,.1,"sine"];
   osc.type=cfg[2];osc.frequency.setValueAtTime(cfg[0],now);osc.frequency.exponentialRampToValueAtTime(Math.max(35,cfg[0]*.55),now+cfg[1]);
   gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.12,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+cfg[1]);
   osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+cfg[1]+.02);
@@ -74,10 +74,15 @@ function updateStats(){$("#stats").textContent=mode==="creative"?"∞":`♥ ${pl
 function save(quiet=false){try{localStorage.setItem("blockworld7-save",JSON.stringify({mode,player,blocks:[...world.entries()],inventory}));if(!quiet)toast("Мир сохранён")}catch{if(!quiet)toast("Не удалось сохранить")}}
 function load(){try{const d=JSON.parse(localStorage.getItem("blockworld7-save"));if(!d)return false;world.clear();for(const [k,t] of d.blocks||[])world.set(k,t);Object.assign(player,d.player||{});inventory=d.inventory||{};mode=d.mode||"survival";renderInventory();return true}catch{return false}}
 function makeMob(type,x,z){
-  const g=new THREE.Group(),green=type==="zombie",skin=new THREE.MeshLambertMaterial({color:green?0x4c9a55:0xd9c4a0}),dark=new THREE.MeshLambertMaterial({color:green?0x344c9b:0x77736a}),face=new THREE.MeshLambertMaterial({color:green?0x4b9852:0xe5dcca});
+  const g=new THREE.Group(),green=type==="zombie",creeper=type==="creeper",skin=new THREE.MeshLambertMaterial({color:green||creeper?0x4c9a45:0xd9c4a0}),dark=new THREE.MeshLambertMaterial({color:green?0x344c9b:creeper?0x397d38:0x77736a}),face=new THREE.MeshLambertMaterial({color:green||creeper?0x4b9852:0xe5dcca});
   const legs=[];
   const part=(w,h,d,mat,y)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.y=y;m.castShadow=true;g.add(m);return m};
-  if(green){
+  if(creeper){
+   part(.48,.82,.38,dark,.68);part(.48,.48,.42,face,1.32);
+   const eyeMat=new THREE.MeshBasicMaterial({color:0x101810});for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.BoxGeometry(.10,.09,.025),eyeMat);eye.position.set(side*.12,1.38,.22);g.add(eye)}
+   const mouth=new THREE.Mesh(new THREE.BoxGeometry(.20,.13,.025),eyeMat);mouth.position.set(0,1.23,.225);g.add(mouth);
+   for(const lx of [-1,1])for(const lz of [-1,1]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.19,.42,.19),dark);leg.position.set(lx*.16,.21,lz*.13);leg.castShadow=true;g.add(leg);legs.push(leg)}
+  }else if(green){
    part(.68,.72,.36,dark,.78);part(.48,.48,.42,face,1.38);
    for(const side of [-1,1]){const leg=part(.22,.62,.23,dark,.22);leg.position.x=side*.19;legs.push(leg);const arm=part(.18,.62,.18,skin,.84);arm.position.x=side*.48;arm.rotation.z=side*-.22}
    const eyeMat=new THREE.MeshBasicMaterial({color:0x171717});for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,.025),eyeMat);eye.position.set(side*.12,1.42,.22);g.add(eye)}
@@ -90,9 +95,9 @@ function makeMob(type,x,z){
    for(const lx of [-1,1])for(const lz of [-1,1]){const pivot=new THREE.Group();pivot.position.set(lx*.29,.61,lz*.2);const leg=new THREE.Mesh(new THREE.BoxGeometry(.13,.46,.13),skin);leg.position.y=-.23;leg.castShadow=true;pivot.add(leg);const hoof=new THREE.Mesh(new THREE.BoxGeometry(.14,.08,.14),hoofMat);hoof.position.y=-.46;pivot.add(hoof);g.add(pivot);legs.push(pivot)}
    const tail=new THREE.Mesh(new THREE.BoxGeometry(.11,.18,.11),wool);tail.position.set(0,.88,-.36);tail.rotation.x=-.3;g.add(tail);
   }
-  g.position.set(x,terrain(Math.round(x),Math.round(z))+(green?.5:0),z);scene.add(g);mobs.push({type,group:g,legs,hp:green?3:2,phase:Math.random()*6,hit:0});
+  g.position.set(x,terrain(Math.round(x),Math.round(z))+(green||creeper?.5:0),z);scene.add(g);mobs.push({type,group:g,legs,hp:green?3:creeper?1:2,phase:Math.random()*6,hit:0,fuse:0});
 }
-function spawnMobs(){for(const m of mobs)scene.remove(m.group);mobs.length=0;for(let i=0;i<5;i++){const a=Math.random()*Math.PI*2,r=8+Math.random()*13;makeMob("zombie",Math.cos(a)*r,Math.sin(a)*r);const b=a+1.3;makeMob("sheep",Math.cos(b)*r,Math.sin(b)*r)}}
+function spawnMobs(){for(const m of mobs)scene.remove(m.group);mobs.length=0;for(let i=0;i<4;i++){const a=Math.random()*Math.PI*2,r=8+Math.random()*13;makeMob("zombie",Math.cos(a)*r,Math.sin(a)*r);const b=a+1.3;makeMob("sheep",Math.cos(b)*r,Math.sin(b)*r);if(i<2){const c=b+1.2;makeMob("creeper",Math.cos(c)*r,Math.sin(c)*r)}}}
 function start(fresh){if(fresh){generate();inventory={grass:32,dirt:16,stone:16,wood:12,sand:8};renderInventory();for(const d of drops)scene.remove(d.group);drops.length=0;player.x=0;player.z=0;player.y=terrain(0,0)+2;player.yaw=0;player.pitch=0;player.vy=0;player.health=20;mode=$("#mode").value;spawnMobs()}else if(!load()){generate();player.y=terrain(0,0)+2;mode=$("#mode").value;spawnMobs()}else if(!mobs.length)spawnMobs();buildMeshes();updateStats();camera.position.set(player.x,player.y,player.z);$("#menu").classList.add("hidden");$("#hud").classList.remove("hidden");$("#flyControls").classList.toggle("hidden",mode!=="creative");$("#jumpBtn").classList.toggle("hidden",mode==="creative");started=true;toast(mode==="creative"?"Свободное строительство":"Береги здоровье!")}
 $("#newWorld").onclick=()=>start(true);$("#continueWorld").onclick=()=>start(false);$("#saveBtn").onclick=()=>save();$("#inventoryBtn").onclick=()=>toggleInventory();$("#closeInventory").onclick=()=>toggleInventory(false);$("#menuBtn").onclick=()=>{save();toggleInventory(false);$("#hud").classList.add("hidden");$("#menu").classList.remove("hidden");started=false};
 $("#hotbar").querySelectorAll("button").forEach(b=>b.onclick=()=>{selected=b.dataset.block;$("#hotbar").querySelectorAll("button").forEach(x=>x.classList.toggle("selected",x===b))});
@@ -113,6 +118,29 @@ function endLook(e){if(look&&look.id===e.pointerId)look=null}renderer.domElement
 addEventListener("keydown",e=>{keys[e.code]=true;if(e.code==="Space"){if(mode==="creative")player.y+=.65;else if(player.grounded){player.vy=6.2;player.grounded=false;sound("jump")}}if(e.code==="KeyQ")breakBlock();if(e.code==="KeyE")placeBlock();if(e.code==="KeyF")attack();if(e.code==="KeyI"||e.code==="Tab"){e.preventDefault();toggleInventory()}});addEventListener("keyup",e=>keys[e.code]=false);
 function hold(id,prop){const b=$(id);let on=false;b.onpointerdown=e=>{e.preventDefault();on=true;b.setPointerCapture(e.pointerId)};b.onpointerup=b.onpointercancel=()=>on=false;return()=>on}
 const flyUp=hold("#flyUpBtn","up"),flyDown=hold("#flyDownBtn","down");
-function updateMobs(dt,t){for(const m of mobs){m.phase+=dt*5;m.legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(m.phase+(i===1||i===2?Math.PI:0))*.48});if(m.hit>0){m.hit-=dt;m.group.scale.setScalar(1.12)}else m.group.scale.setScalar(1);const dx=player.x-m.group.position.x,dz=player.z-m.group.position.z,d=Math.hypot(dx,dz);if(m.type==="zombie"&&mode==="survival"&&d<13&&d>1.1){m.group.position.x+=dx/d*dt*1.25;m.group.position.z+=dz/d*dt*1.25;m.group.rotation.y=Math.atan2(dx,dz);if(d<1.35&&t%1.5<dt){player.health=Math.max(0,player.health-1);sound("hit");updateStats();toast("Зомби атакует!");if(player.health===0){player.health=20;player.x=0;player.z=0;player.y=terrain(0,0)+3;toast("Ты погиб. Возрождение.")}}}else if(m.type==="sheep"&&Math.random()<.006){m.group.rotation.y+=(Math.random()-.5)*1.5}m.group.position.y=terrain(Math.round(m.group.position.x),Math.round(m.group.position.z))+(m.type==="sheep"?0:.5)}}
+function explodeCreeper(mob){
+ const x=mob.group.position.x,y=mob.group.position.y,z=mob.group.position.z,radius=3.15;
+ scene.remove(mob.group);const index=mobs.indexOf(mob);if(index>=0)mobs.splice(index,1);
+ let changed=false;
+ for(const [k,type] of [...world.entries()]){const [bx,by,bz]=k.split(",").map(Number);const d=Math.hypot(bx-x,(by-y)*.9,bz-z);if(d<radius&&Math.random()>.12){world.delete(k);changed=true}}
+ const distance=Math.hypot(player.x-x,player.y-y,player.z-z);
+ if(distance<radius+1&&mode==="survival"){const damage=Math.max(0,Math.ceil((radius+1-distance)*4));player.health=Math.max(0,player.health-damage);updateStats();toast("БАБАХ! Крипер взорвался — урон "+damage);if(player.health===0){player.health=20;player.x=0;player.z=0;player.y=terrain(0,0)+3;toast("Ты погиб. Возрождение.")}}
+ else toast("БАБАХ! Крипер взорвался!");
+ sound("boom");if(changed)buildMeshes();
+}
+function updateMobs(dt,t){for(const m of [...mobs]){
+ m.phase+=dt*5;m.legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(m.phase+(i%2?Math.PI:0))*.48});
+ if(m.hit>0){m.hit-=dt;m.group.scale.setScalar(1.12)}else m.group.scale.setScalar(1);
+ const dx=player.x-m.group.position.x,dz=player.z-m.group.position.z,d=Math.hypot(dx,dz);
+ if(m.type==="creeper"&&mode==="survival"){
+  if(d<9&&d>1.65){m.group.position.x+=dx/d*dt*1.05;m.group.position.z+=dz/d*dt*1.05;m.group.rotation.y=Math.atan2(dx,dz)}
+  if(d<2.8){m.fuse+=dt;m.group.scale.setScalar(1+Math.sin(m.fuse*18)*Math.min(.24,m.fuse*.12));if(m.fuse>1.65){explodeCreeper(m);continue}}
+  else m.fuse=Math.max(0,m.fuse-dt*1.8);
+ }else if(m.type==="zombie"&&mode==="survival"&&d<13&&d>1.1){
+  m.group.position.x+=dx/d*dt*1.25;m.group.position.z+=dz/d*dt*1.25;m.group.rotation.y=Math.atan2(dx,dz);
+  if(d<1.35&&t%1.5<dt){player.health=Math.max(0,player.health-1);sound("hit");updateStats();toast("Зомби атакует!");if(player.health===0){player.health=20;player.x=0;player.z=0;player.y=terrain(0,0)+3;toast("Ты погиб. Возрождение.")}}
+ }else if(m.type==="sheep"&&Math.random()<.006){m.group.rotation.y+=(Math.random()-.5)*1.5}
+ m.group.position.y=terrain(Math.round(m.group.position.x),Math.round(m.group.position.z))+(m.type==="sheep"?0:.5);
+}}
 function tick(t){requestAnimationFrame(tick);const dt=Math.min(.04,(t-(tick.last||t))/1000);tick.last=t;worldClock+=dt;if(started){const fwd=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw)),right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));let dx=fwd.x*(-moveY)+(keys.KeyW?fwd.x:0)-(keys.KeyS?fwd.x:0)+right.x*moveX+(keys.KeyD?right.x:0)-(keys.KeyA?right.x:0),dz=fwd.z*(-moveY)+(keys.KeyW?fwd.z:0)-(keys.KeyS?fwd.z:0)+right.z*moveX+(keys.KeyD?right.z:0)-(keys.KeyA?right.z:0);const len=Math.hypot(dx,dz);if(len>1){dx/=len;dz/=len}if(len>.08&&player.grounded&&t-lastStepSound>390){sound("step");lastStepSound=t}const speed=mode==="creative"?8:(keys.ShiftLeft||keys.ShiftRight?7.2:4.7);player.x=THREE.MathUtils.clamp(player.x+dx*speed*dt,-HALF+1,HALF-1);player.z=THREE.MathUtils.clamp(player.z+dz*speed*dt,-HALF+1,HALF-1);const floor=terrain(Math.round(player.x),Math.round(player.z))+1.8;if(mode==="creative"){player.y+=(flyUp()?1:0)*speed*dt-(flyDown()?1:0)*speed*dt+(keys.Space?1:0)*speed*dt-(keys.ShiftLeft?1:0)*speed*dt;player.y=Math.max(floor,Math.min(45,player.y))}else{player.vy-=17*dt;if(player.grounded&&player.vy===0)fallStartY=player.y;player.y+=player.vy*dt;if(player.y<=floor){const impact=fallStartY===null?0:fallStartY-floor;player.y=floor;if(impact>4.2&&mode==="survival"){const damage=Math.min(18,Math.floor((impact-3)*1.7));player.health=Math.max(0,player.health-damage);updateStats();toast(damage>=10?"Жёсткое падение!":`Урон от падения: ${damage}`);if(player.health===0){player.health=20;player.x=0;player.z=0;player.y=terrain(0,0)+3;toast("Ты погиб. Возрождение.")}}player.vy=0;player.grounded=true;fallStartY=player.y}else{if(player.grounded)fallStartY=player.y;player.grounded=false}}camera.position.set(player.x,player.y,player.z);camera.rotation.order="YXZ";camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;updateMobs(dt,t);updateDrops(dt);sandTimer+=dt;if(sandTimer>.12){sandTimer=0;let changed=false;const falling=[...world.entries()].filter(([,type])=>type==="sand").map(([k])=>k).sort((a,b)=>Number(a.split(",")[1])-Number(b.split(",")[1]));for(const k of falling){if(!world.has(k))continue;const [sx,sy,sz]=k.split(",").map(Number);const below=key(sx,sy-1,sz);if(!world.has(below)&&sy>-3){world.delete(k);world.set(below,"sand");changed=true}}if(changed)buildMeshes()}const dayPhase=(worldClock%180)/180;const daylight=(Math.sin(dayPhase*Math.PI*2-Math.PI/2)+1)/2;const skyDay=new THREE.Color(0x9bd5f1),skyNight=new THREE.Color(0x101a35);scene.background.copy(skyNight).lerp(skyDay,THREE.MathUtils.smoothstep(daylight,.08,.42));scene.fog.color.copy(scene.background);sun.intensity=.12+daylight*2.15;sun.color.setHSL(.11+daylight*.02,.55,.72);sun.position.set(player.x-30,10+daylight*55,player.z+25);sun.target.position.set(player.x,0,player.z);sun.target.updateMatrixWorld();if(t-lastSave>45000){save(true);lastSave=t}}renderer.render(scene,camera)}
 generate();spawnMobs();camera.position.set(0,8,0);requestAnimationFrame(tick);addEventListener("pagehide",()=>save(true));addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
