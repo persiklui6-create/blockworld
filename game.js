@@ -29,8 +29,8 @@ const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,260);scene
 }
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance",alpha:false,stencil:false});
 const isTouchDevice=matchMedia("(pointer:coarse)").matches;
-let gameSettings={renderDistance:isTouchDevice?2:3,fps:isTouchDevice?40:60,sensitivity:.006,shadows:!isTouchDevice};try{Object.assign(gameSettings,JSON.parse(localStorage.getItem("blockworld-settings")||"{}"))}catch{}
-if(isTouchDevice){gameSettings.renderDistance=Math.min(gameSettings.renderDistance,5);gameSettings.fps=Math.min(gameSettings.fps,45)}
+let gameSettings={renderDistance:isTouchDevice?6:9,fps:isTouchDevice?40:60,sensitivity:.006,shadows:!isTouchDevice};try{Object.assign(gameSettings,JSON.parse(localStorage.getItem("blockworld-settings")||"{}"))}catch{}
+if(isTouchDevice){gameSettings.renderDistance=Math.min(gameSettings.renderDistance,8);gameSettings.fps=Math.min(gameSettings.fps,45)}else gameSettings.renderDistance=Math.min(gameSettings.renderDistance,12);
 renderer.setPixelRatio(Math.min(devicePixelRatio,isTouchDevice ? 1.25 : 1.75));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.shadowMap.autoUpdate=true;host.appendChild(renderer.domElement);
@@ -239,7 +239,7 @@ function buildMeshes(){
  }
 }
 function buildMeshesNear(centerX,centerZ){
- const minX=centerX-2,maxX=centerX+2,minZ=centerZ-2,maxZ=centerZ+2,dummy=new THREE.Object3D();
+ const minX=centerX-4,maxX=centerX+4,minZ=centerZ-4,maxZ=centerZ+4,dummy=new THREE.Object3D();
  for(let x=minX;x<=maxX;x++)for(let z=minZ;z<=maxZ;z++)for(let y=-40;y<=180;y++){
   const k=key(x,y,z),old=meshIndex.get(k);if(old){dummy.position.set(0,0,0);dummy.scale.set(0,0,0);dummy.updateMatrix();old.mesh.setMatrixAt(old.index,dummy.matrix);old.mesh.instanceMatrix.needsUpdate=true;if(localPatchMeshes.has(old.mesh)){old.mesh.userData.activeCount=Math.max(0,(old.mesh.userData.activeCount||1)-1);if(old.mesh.userData.activeCount===0){scene.remove(old.mesh);localPatchMeshes.delete(old.mesh)}}meshIndex.delete(k)}
  }
@@ -331,15 +331,15 @@ let chunksSinceMesh=0,activeChunkJob=null,pendingMeshCenters=[],pendingMeshChunk
 function processChunkQueue(){
  if(!activeChunkJob){if(!pendingChunks.length)return false;const q=pendingChunks.shift();activeChunkJob={cx:q.cx,cz:q.cz,id:chunkKey(q.cx,q.cz),iterator:generateChunkSteps(q.cx,q.cz)}}
  const job=activeChunkJob;
- for(let i=0;i<2;i++){
+ for(let i=0;i<8;i++){
   generatingWorld=true;const result=job.iterator.next();if(!result.done)generatingWorld=false;
   if(result.done){
    activeChunkJob=null;
    if(result.value){
     chunksSinceMesh++;
     const sx=job.cx*CHUNK_SIZE,sz=job.cz*CHUNK_SIZE;
-    pendingMeshChunkCounts.set(job.id,16);
-    for(const x of [sx+2,sx+7,sx+12,sx+15])for(const z of [sz+2,sz+7,sz+12,sz+15])pendingMeshCenters.push({x,z,chunkId:job.id});
+    pendingMeshChunkCounts.set(job.id,4);
+    for(const x of [sx+4,sx+12])for(const z of [sz+4,sz+12])pendingMeshCenters.push({x,z,chunkId:job.id});
    }else pendingChunkSet.delete(job.id);
    return true;
   }
@@ -348,12 +348,14 @@ function processChunkQueue(){
 }
 function processPendingMeshBuild(){
  if(!pendingMeshCenters.length)return;
+ for(let batch=0;batch<2&&pendingMeshCenters.length;batch++){
  const p=pendingMeshCenters.shift();
  buildMeshesNear(p.x,p.z);
  if(p.chunkId){
   const left=(pendingMeshChunkCounts.get(p.chunkId)||1)-1;
   if(left<=0){pendingMeshChunkCounts.delete(p.chunkId);loadedChunks.add(p.chunkId);pendingChunkSet.delete(p.chunkId)}
   else pendingMeshChunkCounts.set(p.chunkId,left);
+ }
  }
 }
 function generate(){
