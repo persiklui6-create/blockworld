@@ -91,7 +91,14 @@ function remove(x,y,z){const k=key(x,y,z);world.delete(k);fallingSand.delete(k);
 function buildMeshes(){
  for(const m of Object.values(blockMeshes))scene.remove(m);
  const types=["grass","dirt","stone","wood","sand","leaf","coal","iron","water"],groups=Object.fromEntries(types.map(t=>[t,[]]));
- for(const [k,type] of world){if(groups[type])groups[type].push(k)}
+ for(const [k,type] of world){
+  if(!groups[type])continue;
+  const [x,y,z]=k.split(",").map(Number);
+  const neighbors=[key(x+1,y,z),key(x-1,y,z),key(x,y+1,z),key(x,y-1,z),key(x,y,z+1),key(x,y,z-1)];
+  let visible=false;
+  for(const n of neighbors){const adjacent=world.get(n);if(!adjacent||adjacent==="leaf"||adjacent==="water"){visible=true;break}}
+  if(visible)groups[type].push(k);
+ }
  const dummy=new THREE.Object3D();
  for(const type of types){const entries=groups[type],im=new THREE.InstancedMesh(cube,mats[type],Math.max(1,entries.length));im.castShadow=false;im.receiveShadow=false;im.userData.keys=entries;
   for(let i=0;i<entries.length;i++){const [x,y,z]=entries[i].split(",").map(Number);dummy.position.set(x,y,z);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix)}
@@ -239,7 +246,7 @@ $("#newWorld").onclick=()=>start(true);$("#continueWorld").onclick=()=>{const w=
 $("#hotbar").querySelectorAll("button[data-slot]").forEach((b,i)=>b.dataset.slot=String(i));renderHotbar();
 function applySettings(){gameSettings.renderDistance=Number($("#renderDistance").value);gameSettings.fps=Number($("#fpsLimit").value);gameSettings.sensitivity=Number($("#lookSensitivity").value)/1000;gameSettings.shadows=$("#shadowToggle").checked;renderer.shadowMap.enabled=gameSettings.shadows;sun.castShadow=gameSettings.shadows;scene.fog.near=Math.max(18,gameSettings.renderDistance*12);scene.fog.far=gameSettings.renderDistance*22;$("#renderValue").textContent=gameSettings.renderDistance+" чанка";$("#fpsValue").textContent=gameSettings.fps+" FPS";$("#sensitivityValue").textContent=Number($("#lookSensitivity").value).toFixed(1);localStorage.setItem("blockworld-settings",JSON.stringify(gameSettings));if(started)ensureChunks(player.x,player.z,gameSettings.renderDistance)}
 function openSettings(){$("#settingsPanel").classList.remove("hidden");$("#renderDistance").value=gameSettings.renderDistance;$("#fpsLimit").value=gameSettings.fps;$("#lookSensitivity").value=Math.round(gameSettings.sensitivity*1000);$("#shadowToggle").checked=gameSettings.shadows;applySettings()}
-$("#settingsBtn").onclick=openSettings;$("#menuSettings").onclick=openSettings;$("#closeSettings").onclick=()=>$("#settingsPanel").classList.add("hidden");$("#menuExit").onclick=()=>{if(started)save(true);if(document.fullscreenElement)document.exitFullscreen?.();window.close();toast("Если игра не закрылась, закрой вкладку или приложение")};for(const id of ["renderDistance","fpsLimit","lookSensitivity","shadowToggle"])$("#"+id).addEventListener("input",applySettings);$("#resetSettings").onclick=()=>{const mobile=matchMedia("(pointer:coarse)").matches;gameSettings={renderDistance:mobile?1:2,fps:60,sensitivity:.006,shadows:!mobile};openSettings();toast("Настройки сброшены")};
+$("#settingsBtn").onclick=openSettings;$("#menuSettings").onclick=openSettings;$("#closeSettings").onclick=()=>$("#settingsPanel").classList.add("hidden");$("#menuExit").onclick=()=>{if(started)save(true);if(document.fullscreenElement)document.exitFullscreen?.();window.close();alert("Если игра не закрылась, закрой вкладку или приложение.")};for(const id of ["renderDistance","fpsLimit","lookSensitivity","shadowToggle"])$("#"+id).addEventListener("input",applySettings);$("#resetSettings").onclick=()=>{const mobile=matchMedia("(pointer:coarse)").matches;gameSettings={renderDistance:mobile?1:2,fps:60,sensitivity:.006,shadows:!mobile};openSettings();toast("Настройки сброшены")};
 const ray=new THREE.Raycaster();
 function aim(){ray.setFromCamera(new THREE.Vector2(0,0),camera);const objects=Object.values(blockMeshes).filter(Boolean);const hits=ray.intersectObjects(objects,false);return hits.find(h=>h.distance<6)||null}
 function breakBlock(){if(!started)return;const h=aim();if(!h||h.instanceId==null)return;const k=h.object.userData.keys[h.instanceId];if(!k)return;const type=world.get(k);world.delete(k);fallingSand.delete(k);surfaceCache.clear();if(!legacyWorld)editedBlocks.set(k,null);if(type)addItem(type,1);sound("break",type);buildMeshes()}
