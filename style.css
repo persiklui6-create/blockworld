@@ -324,7 +324,7 @@
 #coordinates{position:absolute;left:12px;top:12px;z-index:8;padding:5px 8px;border-radius:6px;background:rgba(0,0,0,.48);color:#fff;font:700 12px/1.2 ui-monospace,monospace;text-shadow:0 1px 2px #000;pointer-events:none}
 
 
-/* DaynDraft 18.6 — block-world HUD and inventory pass */
+/* DaynDraft 18.7 — block-world HUD and inventory pass */
 #menu .panel{
  background:linear-gradient(180deg,#526b3a 0 7px,#c6c6c6 7px 100%);
  border:4px solid #252525;border-radius:2px;box-shadow:0 0 0 3px #777,0 18px 70px #000b;
