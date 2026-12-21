@@ -1,7 +1,7 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
 const $=s=>document.querySelector(s), host=$("#game");
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd5f1);scene.fog=new THREE.Fog(0x9bd5f1,24,44);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xa9c9d8);scene.fog=new THREE.Fog(0xa9c9d8,24,44);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,260);scene.add(camera);const heldItem=new THREE.Group();camera.add(heldItem);heldItem.position.set(.57,-.48,-.92);heldItem.rotation.set(.22,0,.62);let heldItemType="__init__",handSwing=0,mineSwingAt=0;function swingHand(){handSwing=1}function updateHeldItem(){
  const t=selected||null;if(t===heldItemType)return;heldItemType=t;heldItem.clear();
  if(!t){
@@ -19,9 +19,9 @@ let gameSettings={renderDistance:isTouchDevice?6:9,fps:isTouchDevice?40:60,sensi
 if(isTouchDevice){gameSettings.renderDistance=Math.min(gameSettings.renderDistance,8);gameSettings.fps=Math.min(gameSettings.fps,45)}else gameSettings.renderDistance=Math.min(gameSettings.renderDistance,12);
 renderer.setPixelRatio(Math.min(devicePixelRatio,isTouchDevice ? 1.25 : 1.75));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.shadowMap.autoUpdate=true;host.appendChild(renderer.domElement);
-const ambientLight=new THREE.HemisphereLight(0xd8efff,0x596344,1.55);scene.add(ambientLight);
-const sun=new THREE.DirectionalLight(0xfff0cf,2.1);sun.position.set(-30,55,25);sun.castShadow=true;sun.shadow.mapSize.set(isTouchDevice?768:2048,isTouchDevice?768:2048);sun.shadow.camera.left=-34;sun.shadow.camera.right=34;sun.shadow.camera.top=34;sun.shadow.camera.bottom=-34;sun.shadow.camera.near=1;sun.shadow.camera.far=150;sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00018;sun.shadow.normalBias=.035;sun.shadow.radius=3;scene.add(sun);const moonLight=new THREE.DirectionalLight(0x8fa8e8,.18);scene.add(moonLight);const sunVisual=new THREE.Mesh(new THREE.SphereGeometry(3,12,8),new THREE.MeshBasicMaterial({color:0xffe7a1}));const moonVisual=new THREE.Mesh(new THREE.SphereGeometry(2.1,12,8),new THREE.MeshBasicMaterial({color:0xd9e4ff}));scene.add(sunVisual,moonVisual);
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;renderer.shadowMap.autoUpdate=true;host.appendChild(renderer.domElement);
+const ambientLight=new THREE.HemisphereLight(0xdce8e8,0x596344,1.2);scene.add(ambientLight);
+const sun=new THREE.DirectionalLight(0xfff3dc,1.55);sun.position.set(-30,55,25);sun.castShadow=true;sun.shadow.mapSize.set(isTouchDevice?768:2048,isTouchDevice?768:2048);sun.shadow.camera.left=-34;sun.shadow.camera.right=34;sun.shadow.camera.top=34;sun.shadow.camera.bottom=-34;sun.shadow.camera.near=1;sun.shadow.camera.far=150;sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00018;sun.shadow.normalBias=.035;sun.shadow.radius=3;scene.add(sun);const moonLight=new THREE.DirectionalLight(0x8fa8e8,.18);scene.add(moonLight);const sunVisual=new THREE.Mesh(new THREE.SphereGeometry(3,12,8),new THREE.MeshBasicMaterial({color:0xffe7a1}));const moonVisual=new THREE.Mesh(new THREE.SphereGeometry(2.1,12,8),new THREE.MeshBasicMaterial({color:0xd9e4ff}));scene.add(sunVisual,moonVisual);
 const localGlow=new THREE.PointLight(0xff8a35,0,10,2);scene.add(localGlow);let lastGlowScan=0;
 const cloudLayer=new THREE.Group();scene.add(cloudLayer);
 const cloudMat=new THREE.MeshLambertMaterial({color:0xffffff});
@@ -41,7 +41,7 @@ for(let i=0;i<cloudClusterCount;i++){
 cloudMesh.instanceMatrix.needsUpdate=true;cloudLayer.add(cloudMesh);
 renderer.shadowMap.enabled=gameSettings.shadows;renderer.shadowMap.autoUpdate=true;renderer.shadowMap.needsUpdate=true;sun.castShadow=gameSettings.shadows;scene.fog.near=Math.max(18,gameSettings.renderDistance*12);scene.fog.far=gameSettings.renderDistance*22;
 function pixelTexture(type,face="side"){
- const canvas=document.createElement("canvas");canvas.width=canvas.height=16;
+ const canvas=document.createElement("canvas");canvas.width=canvas.height=32;
  const ctx=canvas.getContext("2d",{alpha:false});
  const palettes={
   grass:["#79502f","#5d9e3c"],dirt:["#80502f","#a16a42"],stone:["#777d80","#a0a5a5"],
@@ -51,47 +51,47 @@ function pixelTexture(type,face="side"){
   crafting_table:["#875329","#d99a51"],furnace:["#62686b","#b5babb"],obsidian:["#171323","#51445f"],netherrack:["#612b2b","#a34b43"]
  };
  const [base,accent]=palettes[type]||["#777777","#aaaaaa"];
- ctx.fillStyle=base;ctx.fillRect(0,0,16,16);
+ ctx.fillStyle=base;ctx.fillRect(0,0,32,32);
  let seed=type.length*917+(face==="top"?43:face==="end"?89:17);
  const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  const pixel=(x,y,color,w=1,h=1)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
  if(type==="grass"){
   if(face==="top"){
-   ctx.fillStyle="#5f9e3e";ctx.fillRect(0,0,16,16);
-   for(let i=0;i<27;i++){const x=Math.floor(rnd()*16),y=Math.floor(rnd()*16);pixel(x,y,rnd()>.5?"#79b94b":"#397c32",1+(rnd()>.7?1:0),1)}
+   ctx.fillStyle="#5f9e3e";ctx.fillRect(0,0,32,32);
+   for(let i=0;i<54;i++){const x=Math.floor(rnd()*32),y=Math.floor(rnd()*32);pixel(x,y,rnd()>.5?"#79b94b":"#397c32",1+(rnd()>.7?1:0),1)}
   }else{
-   ctx.fillStyle="#80502f";ctx.fillRect(0,0,16,16);pixel(0,0,"#5e9d3b",16,3);
-   for(let x=0;x<16;x+=3+Math.floor(rnd()*3))pixel(x,3,"#4b8734",2,1);
-   for(let i=0;i<17;i++)pixel(Math.floor(rnd()*16),4+Math.floor(rnd()*12),rnd()>.5?"#9a6740":"#694329",1,1);
+   ctx.fillStyle="#80502f";ctx.fillRect(0,0,32,32);pixel(0,0,"#5e9d3b",32,3);
+   for(let x=0;x<32;x+=3+Math.floor(rnd()*3))pixel(x,3,"#4b8734",2,1);
+   for(let i=0;i<34;i++)pixel(Math.floor(rnd()*32),4+Math.floor(rnd()*12),rnd()>.5?"#9a6740":"#694329",1,1);
   }
  }else if(type==="dirt"){
-  for(let i=0;i<34;i++)pixel(Math.floor(rnd()*16),Math.floor(rnd()*16),rnd()>.5?"#a16a42":"#684329",1+(rnd()>.8?1:0),1);
+  for(let i=0;i<68;i++)pixel(Math.floor(rnd()*32),Math.floor(rnd()*32),rnd()>.5?"#a16a42":"#684329",1+(rnd()>.8?1:0),1);
  }else if(type==="stone"){
-  for(let y=1;y<16;y+=5){pixel(0,y,"#666c6e",16,1);pixel(Math.floor(rnd()*8),y+1,"#a1a6a6",2,1)}
-  for(let i=0;i<24;i++)pixel(Math.floor(rnd()*16),Math.floor(rnd()*16),rnd()>.5?"#a5aaaa":"#5d6366",1,1);
+  for(let y=1;y<32;y+=5){pixel(0,y,"#666c6e",32,1);pixel(Math.floor(rnd()*8),y+1,"#a1a6a6",2,1)}
+  for(let i=0;i<96;i++)pixel(Math.floor(rnd()*32),Math.floor(rnd()*32),rnd()>.5?"#a5aaaa":"#5d6366",1,1);
  }else if(type==="wood"){
   if(face==="end"){
-   ctx.fillStyle="#b9824a";ctx.fillRect(0,0,16,16);ctx.strokeStyle="#80502e";ctx.lineWidth=1;
+   ctx.fillStyle="#b9824a";ctx.fillRect(0,0,32,32);ctx.strokeStyle="#80502e";ctx.lineWidth=1;
    ctx.strokeRect(2,2,12,12);ctx.strokeRect(5,5,6,6);pixel(7,7,"#d4a66a",2,2);
   }else{
-   for(let x=0;x<16;x+=4){pixel(x,0,"#6c4327",1,16);pixel(x+1,0,"#a36d3c",2,16)}
-   for(let y=3;y<16;y+=6)pixel(2+(y%3),y,"#c18b51",2,1);
+   for(let x=0;x<32;x+=4){pixel(x,0,"#6c4327",1,32);pixel(x+1,0,"#a36d3c",2,32)}
+   for(let y=3;y<32;y+=6)pixel(2+(y%3),y,"#c18b51",2,1);
   }
- }else if(type==="snow"){for(let i=0;i<24;i++)pixel(Math.floor(rnd()*16),Math.floor(rnd()*16),rnd()>.5?"#ffffff":"#c9dce4",1,1)}else if(type==="sand"){
-  for(let i=0;i<28;i++)pixel(Math.floor(rnd()*16),Math.floor(rnd()*16),rnd()>.5?"#c8b16d":"#f0dfa1",1,1);
+ }else if(type==="snow"){for(let i=0;i<24;i++)pixel(Math.floor(rnd()*32),Math.floor(rnd()*32),rnd()>.5?"#ffffff":"#c9dce4",1,1)}else if(type==="sand"){
+  for(let i=0;i<28;i++)pixel(Math.floor(rnd()*32),Math.floor(rnd()*32),rnd()>.5?"#c8b16d":"#f0dfa1",1,1);
  }else if(type==="leaf"){
-  for(let i=0;i<48;i++){const x=Math.floor(rnd()*16),y=Math.floor(rnd()*16);pixel(x,y,rnd()>.55?"#4c963d":rnd()>.5?"#347b35":"#245c2d",1+(rnd()>.8?1:0),1)}
-  for(let i=0;i<5;i++)pixel(Math.floor(rnd()*16),Math.floor(rnd()*16),"#79b84b",1,1);
+  for(let i=0;i<48;i++){const x=Math.floor(rnd()*32),y=Math.floor(rnd()*32);pixel(x,y,rnd()>.55?"#4c963d":rnd()>.5?"#347b35":"#245c2d",1+(rnd()>.8?1:0),1)}
+  for(let i=0;i<5;i++)pixel(Math.floor(rnd()*32),Math.floor(rnd()*32),"#79b84b",1,1);
  }else if(["coal","iron","copper","gold","diamond"].includes(type)){
   const ore=accent;for(let i=0;i<10;i++){const x=Math.floor(rnd()*14),y=Math.floor(rnd()*14);pixel(x,y,ore,2+(i%2),2);pixel(x+1,y,"#ffffff",1,1)}
-  for(let i=0;i<12;i++)pixel(Math.floor(rnd()*16),Math.floor(rnd()*16),"#62686a",1,1);
+  for(let i=0;i<12;i++)pixel(Math.floor(rnd()*32),Math.floor(rnd()*32),"#62686a",1,1);
  }else if(type==="planks"){
-  for(let y=0;y<16;y+=4){pixel(0,y,"#704629",16,1);pixel(1,y+1,"#d39a5d",5,1);pixel(9,y+2,"#b77d49",5,1)}
+  for(let y=0;y<32;y+=4){pixel(0,y,"#704629",32,1);pixel(1,y+1,"#d39a5d",5,1);pixel(9,y+2,"#b77d49",5,1)}
  }else if(type==="crafting_table"){
-  if(face==="top"){ctx.fillStyle="#b47a43";ctx.fillRect(0,0,16,16);ctx.strokeStyle="#58351f";ctx.lineWidth=2;ctx.strokeRect(1,1,14,14);ctx.beginPath();ctx.moveTo(8,1);ctx.lineTo(8,15);ctx.moveTo(1,8);ctx.lineTo(15,8);ctx.stroke();pixel(6,6,"#e0ad69",4,4)}
-  else{ctx.fillStyle="#875329";ctx.fillRect(0,0,16,16);pixel(2,2,"#d39a5d",12,3);pixel(3,7,"#3f2a1d",10,7);pixel(5,8,"#b47a43",6,2)}
+  if(face==="top"){ctx.fillStyle="#b47a43";ctx.fillRect(0,0,32,32);ctx.strokeStyle="#58351f";ctx.lineWidth=2;ctx.strokeRect(1,1,14,14);ctx.beginPath();ctx.moveTo(8,1);ctx.lineTo(8,15);ctx.moveTo(1,8);ctx.lineTo(15,8);ctx.stroke();pixel(6,6,"#e0ad69",4,4)}
+  else{ctx.fillStyle="#875329";ctx.fillRect(0,0,32,32);pixel(2,2,"#d39a5d",12,3);pixel(3,7,"#3f2a1d",10,7);pixel(5,8,"#b47a43",6,2)}
  }else if(type==="furnace"){
-  ctx.fillStyle="#777d80";ctx.fillRect(0,0,16,16);ctx.strokeStyle="#45494b";ctx.lineWidth=2;ctx.strokeRect(1,1,14,14);pixel(4,6,"#25292b",8,7);pixel(6,10,"#d66b2d",4,2);pixel(3,3,"#b5babb",2,2);pixel(11,3,"#b5babb",2,2);
+  ctx.fillStyle="#777d80";ctx.fillRect(0,0,32,32);ctx.strokeStyle="#45494b";ctx.lineWidth=2;ctx.strokeRect(1,1,14,14);pixel(4,6,"#25292b",8,7);pixel(6,10,"#d66b2d",4,2);pixel(3,3,"#b5babb",2,2);pixel(11,3,"#b5babb",2,2);
  }
  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
  tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;
@@ -105,7 +105,7 @@ const mats={
  wood:[blockMat("wood"),blockMat("wood"),blockMat("wood","end"),blockMat("wood","end"),blockMat("wood"),blockMat("wood")],
  sand:Array.from({length:6},()=>blockMat("sand")),
  leaf:Array.from({length:6},()=>blockMat("leaf")),
- water:new THREE.MeshLambertMaterial({color:0x238ed0,transparent:true,opacity:.43,depthWrite:false,side:THREE.DoubleSide}),snow:Array.from({length:6},()=>blockMat("snow")),coal:Array.from({length:6},(_,i)=>blockMat("coal",i===2?"top":"side")),iron:Array.from({length:6},()=>blockMat("iron")),copper:Array.from({length:6},()=>blockMat("copper")),gold:Array.from({length:6},()=>blockMat("gold")),diamond:Array.from({length:6},()=>blockMat("diamond")),furnace:Array.from({length:6},(_,i)=>blockMat("furnace",i===2?"top":"side")),flower_red:new THREE.MeshLambertMaterial({color:0xe34c62}),flower_yellow:new THREE.MeshLambertMaterial({color:0xf3d34a}),flower_blue:new THREE.MeshLambertMaterial({color:0x4b83db}),tall_grass:new THREE.MeshLambertMaterial({color:0x5eaa42}),planks:Array.from({length:6},(_,i)=>blockMat("planks",i===2?"top":"side")),crafting_table:Array.from({length:6},(_,i)=>blockMat("crafting_table",i===2?"top":"side")),obsidian:Array.from({length:6},()=>blockMat("obsidian")),netherrack:Array.from({length:6},()=>blockMat("netherrack")),portal:new THREE.MeshLambertMaterial({color:0x8d48d8,emissive:0x4a176e,transparent:true,opacity:.68,side:THREE.DoubleSide}),lava:new THREE.MeshLambertMaterial({color:0xff5a12,emissive:0x9d2400,transparent:true,opacity:.86})
+ water:new THREE.MeshLambertMaterial({color:0x438fb5,transparent:true,opacity:.66,depthWrite:true,side:THREE.FrontSide}),snow:Array.from({length:6},()=>blockMat("snow")),coal:Array.from({length:6},(_,i)=>blockMat("coal",i===2?"top":"side")),iron:Array.from({length:6},()=>blockMat("iron")),copper:Array.from({length:6},()=>blockMat("copper")),gold:Array.from({length:6},()=>blockMat("gold")),diamond:Array.from({length:6},()=>blockMat("diamond")),furnace:Array.from({length:6},(_,i)=>blockMat("furnace",i===2?"top":"side")),flower_red:new THREE.MeshLambertMaterial({color:0xe34c62}),flower_yellow:new THREE.MeshLambertMaterial({color:0xf3d34a}),flower_blue:new THREE.MeshLambertMaterial({color:0x4b83db}),tall_grass:new THREE.MeshLambertMaterial({color:0x5eaa42}),planks:Array.from({length:6},(_,i)=>blockMat("planks",i===2?"top":"side")),crafting_table:Array.from({length:6},(_,i)=>blockMat("crafting_table",i===2?"top":"side")),obsidian:Array.from({length:6},()=>blockMat("obsidian")),netherrack:Array.from({length:6},()=>blockMat("netherrack")),portal:new THREE.MeshLambertMaterial({color:0x8d48d8,emissive:0x4a176e,transparent:true,opacity:.68,side:THREE.DoubleSide}),lava:new THREE.MeshLambertMaterial({color:0xff5a12,emissive:0x9d2400,transparent:true,opacity:.86})
 };
 const cube=new THREE.BoxGeometry(1,1,1), world=new Map(), blockMeshes={}, meshIndex=new Map(), localPatchMeshes=new Set();
 const CHUNK_SIZE=16, key=(x,y,z)=>`${x},${y},${z}`, chunkKey=(x,z)=>`${x},${z}`;
@@ -193,7 +193,7 @@ function remove(x,y,z){const k=key(x,y,z);world.delete(k);fallingSand.delete(k);
 function plantGeometry(kind,petal=0xffffff){const p=[],c=[];const add=(a,b,d,color)=>{p.push(...a,...b,...d);const col=new THREE.Color(color);for(let i=0;i<3;i++)c.push(col.r,col.g,col.b)};const green=0x397c32;
  if(kind==="flower"){for(const z of [-.018,.018]){add([-.018,-.5,z],[.018,-.5,z],[.018,.2,z],green);add([-.018,-.5,z],[.018,.2,z],[-.018,.2,z],green)}for(const x of [-.018,.018]){add([x,-.5,-.018],[x,-.5,.018],[x,.2,.018],green);add([x,-.5,-.018],[x,.2,.018],[x,.2,-.018],green)}add([0,-.22,0],[-.22,-.12,0],[-.06,-.08,.025],0x4b963f);add([0,-.22,0],[.22,-.12,0],[.06,-.08,-.025],0x4b963f);for(let i=0;i<5;i++){const a=i*Math.PI*2/5,ux=Math.cos(a),uz=Math.sin(a),vx=-uz,vz=ux,base=[ux*.055,.25,uz*.055],tip=[ux*.24,.29,uz*.24],left=[ux*.12+vx*.095,.27,uz*.12+vz*.095],right=[ux*.12-vx*.095,.27,uz*.12-vz*.095];add(base,left,tip,petal);add(base,tip,right,petal)}const gold=0xffdf63;for(let i=0;i<6;i++){const a=i*Math.PI/3;add([0,.29,0],[Math.cos(a)*.055,.29,Math.sin(a)*.055],[Math.cos(a+.7)*.055,.29,Math.sin(a+.7)*.055],gold)}}else{for(let i=0;i<7;i++){const a=i*Math.PI/7,ux=Math.cos(a),uz=Math.sin(a),w=.035+((i%3)*.008),tipY=.42+(i%3)*.09;add([0,-.5,0],[ux*w,-.5,uz*w],[ux*.15,tipY,uz*.15],i%2?0x65b94a:0x3f963d);add([0,-.5,0],[ux*.15,tipY,uz*.15],[-ux*w,-.5,-uz*w],i%2?0x65b94a:0x3f963d)}}const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(p,3));geo.setAttribute("color",new THREE.Float32BufferAttribute(c,3));geo.computeVertexNormals();return geo}
 const flowerGeometries={flower_red:plantGeometry("flower",0xe34c62),flower_yellow:plantGeometry("flower",0xf3d34a),flower_blue:plantGeometry("flower",0x648fe9),tall_grass:plantGeometry("grass")};const plantMaterial=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
-const waterSurfaceGeometry=new THREE.PlaneGeometry(1,1);waterSurfaceGeometry.rotateX(-Math.PI/2);
+
 function buildMeshes(){
  for(const m of Object.values(blockMeshes))scene.remove(m);
  for(const m of localPatchMeshes)scene.remove(m);
@@ -203,7 +203,7 @@ function buildMeshes(){
  for(const [k,type] of world){
   if(!groups[type])continue;
   const [x,y,z]=k.split(",").map(Number);
-  if(type==="water"){if(world.get(key(x,y+1,z))!=="water")groups.water.push(k);continue}
+  if(type==="water"){if([key(x+1,y,z),key(x-1,y,z),key(x,y+1,z),key(x,y-1,z),key(x,y,z+1),key(x,y,z-1)].some(n=>world.get(n)!=="water"))groups.water.push(k);continue}
   let visible=false;
   for(const nk of [key(x+1,y,z),key(x-1,y,z),key(x,y+1,z),key(x,y-1,z),key(x,y,z+1),key(x,y,z-1)]){
    const q=world.get(nk),plant=q&&(q.startsWith("flower_")||q==="tall_grass");
@@ -215,11 +215,11 @@ function buildMeshes(){
  for(const type of types){
   const entries=groups[type];if(!entries.length)continue;
   const plant=!!flowerGeometries[type],water=type==="water";
-  const mesh=new THREE.InstancedMesh(water?waterSurfaceGeometry:plant?flowerGeometries[type]:cube,water?mats.water:plant?plantMaterial:mats[type],entries.length);
+  const mesh=new THREE.InstancedMesh(plant?flowerGeometries[type]:cube,water?mats.water:plant?plantMaterial:mats[type],entries.length);
   mesh.castShadow=!water&&!plant;mesh.receiveShadow=!water&&!plant;mesh.userData.keys=entries;
   for(let i=0;i<entries.length;i++){
    const [x,y,z]=entries[i].split(",").map(Number);
-   dummy.position.set(x,water?y+.495:y,z);dummy.scale.set(1,1,1);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
+   dummy.position.set(x,y,z);dummy.scale.set(1,1,1);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
   }
   mesh.instanceMatrix.needsUpdate=true;scene.add(mesh);blockMeshes[type]=mesh;for(let i=0;i<entries.length;i++)meshIndex.set(entries[i],{mesh,index:i});
  }
