@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10151d"><title>НОМЕР — коллекционер</title>
+<link rel="stylesheet" href="./plates.css?v=1.0.0">
+</head>
+<body>
+<div class="app">
+<header class="topbar"><a class="brand" href="./plates.html"><span class="brand-mark">№</span><span>НОМЕР<small>COLLECTOR CLUB</small></span></a><div class="wallet"><span class="wallet-icon">₽</span><b id="balance">25 000 ₽</b></div></header>
+<main>
+<section class="hero"><div><div class="eyebrow">АВТОНОМЕРА · КОЛЛЕКЦИОНИРОВАНИЕ</div><h1>Поймай свой<br><em>идеальный номер.</em></h1><p>Крути рулетку, ищи редкие комбинации и собирай коллекцию, которой будут завидовать.</p></div><div class="hero-stats"><div><b id="ownedCount">0</b><span>В коллекции</span></div><div><b id="bestValue">—</b><span>Самый дорогой</span></div></div></section>
+<section class="machine panel"><div class="section-head"><div><div class="eyebrow">ГЛАВНЫЙ РОЗЫГРЫШ</div><h2>Рулетка номеров</h2></div><div class="cost">СТОИМОСТЬ КРУТКА <b>1 500 ₽</b></div></div>
+<div class="roulette-wrap"><div class="roulette-glow"></div><div class="pointer"></div><div class="roulette" id="roulette"><div class="plate"><div class="flag"><i></i><i></i><i></i></div><div class="plate-main"><strong id="rollNumber">А000АА</strong><span id="rollRegion">77</span></div><div class="plate-caption">RUS</div></div></div><div class="pointer bottom"></div></div>
+<div class="roll-status" id="rollStatus">Твой следующий номер уже ждёт тебя</div>
+<button class="spin-btn" id="spinBtn"><span>КРУТИТЬ РУЛЕТКУ</span><b>1 500 ₽</b></button>
+<div class="odds"><span>Шансы выпадения</span><div><i class="dot common"></i>Обычный <b>45%</b></div><div><i class="dot uncommon"></i>Необычный <b>28%</b></div><div><i class="dot rare"></i>Редкий <b>16%</b></div><div><i class="dot epic"></i>Эпический <b>7,5%</b></div><div><i class="dot legendary"></i>Легендарный <b>2,8%</b></div><div><i class="dot mythic"></i>Мифический <b>0,7%</b></div></div>
+</section>
+<section class="result panel hidden" id="result"><div class="eyebrow">ТВОЙ ВЫИГРЫШ</div><div class="result-layout"><div class="plate large" id="wonPlate"><div class="flag"><i></i><i></i><i></i></div><div class="plate-main"><strong id="wonNumber">А777АА</strong><span id="wonRegion">777</span></div><div class="plate-caption">RUS</div></div><div class="result-info"><div class="rarity" id="wonRarity">ЛЕГЕНДАРНЫЙ</div><h2 id="wonTitle">Тройная семёрка</h2><p id="wonDescription">Красивый номер — настоящая находка.</p><div class="price-line"><span>Рыночная цена</span><b id="wonPrice">150 000 ₽</b></div><div class="result-actions"><button class="primary" id="keepBtn">В коллекцию</button><button class="secondary" id="sellBtn">Продать</button></div></div></div></section>
+<section class="collection panel"><div class="section-head"><div><div class="eyebrow">ТВОИ СОКРОВИЩА</div><h2>Коллекция</h2></div><div class="collection-total" id="collectionTotal">0 номеров</div></div><div class="collection-grid" id="collectionGrid"><div class="empty"><span>№</span><b>Здесь пока пусто</b><small>Выиграй первый номер в рулетке</small></div></div></section>
+</main><footer>НОМЕР · ВИРТУАЛЬНАЯ ИГРА <span>Все номера вымышлены. Это не реальные регистрационные знаки.</span></footer>
+</div><div class="toast" id="toast"></div><script src="./plates.js?v=1.0.0"></script>
+</body></html>
