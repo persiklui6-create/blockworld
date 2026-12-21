@@ -11,8 +11,8 @@
 <meta name="apple-touch-fullscreen" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
-<title>DaynDraft 19.0</title>
-<link rel="stylesheet" href="style.css?v=19.0">
+<title>DaynDraft 19.1</title>
+<link rel="stylesheet" href="style.css?v=19.1">
 </head>
 <body>
 <div id="game"></div>
@@ -63,7 +63,7 @@
   <div id="toast"></div>
   <div id="healthbar" aria-label="Здоровье"></div>
   <div id="hungerbar" aria-label="Голод"></div>
-  <div id="versionTag">v19.0</div>
+  <div id="versionTag">v19.1</div>
   <div id="hotbar">
     <button data-slot="0" aria-label="Слот 1"><span class="hotbarEmpty">—</span></button>
     <button data-slot="1" aria-label="Слот 2"><span class="hotbarEmpty">—</span></button>
@@ -92,7 +92,7 @@
     <button id="flyUpBtn">▲</button><button id="flyDownBtn">▼</button>
   </div>
 </div>
-<script type="module" src="game.js?v=19.0"></script>
+<script type="module" src="game.js?v=19.1"></script>
 <script>
 if ("serviceWorker" in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
@@ -102,7 +102,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./service-worker.js?v=19.0", {scope:"./"});
+      const reg = await navigator.serviceWorker.register("./service-worker.js?v=19.1", {scope:"./"});
       reg.update();
       document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update(); });
     } catch (err) { console.warn("DaynDraft update check failed", err); }
