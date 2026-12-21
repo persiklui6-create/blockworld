@@ -879,6 +879,7 @@ function enterNether(){
   const d=Math.hypot(x-px,z-pz);if(d>23)continue;
   const n=Math.sin(x*.19)*1.4+Math.cos(z*.17)*1.1+Math.sin((x+z)*.11)*1.1;
   const top=3+Math.round(n);
+  for(let y=top+1;y<=42;y++){const k=key(x,y,z);if(world.has(k))remove(x,y,z)}
   for(let y=-3;y<=top;y++)put(x,y,z,"netherrack",true);
   if(d>13&&d<21&&((x*7+z*3)%11===0))for(let y=top+1;y<top+5+(Math.abs(x+z)%4);y++)put(x,y,z,"netherrack",true);
   if(d>7&&d<18&&Math.abs(Math.sin(x*.31+z*.22))>.91)put(x,top+1,z,"lava",true);
@@ -980,13 +981,13 @@ function updateMobs(dt,t,daylight){for(const m of [...mobs]){
   if(d<2.8){m.fuse+=dt;if(t/1000>=m.nextFuseSound){sound("fuse");m.nextFuseSound=t/1000+Math.max(.13,.48-m.fuse*.16)}m.group.scale.setScalar(1+Math.sin(m.fuse*18)*Math.min(.24,m.fuse*.12));if(m.fuse>1.65){explodeCreeper(m);continue}}
   else m.fuse=Math.max(0,m.fuse-dt*1.8);
  }else if(m.type==="zombie"&&mode==="survival"&&d<13&&d>1.1){
-  m.group.position.x+=dx/d*dt*1.25;m.group.position.z+=dz/d*dt*1.25;m.group.rotation.y=Math.atan2(dx,dz);
+  if(Math.abs(player.y-m.group.position.y)<4){m.group.position.x+=dx/d*dt*1.25;m.group.position.z+=dz/d*dt*1.25}m.group.rotation.y=Math.atan2(dx,dz);
   if(d<1.35&&t%1.5<dt){player.health=Math.max(0,player.health-Math.max(0,1-Math.floor(armorProtection()/4)));sound("hit");updateStats();toast("Зомби атакует!");if(player.health===0){player.health=20;player.x=0;player.z=0;player.y=surfaceAt(0,0)+2.3;toast("Ты погиб. Возрождение.")}}
  }else if(m.type==="skeleton"&&mode==="survival"){
   m.group.rotation.y=Math.atan2(dx,dz);
-  if(d<17&&d>2.8&&t/1000>=m.nextShot){shootSkeletonArrow(m,dx,dz);m.nextShot=t/1000+2.2+Math.random()*1.1}
+  if(d<17&&d>2.8&&Math.abs(player.y-m.group.position.y)<3.5&&t/1000>=m.nextShot){shootSkeletonArrow(m,dx,dz);m.nextShot=t/1000+2.2+Math.random()*1.1}
  }else if(["sheep","cow","pig"].includes(m.type)){if(Math.random()<.008)m.group.rotation.y+=(Math.random()-.5)*1.8;const speed=m.type==="pig"?.42:.32;m.group.position.x+=Math.sin(m.group.rotation.y)*speed*dt;m.group.position.z+=Math.cos(m.group.rotation.y)*speed*dt;if(d<18&&t/1000>=(m.nextCall||0)){sound("animal",m.type);m.nextCall=t/1000+9+Math.random()*17}}
- if(m.type==="zombie"||m.type==="skeleton"){let covered=false;for(let yy=Math.floor(m.group.position.y+2);yy<Math.min(140,m.group.position.y+45);yy++){const above=world.get(key(Math.round(m.group.position.x),yy,Math.round(m.group.position.z)));if(above&&above!=="water"){covered=true;break}}const burning=daylight>.48&&!covered;if(m.fire)m.fire.visible=burning;if(burning&&mode==="survival"){m.hp-=dt*2.4;if(m.hp<=0){scene.remove(m.group);mobs.splice(mobs.indexOf(m),1);continue}}}
+ if(m.type==="zombie"||m.type==="skeleton"){if(t-(m.lastCoverScan||0)>850){m.covered=false;for(let yy=Math.floor(m.group.position.y+2);yy<Math.min(140,m.group.position.y+45);yy++){const above=world.get(key(Math.round(m.group.position.x),yy,Math.round(m.group.position.z)));if(above&&above!=="water"){m.covered=true;break}}m.lastCoverScan=t}const burning=daylight>.48&&!m.covered;if(m.fire)m.fire.visible=burning;if(burning&&mode==="survival"){m.hp-=dt*2.4;if(m.hp<=0){scene.remove(m.group);mobs.splice(mobs.indexOf(m),1);continue}}}
  const waterTop=waterSurfaceNear(m.group.position.x,m.group.position.z,m.group.position.y);
  if(waterTop!==null&&["sheep","cow","pig"].includes(m.type)){
   const targetY=waterTop-.72;m.group.position.y+=THREE.MathUtils.clamp(targetY-m.group.position.y,-dt*2.8,dt*3.8);
