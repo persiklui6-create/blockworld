@@ -1,10 +1,10 @@
-const CACHE = "blockworld-shell-14.0";
+const CACHE = "dayndraft-shell-14.1";
 const THREE_MODULE = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 const LOCAL_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=14.0",
-  "./game.js?v=14.0",
+  "./style.css?v=14.1",
+  "./game.js?v=14.1",
   "./manifest.webmanifest",
   "./icon.svg"
 ];
@@ -30,7 +30,7 @@ self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys
-      .filter(key => key.startsWith("blockworld-shell-") && key !== CACHE)
+      .filter(key => key.startsWith("dayndraft-shell-") && key !== CACHE)
       .map(key => caches.delete(key)));
     await self.clients.claim();
   })());
