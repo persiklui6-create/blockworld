@@ -376,26 +376,59 @@ function* generateChunkSteps(cx,cz){
    for(let y=base-2;y<=base;y++)vp(x,y,z,y===base?ground:"stone");
   }
   for(let n=-6;n<=6;n++)for(let w=-1;w<=1;w++){vp(villageX+n,base+1,villageZ+w,desert?"sand":"gravel");vp(villageX+w,base+1,villageZ+n,desert?"sand":"gravel")}
-  function villageHouse(hx,hz,doorSide){
-   const x0=hx-1,z0=hz-1,y=base+1,w=4,d=4;
+  // A village is a loose cluster of varied buildings, not four identical boxes.
+  function villageBuilding(hx,hz,w,d,kind,doorSide){
+   const x0=hx-Math.floor(w/2),z0=hz-Math.floor(d/2),y=base+1;
    for(let x=x0;x<x0+w;x++)for(let z=z0;z<z0+d;z++)vp(x,y,z,"stone");
-   for(let yy=y+1;yy<=y+3;yy++){
-    for(let x=x0;x<x0+w;x++)for(let z of [z0,z0+d-1]){
-     const door=doorSide==="z"&&z===(hz>villageZ?z0:z0+d-1)&&x===hx&&yy<=y+2;
-     const window=yy===y+2&&Math.abs(x-hx)===1&&z===(doorSide==="z"?(hz>villageZ?z0+d-1:z0):z0);
+   const wallHeight=kind==="large"?4:kind==="hall"?4:3;
+   for(let yy=y+1;yy<=y+wallHeight;yy++){
+    for(let x=x0;x<x0+w;x++)for(const z of [z0,z0+d-1]){
+     const door=doorSide==="z"&&z===(doorSide==="z"?(hz>villageZ?z0+d-1:z0):z0)&&x===hx&&yy<=y+2;
+     const window=yy===y+2&&((x===x0+1||x===x0+w-2)&&z===(hz>villageZ?z0+d-1:z0));
      vp(x,yy,z,door?null:window?"glass":wall);
     }
-    for(let z=z0+1;z<z0+d-1;z++)for(let x of [x0,x0+w-1]){
-     const door=doorSide==="x"&&x===(hx>villageX?x0:x0+w-1)&&z===hz&&yy<=y+2;
-     const window=yy===y+2&&z===hz&&x===(doorSide==="x"?(hx>villageX?x0+w-1:x0):x0);
+    for(let z=z0+1;z<z0+d-1;z++)for(const x of [x0,x0+w-1]){
+     const door=doorSide==="x"&&x===(hx>villageX?x0+w-1:x0)&&z===hz&&yy<=y+2;
+     const window=yy===y+2&&z===hz&&(x===(hx>villageX?x0:x0+w-1));
      vp(x,yy,z,door?null:window?"glass":wall);
     }
    }
-   for(let layer=0;layer<2;layer++){const yy=y+4+layer;for(let x=x0-1+layer;x<x0+w+1-layer;x++)for(let z=z0-1+layer;z<z0+d+1-layer;z++)vp(x,yy,z,roof)}
-   vp(hx,y+1,hz,desert?"bookshelf":"crafting_table");
-   vp(hx,y+1,hz+(hz>villageZ?-1:1),"furnace");
+   // Stepped roof overhang makes larger houses visibly taller and broader.
+   for(let layer=0;layer<(kind==="large"||kind==="hall"?3:2);layer++){
+    const yy=y+wallHeight+1+layer,margin=layer;
+    for(let x=x0-1+margin;x<x0+w+1-margin;x++)for(let z=z0-1+margin;z<z0+d+1-margin;z++)vp(x,yy,z,roof);
+   }
+   if(kind==="small"){vp(hx,y+1,hz,"furnace");vp(hx,y+1,hz+1,"bookshelf")}
+   else if(kind==="large"){vp(hx-1,y+1,hz,"crafting_table");vp(hx+1,y+1,hz,"furnace");vp(hx,y+1,hz+1,"bookshelf")}
+   else if(kind==="smith"){vp(hx,y+1,hz,"furnace");vp(hx+1,y+1,hz,"crafting_table")}
+   else {vp(hx,y+1,hz,"bookshelf");vp(hx+1,y+1,hz,"crafting_table")}
   }
-  villageHouse(villageX-5,villageZ-5,"x");villageHouse(villageX+5,villageZ-5,"z");villageHouse(villageX-5,villageZ+5,"z");villageHouse(villageX+5,villageZ+5,"x");
+  // Irregular spacing and different footprints: small home, two large homes,
+  // workshop, library/meeting house and a compact farm shed.
+  villageBuilding(villageX-5,villageZ-5,3,3,"small","x");
+  villageBuilding(villageX+5,villageZ-5,5,5,"large","z");
+  villageBuilding(villageX-5,villageZ+5,6,5,"large","x");
+  villageBuilding(villageX+5,villageZ+5,4,4,"smith","z");
+  villageBuilding(villageX,villageZ-6,3,4,"small","z");
+  villageBuilding(villageX+1,villageZ+1,4,3,"hall","x");
+  // A fenced animal yard adds a non-house village structure.
+  for(let x=villageX-2;x<=villageX+2;x++)for(const z of [villageZ+7,villageZ+8])vp(x,base+2,z,"wood");
+  for(let z=villageZ+7;z<=villageZ+8;z++)for(const x of [villageX-2,villageX+2])vp(x,base+2,z,"wood");
+  vp(villageX,base+2,villageZ+8,null);
+  // Winding gravel paths branch from the square and connect each building.
+  const path=(x,z)=>{vp(x,base+1,z,desert?"sand":"gravel");if(hash2(x*13+71,z*17-29)>.68)vp(x+1,base+1,z,desert?"sand":"gravel")};
+  for(let n=-2;n<=2;n++)for(let w=-1;w<=1;w++){path(villageX+n,villageZ+w);path(villageX+w,villageZ+n)}
+  const pathLine=(x1,z1,x2,z2,bend)=>{let x=x1,z=z1;for(let i=0;i<18&&(x!==x2||z!==z2);i++){path(x,z);if(Math.abs(x-x2)>Math.abs(z-z2))x+=Math.sign(x2-x);else z+=Math.sign(z2-z);if(i===bend&&x!==x2&&z!==z2){if(hash2(x,z)>.5)x+=Math.sign(x2-x);else z+=Math.sign(z2-z)}}path(x2,z2)};
+  pathLine(villageX,villageZ,villageX-5,villageZ-5,2);
+  pathLine(villageX,villageZ,villageX+5,villageZ-5,3);
+  pathLine(villageX,villageZ,villageX-5,villageZ+5,2);
+  pathLine(villageX,villageZ,villageX+5,villageZ+5,4);
+  pathLine(villageX,villageZ,villageX,villageZ-6,2);
+  pathLine(villageX,villageZ,villageX+1,villageZ+1,1);
+  // Small crop beds beside the farm shed.
+  for(let x=villageX+2;x<=villageX+4;x++)for(let z=villageZ-1;z<=villageZ+1;z++)vp(x,base+1,z,(x===villageX+3&&z===villageZ)? "water":"dirt");
+  for(let x=villageX+2;x<=villageX+4;x++)for(let z=villageZ-1;z<=villageZ+1;z++)if(!(x===villageX+3&&z===villageZ))vp(x,base+2,z,"tall_grass");
+  // Central well and meeting square remain the village landmark.
   for(let x=villageX-1;x<=villageX+1;x++)for(let z=villageZ-1;z<=villageZ+1;z++)vp(x,base+1,z,(Math.abs(x-villageX)===1||Math.abs(z-villageZ)===1)?"stone":"water");
   for(const [dx,dz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){vp(villageX+dx,base+2,villageZ+dz,"wood");vp(villageX+dx,base+3,villageZ+dz,"wood")}
   for(let x=villageX-2;x<=villageX+2;x++)for(let z=villageZ-2;z<=villageZ+2;z++)if(Math.abs(x-villageX)===2||Math.abs(z-villageZ)===2)vp(x,base+4,z,"wood");
