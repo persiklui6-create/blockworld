@@ -131,3 +131,11 @@
  #joystick{bottom:78px}
  #healthbar{bottom:82px}
 }
+
+/* 9.3: health HUD lifted, version marker, drag feedback */
+#healthbar{bottom:118px}
+#versionTag{position:absolute;right:max(9px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));padding:4px 7px;border-radius:7px;background:#14201899;border:1px solid #ffffff24;color:#dce8d7;font-size:10px;letter-spacing:.5px;pointer-events:none}
+.invSlot.dragging{opacity:.45;transform:scale(.94)}
+#hotbar button{position:relative}
+@media screen and (orientation:landscape) and (max-height:600px){#healthbar{bottom:91px}}
+@media screen and (orientation:landscape) and (max-height:420px){#healthbar{bottom:82px}}
