@@ -11,8 +11,8 @@
 <meta name="apple-touch-fullscreen" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
-<title>Blockworld 10.8</title>
-<link rel="stylesheet" href="style.css?v=10.8">
+<title>Blockworld 10.9</title>
+<link rel="stylesheet" href="style.css?v=10.9">
 </head>
 <body>
 <div id="game"></div>
@@ -22,7 +22,7 @@
     <p class="tagline">Исследуй. Строй. Выживай.</p>
     <div class="menuActions"><button id="menuSettings" class="secondary">НАСТРОЙКИ</button><button id="menuExit" class="secondary">ВЫЙТИ ИЗ ИГРЫ</button></div>
     <label for="mode">РЕЖИМ ИГРЫ</label>
-    <select id="mode"><option value="survival">Выживание</option><option value="creative">Творческий</option></select>
+    <select id="mode"><option value="survival">Выживание</option><option value="creative">Творческий</option><option value="spectator">Наблюдатель</option></select>
     <button id="newWorld" class="primary">НОВЫЙ МИР</button>
     <button id="continueWorld" class="secondary">ПРОДОЛЖИТЬ ПОСЛЕДНИЙ МИР</button>
     <div id="worldList"></div>
@@ -55,7 +55,7 @@
   <div id="breakProgress"><div></div></div>
   <div id="toast"></div>
   <div id="healthbar" aria-label="Здоровье"></div>
-  <div id="versionTag">v10.8</div>
+  <div id="versionTag">v10.9</div>
   <div id="hotbar">
     <button data-slot="0" data-block="grass" class="selected"><i class="swatch grass"></i><span>Трава</span></button>
     <button data-slot="1" data-block="dirt"><i class="swatch dirt"></i><span>Земля</span></button>
@@ -69,15 +69,16 @@
     <div class="actions">
       <button id="jumpBtn" aria-label="Прыжок">↑</button>
       <button id="sprintBtn" aria-label="Бег">⇢</button>
-      <button id="attackBtn" aria-label="Удар">⚔</button>
-      <button id="mineBtn" aria-label="Ломать" title="Удерживай, чтобы ломать">⛏</button>
+      <button id="attackBtn" aria-label="Удар" title="Ударить моба"><span>⚔</span><small>Удар</small></button>
+      <button id="placeBtn" aria-label="Поставить блок" title="Поставить выбранный блок"><span>▧</span><small>Поставить</small></button>
+      <button id="mineBtn" aria-label="Ломать" title="Удерживай, чтобы ломать"><span>⛏</span><small>Ломать</small></button>
     </div>
   </div>
   <div id="flyControls" class="hidden">
     <button id="flyUpBtn">▲</button><button id="flyDownBtn">▼</button>
   </div>
 </div>
-<script type="module" src="game.js?v=10.8"></script>
+<script type="module" src="game.js?v=10.9"></script>
 <script>
 if ("serviceWorker" in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
@@ -87,7 +88,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./service-worker.js?v=10.8", {scope:"./"});
+      const reg = await navigator.serviceWorker.register("./service-worker.js?v=10.9", {scope:"./"});
       reg.update();
       document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update(); });
     } catch (err) { console.warn("Blockworld update check failed", err); }
