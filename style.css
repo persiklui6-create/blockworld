@@ -164,4 +164,7 @@
 #settingsPanel{z-index:8}
 @media(max-width:430px){.menuActions{gap:5px}.menuActions button{font-size:10px}}
 
-/* 10.5: landscape-first layout; orientation is requested by the installed app manifest. */
+/* 10.6: landscape-first layout; orientation is requested by the installed app manifest. */
+
+/* 10.6 deliberate touch actions and sprint feedback */
+#sprintBtn{color:#d9f4a6}#sprintBtn.active{background:#83bd4d!important;color:#14200f!important;border-color:#e3ffb4!important;box-shadow:0 0 0 3px #83bd4d55}#mobileControls .actions button{touch-action:none;-webkit-user-select:none;user-select:none}
