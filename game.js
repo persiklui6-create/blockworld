@@ -1,7 +1,7 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
 const $=s=>document.querySelector(s), host=$("#game");
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd5f1);scene.fog=new THREE.Fog(0x9bd5f1,34,105);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd5f1);scene.fog=new THREE.Fog(0x9bd5f1,22,40);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,180);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
@@ -18,7 +18,7 @@ function pixelTexture(type,face="side"){
  let seed=type.length*193+(face==="top"?71:face==="end"?39:11);const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  for(let i=0;i<190;i++){const x=Math.floor(rnd()*64),y=Math.floor(rnd()*64),w=1+Math.floor(rnd()*5),h=1+Math.floor(rnd()*4);ctx.globalAlpha=.16+rnd()*.28;ctx.fillStyle=rnd()>.5?accent:"#ffffff";ctx.fillRect(x,y,w,h)}
  if(type==="wood"&&face==="side"){ctx.globalAlpha=.45;ctx.strokeStyle="#59391f";ctx.lineWidth=2;for(let x=8;x<64;x+=15){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+2,64);ctx.stroke()}}
- if(type==="stone"){ctx.globalAlpha=.35;ctx.strokeStyle="#555b5e";ctx.lineWidth=2;for(let i=0;i<9;i++){let x=rnd()*55,y=rnd()*55;ctx.strokeRect(x,y,5+rnd()*8,3+rnd()*6)}}
+ if(type==="stone"){ctx.globalAlpha=.22;for(let i=0;i<85;i++){const x=Math.floor(rnd()*64),y=Math.floor(rnd()*64),w=2+Math.floor(rnd()*8),h=2+Math.floor(rnd()*6);ctx.fillStyle=rnd()>.5?"#454b4e":"#d0d3d2";ctx.fillRect(x,y,w,h)}ctx.globalAlpha=.28;ctx.strokeStyle="#555b5e";ctx.lineWidth=1;for(let i=0;i<7;i++){const x=rnd()*64,y=rnd()*64;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+4+rnd()*9,y+2+rnd()*7);ctx.stroke()}}
  ctx.globalAlpha=1;const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestMipmapNearestFilter;return tex;
 }
 function blockMat(type,face){return new THREE.MeshLambertMaterial({map:pixelTexture(type,face),color:0xffffff})}
@@ -32,7 +32,8 @@ const mats={
  water:new THREE.MeshLambertMaterial({color:0x4cadd5,transparent:true,opacity:.72})
 };
 const cube=new THREE.BoxGeometry(1,1,1), world=new Map(), blockMeshes={};
-const W=64, HALF=W/2, key=(x,y,z)=>`${x},${y},${z}`;
+const CHUNK_SIZE=16, key=(x,y,z)=>`${x},${y},${z}`, chunkKey=(x,z)=>`${x},${z}`;
+const loadedChunks=new Set();
 let worldSeed=0;
 function hash2(x,z,seed=worldSeed){
  let n=Math.imul(x|0,374761393)+Math.imul(z|0,668265263)+Math.imul(seed|0,1442695041);
@@ -71,15 +72,18 @@ function surfaceAt(x,z){
  return -4;
 }
 function playerCanOccupy(x,z,feetY){
- const radius=.31;
- for(const ox of [-radius,radius])for(const oz of [-radius,radius]){
-  const bx=Math.round(x+ox),bz=Math.round(z+oz);
-  for(const height of [.62,1.35]){
-   const by=Math.round(feetY+height);
-   if(world.has(key(bx,by,bz)))return false;
-  }
+ const radius=.29,epsilon=.015,headY=feetY+1.8;
+ const minX=Math.ceil(x-radius-.5+epsilon),maxX=Math.floor(x+radius+.5-epsilon);
+ const minZ=Math.ceil(z-radius-.5+epsilon),maxZ=Math.floor(z+radius+.5-epsilon);
+ const minY=Math.ceil(feetY-.5+epsilon),maxY=Math.floor(headY+.5-epsilon);
+ for(let bx=minX;bx<=maxX;bx++)for(let bz=minZ;bz<=maxZ;bz++)for(let by=minY;by<=maxY;by++){
+  if(world.has(key(bx,by,bz)))return false;
  }
  return true;
+}
+function blockIntersectsPlayer(x,y,z){
+ const feet=player.y-1.8,head=player.y+.12;
+ return Math.abs(x-player.x)<.79&&Math.abs(z-player.z)<.79&&y+.5>feet+.01&&y-.5<head-.01;
 }
 function put(x,y,z,type,replace=false){const k=key(x,y,z);if(world.has(k)&&!replace)return false;world.set(k,type);return true}
 function remove(x,y,z){world.delete(key(x,y,z))}
@@ -91,31 +95,42 @@ function buildMeshes(){
  }
 }
 function tree(x,z,h){for(let y=1;y<=4;y++)put(x,h+y,z,"wood");for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=2;dy<=5;dy++)if(Math.abs(dx)+Math.abs(dz)+(dy===5?1:0)<=4)put(x+dx,h+dy,z+dz,"leaf")}
-function generate(){
- world.clear();worldSeed=Math.floor(Math.random()*2147483646)+1;
- for(let x=-HALF;x<HALF;x++)for(let z=-HALF;z<HALF;z++){
+function generateChunk(cx,cz){
+ const id=chunkKey(cx,cz);if(loadedChunks.has(id))return false;loadedChunks.add(id);
+ const startX=cx*CHUNK_SIZE,startZ=cz*CHUNK_SIZE;
+ for(let x=startX;x<startX+CHUNK_SIZE;x++)for(let z=startZ;z<startZ+CHUNK_SIZE;z++){
   const h=terrain(x,z),biome=biomeAt(x,z),top=biome==="desert"||h<=2?"sand":"grass";
   for(let y=-3;y<=h;y++){
    const depth=h-y;
    const type=depth===0?top:depth<=(biome==="desert"?4:3)?(biome==="desert"?"sand":"dirt"):"stone";
    put(x,y,z,type);
   }
-  if(Math.abs(x)>3||Math.abs(z)>3){
-   const chance=hash2(x*17+31,z*19-47);
-   const treeChance=biome==="forest"?.25:biome==="plains"?.065:0;
-   if(chance<treeChance)tree(x,z,h);
-  }
+  const chance=hash2(x*17+31,z*19-47),treeChance=biome==="forest"?.25:biome==="plains"?.065:0;
+  if(chance<treeChance)tree(x,z,h);
  }
+ return true;
+}
+function ensureChunks(x,z,radius=2){
+ const cx=Math.floor(x/CHUNK_SIZE),cz=Math.floor(z/CHUNK_SIZE);let changed=false;
+ for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++)if(generateChunk(cx+dx,cz+dz))changed=true;
+ if(changed)buildMeshes();
+ return changed;
+}
+function generate(){
+ world.clear();loadedChunks.clear();worldSeed=Math.floor(Math.random()*2147483646)+1;
+ for(let cx=-2;cx<=2;cx++)for(let cz=-2;cz<=2;cz++)generateChunk(cx,cz);
 }
 const player={x:0,y:8,z:0,yaw:0,pitch:0,vy:0,health:20,grounded:false};
 let mode="survival",selected="grass",started=false,moveX=0,moveY=0,keys={},look=null,lastSave=0,worldClock=0,sandTimer=0,fallStartY=null;
 const mobs=[],drops=[];
-let inventory={};
+let inventory={},hotbarSlots=["grass","dirt","stone","wood","sand"],draggedType=null;
 const itemNames={grass:"Трава",dirt:"Земля",stone:"Камень",wood:"Дерево",sand:"Песок",leaf:"Листва",wool:"Шерсть",mutton:"Сырая баранина",rotten_flesh:"Гнилая плоть"};
 const itemColors={grass:0x68ad49,dirt:0x8b5a37,stone:0x888d90,wood:0x95602f,sand:0xd9c27a,leaf:0x3c8739,wool:0xf0eee5,mutton:0xc87867,rotten_flesh:0x78523e};
 const blockItems=["grass","dirt","stone","wood","sand"];
 function addItem(type,count=1){inventory[type]=(inventory[type]||0)+count;renderInventory()}
-function renderInventory(){const grid=$("#inventoryGrid");if(!grid)return;grid.innerHTML="";const entries=Object.entries(inventory).filter(([,n])=>n>0);for(let i=0;i<24;i++){const entry=entries[i],slot=document.createElement("button");slot.className="invSlot";if(entry){const [type,count]=entry;slot.innerHTML=`<i style="background:#${(itemColors[type]||0xffffff).toString(16).padStart(6,"0")}"></i><span>${itemNames[type]||type}</span><b>${count}</b>`;slot.onclick=()=>{if(blockItems.includes(type)){selected=type;$("#hotbar").querySelectorAll("button").forEach(b=>b.classList.toggle("selected",b.dataset.block===type));toast("Выбрано: "+itemNames[type])}}}else slot.classList.add("empty");grid.appendChild(slot)}$("#inventoryCount").textContent=entries.length+" / 24"}
+function renderInventory(){const grid=$("#inventoryGrid");if(!grid)return;grid.innerHTML="";const entries=Object.entries(inventory).filter(([,n])=>n>0);for(let i=0;i<24;i++){const entry=entries[i],slot=document.createElement("button");slot.className="invSlot";if(entry){const [type,count]=entry;slot.innerHTML=`<i style="background:#${(itemColors[type]||0xffffff).toString(16).padStart(6,"0")}"></i><span>${itemNames[type]||type}</span><b>${count}</b>`;slot.onpointerdown=()=>{draggedType=type;slot.classList.add("dragging")};slot.onclick=()=>{if(blockItems.includes(type)){selected=type;renderHotbar();toast("Выбрано: "+itemNames[type])}}}else slot.classList.add("empty");grid.appendChild(slot)}$("#inventoryCount").textContent=entries.length+" / 24"}
+function renderHotbar(){const buttons=$("#hotbar").querySelectorAll("button[data-slot]");buttons.forEach((b,i)=>{const type=hotbarSlots[i]||"grass";b.dataset.block=type;b.innerHTML=`<i class="swatch ${type}"></i><span>${itemNames[type]||type}</span>`;b.classList.toggle("selected",type===selected);b.onclick=()=>{selected=type;renderHotbar()}})}
+document.addEventListener("pointerup",e=>{if(draggedType){const target=e.target.closest&&e.target.closest("#hotbar button[data-slot]");if(target){const index=Number(target.dataset.slot);if(Number.isInteger(index)&&index>=0&&index<5){hotbarSlots[index]=draggedType;selected=draggedType;renderHotbar();save(true);toast("Предмет помещён в быстрый слот")}}draggedType=null;document.querySelectorAll(".invSlot.dragging").forEach(el=>el.classList.remove("dragging"))}});
 function toggleInventory(force){const panel=$("#inventoryPanel");if(!panel)return;const open=typeof force==="boolean"?force:panel.classList.contains("hidden");panel.classList.toggle("hidden",!open);if(open)renderInventory()}
 function dropItem(type,count,x,y,z){for(let i=0;i<Math.min(count,8);i++){const g=new THREE.Group(),mat=new THREE.MeshLambertMaterial({color:itemColors[type]||0xffffff});const mesh=new THREE.Mesh(new THREE.BoxGeometry(.22,.22,.22),mat);mesh.rotation.set(Math.random()*.5,Math.random()*Math.PI,Math.random()*.5);mesh.castShadow=true;g.add(mesh);g.position.set(x+(Math.random()-.5)*.55,y+.35+i*.035,z+(Math.random()-.5)*.55);scene.add(g);drops.push({type,group:g,phase:Math.random()*6,vy:1.5+Math.random()})}}
 function updateDrops(dt){for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.phase+=dt*3;d.group.rotation.y+=dt*1.2;d.group.position.y+=Math.sin(d.phase)*dt*.12;const dx=player.x-d.group.position.x,dy=player.y-.8-d.group.position.y,dz=player.z-d.group.position.z;if(Math.hypot(dx,dz)<1.25&&Math.abs(dy)<2){addItem(d.type,1);scene.remove(d.group);drops.splice(i,1);sound("pickup");toast("+1 "+(itemNames[d.type]||d.type))}}}
@@ -157,8 +172,10 @@ function sound(kind,material=""){
    if(kind==="place")tone(p.tone||240,.085,"sine",.018, (p.tone||240)*1.25);
   }else if(kind==="hit"){
    tone(118,.12,"sine",.055,62);noise(.065,"lowpass",330,.035);
+  }else if(kind==="fuse"){
+   noise(.24,"highpass",1500,.055);tone(920,.12,"sawtooth",.025,520);
   }else if(kind==="boom"){
-   noise(.42,"lowpass",180,.12);tone(58,.38,"sine",.075,35);
+   noise(.42,"lowpass",180,.12);tone(58,.38,"sine",.075,35);noise(.16,"highpass",900,.045);tone(125,.18,"triangle",.035,55);
   }else if(kind==="jump"){
    tone(260,.12,"sine",.035,430);
   }else if(kind==="pickup"){
@@ -174,8 +191,8 @@ function updateStats(){
  if(bar){bar.innerHTML=Array.from({length:10},(_,i)=>{const value=player.health-i*2;return `<span class="${value>=2?"full":value===1?"half":"empty"}">♥</span>`}).join("");bar.classList.toggle("creative",mode==="creative")}
  $("#modeLabel").textContent=mode==="creative"?"ТВОРЧЕСКИЙ РЕЖИМ":"ВЫЖИВАНИЕ";
 }
-function save(quiet=false){try{localStorage.setItem("blockworld7-save",JSON.stringify({mode,player,blocks:[...world.entries()],inventory,seed:worldSeed}));if(!quiet)toast("Мир сохранён")}catch{if(!quiet)toast("Не удалось сохранить")}}
-function load(){try{const d=JSON.parse(localStorage.getItem("blockworld7-save"));if(!d)return false;world.clear();for(const [k,t] of d.blocks||[])world.set(k,t);Object.assign(player,d.player||{});inventory=d.inventory||{};worldSeed=d.seed||worldSeed||1;mode=d.mode||"survival";renderInventory();return true}catch{return false}}
+function save(quiet=false){try{localStorage.setItem("blockworld7-save",JSON.stringify({mode,player,blocks:[...world.entries()],inventory,seed:worldSeed,chunks:[...loadedChunks],hotbarSlots}));if(!quiet)toast("Мир сохранён")}catch{if(!quiet)toast("Не удалось сохранить")}}
+function load(){try{const d=JSON.parse(localStorage.getItem("blockworld7-save"));if(!d)return false;world.clear();loadedChunks.clear();for(const [k,t] of d.blocks||[]){world.set(k,t);const [x,,z]=k.split(",").map(Number);loadedChunks.add(chunkKey(Math.floor(x/CHUNK_SIZE),Math.floor(z/CHUNK_SIZE)))}for(const id of d.chunks||[])loadedChunks.add(id);Object.assign(player,d.player||{});inventory=d.inventory||{};hotbarSlots=Array.isArray(d.hotbarSlots)&&d.hotbarSlots.length===5?d.hotbarSlots:hotbarSlots;worldSeed=d.seed||worldSeed||1;mode=d.mode||"survival";renderInventory();renderHotbar();return true}catch{return false}}
 function makeMob(type,x,z){
   const g=new THREE.Group(),green=type==="zombie",creeper=type==="creeper",skin=new THREE.MeshLambertMaterial({color:green||creeper?0x4c9a45:0xd9c4a0}),dark=new THREE.MeshLambertMaterial({color:green?0x344c9b:creeper?0x397d38:0x77736a}),face=new THREE.MeshLambertMaterial({color:green||creeper?0x4b9852:0xe5dcca});
   const legs=[];
@@ -198,16 +215,16 @@ function makeMob(type,x,z){
    for(const lx of [-1,1])for(const lz of [-1,1]){const pivot=new THREE.Group();pivot.position.set(lx*.29,.61,lz*.2);const leg=new THREE.Mesh(new THREE.BoxGeometry(.13,.46,.13),skin);leg.position.y=-.23;leg.castShadow=true;pivot.add(leg);const hoof=new THREE.Mesh(new THREE.BoxGeometry(.14,.08,.14),hoofMat);hoof.position.y=-.46;pivot.add(hoof);g.add(pivot);legs.push(pivot)}
    const tail=new THREE.Mesh(new THREE.BoxGeometry(.11,.18,.11),wool);tail.position.set(0,.88,-.36);tail.rotation.x=-.3;g.add(tail);
   }
-  g.position.set(x,surfaceAt(x,z)+(green||creeper?.5:0),z);scene.add(g);mobs.push({type,group:g,legs,hp:green?3:creeper?1:2,phase:Math.random()*6,hit:0,fuse:0});
+  g.position.set(x,surfaceAt(x,z)+(green||creeper?.5:0),z);scene.add(g);mobs.push({type,group:g,legs,hp:green?3:creeper?1:2,phase:Math.random()*6,hit:0,fuse:0,nextFuseSound:0});
 }
 function spawnMobs(){for(const m of mobs)scene.remove(m.group);mobs.length=0;for(let i=0;i<4;i++){const a=Math.random()*Math.PI*2,r=8+Math.random()*13;makeMob("zombie",Math.cos(a)*r,Math.sin(a)*r);const b=a+1.3;makeMob("sheep",Math.cos(b)*r,Math.sin(b)*r);if(i<2){const c=b+1.2;makeMob("creeper",Math.cos(c)*r,Math.sin(c)*r)}}}
-function start(fresh){if(fresh){generate();inventory={grass:32,dirt:16,stone:16,wood:12,sand:8};renderInventory();for(const d of drops)scene.remove(d.group);drops.length=0;player.x=0;player.z=0;player.y=surfaceAt(0,0)+2;player.yaw=0;player.pitch=0;player.vy=0;player.health=20;mode=$("#mode").value;spawnMobs()}else if(!load()){generate();player.y=surfaceAt(0,0)+2;mode=$("#mode").value;spawnMobs()}else if(!mobs.length)spawnMobs();buildMeshes();updateStats();camera.position.set(player.x,player.y,player.z);$("#menu").classList.add("hidden");$("#hud").classList.remove("hidden");$("#flyControls").classList.toggle("hidden",mode!=="creative");$("#jumpBtn").classList.toggle("hidden",mode==="creative");started=true;toast(mode==="creative"?"Свободное строительство":"Береги здоровье!")}
+function start(fresh){if(fresh){generate();inventory={grass:32,dirt:16,stone:16,wood:12,sand:8};renderInventory();for(const d of drops)scene.remove(d.group);drops.length=0;player.x=0;player.z=0;player.y=surfaceAt(0,0)+2.3;player.yaw=0;player.pitch=0;player.vy=0;player.health=20;mode=$("#mode").value;spawnMobs()}else if(!load()){generate();player.y=surfaceAt(0,0)+2.3;mode=$("#mode").value;spawnMobs()}else if(!mobs.length)spawnMobs();ensureChunks(player.x,player.z);buildMeshes();renderHotbar();updateStats();camera.position.set(player.x,player.y,player.z);$("#menu").classList.add("hidden");$("#hud").classList.remove("hidden");$("#flyControls").classList.toggle("hidden",mode!=="creative");$("#jumpBtn").classList.toggle("hidden",mode==="creative");started=true;toast(mode==="creative"?"Свободное строительство":"Береги здоровье!")}
 $("#newWorld").onclick=()=>start(true);$("#continueWorld").onclick=()=>start(false);$("#saveBtn").onclick=()=>save();$("#inventoryBtn").onclick=()=>toggleInventory();$("#closeInventory").onclick=()=>toggleInventory(false);$("#menuBtn").onclick=()=>{save();toggleInventory(false);$("#hud").classList.add("hidden");$("#menu").classList.remove("hidden");started=false};
-$("#hotbar").querySelectorAll("button[data-block]").forEach(b=>b.onclick=()=>{selected=b.dataset.block;$("#hotbar").querySelectorAll("button[data-block]").forEach(x=>x.classList.toggle("selected",x===b))});
+$("#hotbar").querySelectorAll("button[data-slot]").forEach((b,i)=>b.dataset.slot=String(i));renderHotbar();
 const ray=new THREE.Raycaster();
 function aim(){ray.setFromCamera(new THREE.Vector2(0,0),camera);const objects=Object.values(blockMeshes).filter(Boolean);const hits=ray.intersectObjects(objects,false);return hits.find(h=>h.distance<6)||null}
 function breakBlock(){if(!started)return;const h=aim();if(!h||h.instanceId==null)return;const k=h.object.userData.keys[h.instanceId];if(!k)return;const type=world.get(k);world.delete(k);if(type)addItem(type,1);sound("break",type);buildMeshes()}
-function placeBlock(){if(!started)return;const h=aim();if(!h)return;const p=h.point.clone().add(h.face.normal.clone().multiplyScalar(.51));const x=Math.round(p.x),y=Math.round(p.y),z=Math.round(p.z);if(Math.hypot(x-player.x,y-player.y,z-player.z)<1.5)return;if(put(x,y,z,selected)){if(mode!=="creative"&&(inventory[selected]||0)>0){inventory[selected]--;if(inventory[selected]<=0)delete inventory[selected];renderInventory()}else if(mode!=="creative"){world.delete(key(x,y,z));toast("Нет блока в инвентаре");return}sound("place",selected);buildMeshes()}}
+function placeBlock(){if(!started)return;if(!blockItems.includes(selected)){toast("Этот предмет нельзя поставить");return}const h=aim();if(!h)return;const p=h.point.clone().add(h.face.normal.clone().multiplyScalar(.51));const x=Math.round(p.x),y=Math.round(p.y),z=Math.round(p.z);if(blockIntersectsPlayer(x,y,z))return;if(mode!=="creative"&&(inventory[selected]||0)<=0){toast("Нет блока в инвентаре");return}if(put(x,y,z,selected)){if(mode!=="creative"){inventory[selected]--;if(inventory[selected]<=0)delete inventory[selected];renderInventory()}sound("place",selected);buildMeshes()}}
 function attack(){if(!started)return;ray.setFromCamera(new THREE.Vector2(0,0),camera);const hit=ray.intersectObjects(mobs.map(m=>m.group),true)[0];if(!hit||hit.distance>4.5){toast("Никого рядом");return}let mob=null;for(let o=hit.object;o;o=o.parent){mob=mobs.find(m=>m.group===o);if(mob)break}if(!mob)return;sound("hit");mob.hp--;mob.hit=.18;if(mob.hp<=0){const x=mob.group.position.x,y=mob.group.position.y,z=mob.group.position.z;scene.remove(mob.group);mobs.splice(mobs.indexOf(mob),1);if(mob.type==="sheep"){dropItem("wool",1+Math.floor(Math.random()*2),x,y,z);dropItem("mutton",1+Math.floor(Math.random()*2),x,y,z)}else dropItem("rotten_flesh",1+Math.floor(Math.random()*2),x,y,z);toast(mob.type==="zombie"?"Зомби повержен — выпала гнилая плоть":"Овца погибла — выпали шерсть и баранина")}else toast("Попадание!")}
 $("#breakBtn").onpointerdown=e=>{e.preventDefault();breakBlock()};$("#placeBtn").onpointerdown=e=>{e.preventDefault();placeBlock()};$("#attackBtn").onpointerdown=e=>{e.preventDefault();attack()};
 $("#jumpBtn").onpointerdown=e=>{e.preventDefault();if(mode==="creative")player.y+=.8;else if(player.grounded){player.vy=6.2;player.grounded=false;sound("jump")}};
@@ -227,7 +244,7 @@ function explodeCreeper(mob){
  let changed=false;
  for(const [k,type] of [...world.entries()]){const [bx,by,bz]=k.split(",").map(Number);const d=Math.hypot(bx-x,(by-y)*.9,bz-z);if(d<radius&&Math.random()>.12){world.delete(k);changed=true}}
  const distance=Math.hypot(player.x-x,player.y-y,player.z-z);
- if(distance<radius+1&&mode==="survival"){const damage=Math.max(0,Math.ceil((radius+1-distance)*4));player.health=Math.max(0,player.health-damage);updateStats();toast("БАБАХ! Крипер взорвался — урон "+damage);if(player.health===0){player.health=20;player.x=0;player.z=0;player.y=surfaceAt(0,0)+3;toast("Ты погиб. Возрождение.")}}
+ if(distance<radius+1&&mode==="survival"){const damage=Math.max(0,Math.ceil((radius+1-distance)*4));player.health=Math.max(0,player.health-damage);updateStats();toast("БАБАХ! Крипер взорвался — урон "+damage);if(player.health===0){player.health=20;player.x=0;player.z=0;player.y=surfaceAt(0,0)+2.3;toast("Ты погиб. Возрождение.")}}
  else toast("БАБАХ! Крипер взорвался!");
  sound("boom");if(changed)buildMeshes();
 }
@@ -237,15 +254,15 @@ function updateMobs(dt,t){for(const m of [...mobs]){
  const dx=player.x-m.group.position.x,dz=player.z-m.group.position.z,d=Math.hypot(dx,dz);
  if(m.type==="creeper"&&mode==="survival"){
   if(d<9&&d>1.65){m.group.position.x+=dx/d*dt*1.05;m.group.position.z+=dz/d*dt*1.05;m.group.rotation.y=Math.atan2(dx,dz)}
-  if(d<2.8){m.fuse+=dt;m.group.scale.setScalar(1+Math.sin(m.fuse*18)*Math.min(.24,m.fuse*.12));if(m.fuse>1.65){explodeCreeper(m);continue}}
+  if(d<2.8){m.fuse+=dt;if(t/1000>=m.nextFuseSound){sound("fuse");m.nextFuseSound=t/1000+Math.max(.13,.48-m.fuse*.16)}m.group.scale.setScalar(1+Math.sin(m.fuse*18)*Math.min(.24,m.fuse*.12));if(m.fuse>1.65){explodeCreeper(m);continue}}
   else m.fuse=Math.max(0,m.fuse-dt*1.8);
  }else if(m.type==="zombie"&&mode==="survival"&&d<13&&d>1.1){
   m.group.position.x+=dx/d*dt*1.25;m.group.position.z+=dz/d*dt*1.25;m.group.rotation.y=Math.atan2(dx,dz);
-  if(d<1.35&&t%1.5<dt){player.health=Math.max(0,player.health-1);sound("hit");updateStats();toast("Зомби атакует!");if(player.health===0){player.health=20;player.x=0;player.z=0;player.y=surfaceAt(0,0)+3;toast("Ты погиб. Возрождение.")}}
+  if(d<1.35&&t%1.5<dt){player.health=Math.max(0,player.health-1);sound("hit");updateStats();toast("Зомби атакует!");if(player.health===0){player.health=20;player.x=0;player.z=0;player.y=surfaceAt(0,0)+2.3;toast("Ты погиб. Возрождение.")}}
  }else if(m.type==="sheep"&&Math.random()<.006){m.group.rotation.y+=(Math.random()-.5)*1.5}
  m.group.position.y=surfaceAt(m.group.position.x,m.group.position.z)+(m.type==="sheep"?0:.5);
 }}
-function tick(t){requestAnimationFrame(tick);const dt=Math.min(.04,(t-(tick.last||t))/1000);tick.last=t;worldClock+=dt;if(started){const fwd=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw)),right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));let dx=fwd.x*(-moveY)+(keys.KeyW?fwd.x:0)-(keys.KeyS?fwd.x:0)+right.x*moveX+(keys.KeyD?right.x:0)-(keys.KeyA?right.x:0),dz=fwd.z*(-moveY)+(keys.KeyW?fwd.z:0)-(keys.KeyS?fwd.z:0)+right.z*moveX+(keys.KeyD?right.z:0)-(keys.KeyA?right.z:0);const len=Math.hypot(dx,dz);if(len>1){dx/=len;dz/=len}if(len>.08&&player.grounded&&t-lastStepSound>390){sound("step",world.get(key(Math.round(player.x),Math.round(player.z)))||"grass");lastStepSound=t}const speed=mode==="creative"?8:(keys.ShiftLeft||keys.ShiftRight?7.2:4.7);const nextX=THREE.MathUtils.clamp(player.x+dx*speed*dt,-HALF+1,HALF-1),nextZ=THREE.MathUtils.clamp(player.z+dz*speed*dt,-HALF+1,HALF-1);const feetNow=player.y-1.6;if(playerCanOccupy(nextX,player.z,feetNow))player.x=nextX;if(playerCanOccupy(player.x,nextZ,feetNow))player.z=nextZ;const floor=surfaceAt(player.x,player.z)+1.8;if(mode==="creative"){player.y+=(flyUp()?1:0)*speed*dt-(flyDown()?1:0)*speed*dt+(keys.Space?1:0)*speed*dt-(keys.ShiftLeft?1:0)*speed*dt;player.y=Math.max(floor,Math.min(45,player.y))}else{player.vy-=17*dt;if(player.grounded&&player.vy===0)fallStartY=player.y;player.y+=player.vy*dt;if(player.y<=floor){const impact=fallStartY===null?0:fallStartY-floor;player.y=floor;if(impact>4.2&&mode==="survival"){const damage=Math.min(18,Math.floor((impact-3)*1.7));player.health=Math.max(0,player.health-damage);updateStats();toast(damage>=10?"Жёсткое падение!":`Урон от падения: ${damage}`);if(player.health===0){player.health=20;player.x=0;player.z=0;player.y=surfaceAt(0,0)+3;toast("Ты погиб. Возрождение.")}}player.vy=0;player.grounded=true;fallStartY=player.y}else{if(player.grounded)fallStartY=player.y;player.grounded=false}}camera.position.set(player.x,player.y,player.z);camera.rotation.order="YXZ";camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;updateMobs(dt,t);updateDrops(dt);sandTimer+=dt;if(sandTimer>.12){sandTimer=0;let changed=false;const falling=[...world.entries()].filter(([,type])=>type==="sand").map(([k])=>k).sort((a,b)=>Number(a.split(",")[1])-Number(b.split(",")[1]));for(const k of falling){if(!world.has(k))continue;const [sx,sy,sz]=k.split(",").map(Number);const below=key(sx,sy-1,sz);if(!world.has(below)&&sy>-3){world.delete(k);world.set(below,"sand");changed=true}}if(changed)buildMeshes()}const dayPhase=(worldClock%180)/180;const daylight=(Math.sin(dayPhase*Math.PI*2-Math.PI/2)+1)/2;const skyDay=new THREE.Color(0x9bd5f1),skyNight=new THREE.Color(0x101a35);scene.background.copy(skyNight).lerp(skyDay,THREE.MathUtils.smoothstep(daylight,.08,.42));scene.fog.color.copy(scene.background);sun.intensity=.12+daylight*2.15;sun.color.setHSL(.11+daylight*.02,.55,.72);sun.position.set(player.x-30,10+daylight*55,player.z+25);sun.target.position.set(player.x,0,player.z);sun.target.updateMatrixWorld();if(t-lastSave>45000){save(true);lastSave=t}}renderer.render(scene,camera)}
+function tick(t){requestAnimationFrame(tick);const dt=Math.min(.04,(t-(tick.last||t))/1000);tick.last=t;worldClock+=dt;if(started){const fwd=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw)),right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));let dx=fwd.x*(-moveY)+(keys.KeyW?fwd.x:0)-(keys.KeyS?fwd.x:0)+right.x*moveX+(keys.KeyD?right.x:0)-(keys.KeyA?right.x:0),dz=fwd.z*(-moveY)+(keys.KeyW?fwd.z:0)-(keys.KeyS?fwd.z:0)+right.z*moveX+(keys.KeyD?right.z:0)-(keys.KeyA?right.z:0);const len=Math.hypot(dx,dz);if(len>1){dx/=len;dz/=len}if(len>.08&&player.grounded&&t-lastStepSound>390){sound("step",world.get(key(Math.round(player.x),Math.round(player.z)))||"grass");lastStepSound=t}const speed=mode==="creative"?8:(keys.ShiftLeft||keys.ShiftRight?7.2:4.7);const nextX=player.x+dx*speed*dt,nextZ=player.z+dz*speed*dt;ensureChunks(nextX,nextZ);const feetNow=player.y-1.8;if(playerCanOccupy(nextX,player.z,feetNow))player.x=nextX;if(playerCanOccupy(player.x,nextZ,feetNow))player.z=nextZ;const floor=surfaceAt(player.x,player.z)+2.3;if(mode==="creative"){player.y+=(flyUp()?1:0)*speed*dt-(flyDown()?1:0)*speed*dt+(keys.Space?1:0)*speed*dt-(keys.ShiftLeft?1:0)*speed*dt;player.y=Math.max(floor,Math.min(45,player.y))}else{player.vy-=17*dt;if(player.grounded&&player.vy===0)fallStartY=player.y;player.y+=player.vy*dt;if(player.y<=floor){const impact=fallStartY===null?0:fallStartY-floor;player.y=floor;if(impact>4.2&&mode==="survival"){const damage=Math.min(18,Math.floor((impact-3)*1.7));player.health=Math.max(0,player.health-damage);updateStats();toast(damage>=10?"Жёсткое падение!":`Урон от падения: ${damage}`);if(player.health===0){player.health=20;player.x=0;player.z=0;player.y=surfaceAt(0,0)+2.3;toast("Ты погиб. Возрождение.")}}player.vy=0;player.grounded=true;fallStartY=player.y}else{if(player.grounded)fallStartY=player.y;player.grounded=false}}camera.position.set(player.x,player.y,player.z);camera.rotation.order="YXZ";camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;updateMobs(dt,t);updateDrops(dt);sandTimer+=dt;if(sandTimer>.12){sandTimer=0;let changed=false;const falling=[...world.entries()].filter(([,type])=>type==="sand").map(([k])=>k).sort((a,b)=>Number(a.split(",")[1])-Number(b.split(",")[1]));for(const k of falling){if(!world.has(k))continue;const [sx,sy,sz]=k.split(",").map(Number);const below=key(sx,sy-1,sz);if(!world.has(below)&&sy>-3){world.delete(k);world.set(below,"sand");changed=true}}if(changed)buildMeshes()}const dayPhase=(worldClock%180)/180;const daylight=(Math.sin(dayPhase*Math.PI*2-Math.PI/2)+1)/2;const skyDay=new THREE.Color(0x9bd5f1),skyNight=new THREE.Color(0x101a35);scene.background.copy(skyNight).lerp(skyDay,THREE.MathUtils.smoothstep(daylight,.08,.42));scene.fog.color.copy(scene.background);sun.intensity=.12+daylight*2.15;sun.color.setHSL(.11+daylight*.02,.55,.72);sun.position.set(player.x-30,10+daylight*55,player.z+25);sun.target.position.set(player.x,0,player.z);sun.target.updateMatrixWorld();if(t-lastSave>45000){save(true);lastSave=t}}renderer.render(scene,camera)}
 generate();spawnMobs();camera.position.set(0,8,0);requestAnimationFrame(tick);addEventListener("pagehide",()=>save(true));
 function resizeGame(){const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))}
 addEventListener("resize",()=>requestAnimationFrame(resizeGame));
