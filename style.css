@@ -194,3 +194,7 @@
 #craftingList{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#craftingList>strong{grid-column:1/-1;display:block;font-size:14px}
 .craftRecipe{min-height:52px;white-space:normal}
 @media screen and (orientation:landscape) and (max-height:600px){#mobileControls .actions{right:max(14px,env(safe-area-inset-right));bottom:50%;transform:translateY(50%);grid-template-columns:repeat(2,62px)!important}#inventoryPanel{width:min(360px,42vw);max-height:86dvh}}
+
+/* 11.0 workbench, furnace and expanded crafting */
+#craftingList .craftSection{grid-column:1/-1;margin-top:8px;padding-top:9px;border-top:1px solid #ffffff28;color:#ffd18b;font-size:13px}
+.craftRecipe:active{transform:scale(.97);background:#58734a}
