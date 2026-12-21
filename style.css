@@ -227,3 +227,18 @@
 
 #eatBtn{color:#ffd38b!important;border-color:#e9b96b88!important}
 #dropBtn{color:#f2d8c5!important;border-color:#d9bba688!important}
+
+
+/* 14.9: compact, lifted survival meters */
+#healthbar{bottom:148px;gap:2px;padding:3px 6px}
+#healthbar span{font-size:16px}
+#hungerbar{bottom:119px;gap:1px;padding:3px 6px}
+#hungerbar span{font-size:13px}
+@media screen and (orientation:landscape) and (max-height:600px){
+ #healthbar{bottom:112px}
+ #hungerbar{bottom:85px}
+}
+@media screen and (orientation:landscape) and (max-height:420px){
+ #healthbar{bottom:102px}
+ #hungerbar{bottom:77px}
+}
