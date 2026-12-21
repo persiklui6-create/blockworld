@@ -255,7 +255,7 @@ function buildMeshes(){
  for(const m of waterPatchMeshes)scene.remove(m);
  waterPatchMeshes.clear();localPatchMeshes.clear();meshIndex.clear();
  for(const t of Object.keys(blockMeshes))delete blockMeshes[t];
- const types=["grass","dirt","stone","wood","sand","snow","leaf","coal","iron","copper","gold","diamond","furnace","water","flower_red","flower_yellow","flower_blue","tall_grass","planks","crafting_table","obsidian","netherrack","portal","lava"],groups=Object.fromEntries(types.map(t=>[t,[]]));
+ const types=["grass","dirt","stone","wood","sand","snow","leaf","coal","iron","copper","gold","diamond","furnace","water","flower_red","flower_yellow","flower_blue","tall_grass","planks","crafting_table","obsidian","netherrack","glass","brick","mossy_stone","bookshelf","gravel","portal","lava"],groups=Object.fromEntries(types.map(t=>[t,[]]));
  for(const [k,type] of world){
   if(!groups[type])continue;
   const [x,y,z]=k.split(",").map(Number);
@@ -287,7 +287,7 @@ function buildMeshesNear(centerX,centerZ){
  for(let x=minX;x<=maxX;x++)for(let z=minZ;z<=maxZ;z++)for(let y=-40;y<=180;y++){
   const k=key(x,y,z),old=meshIndex.get(k);if(old){dummy.position.set(0,0,0);dummy.scale.set(0,0,0);dummy.updateMatrix();old.mesh.setMatrixAt(old.index,dummy.matrix);old.mesh.instanceMatrix.needsUpdate=true;if(localPatchMeshes.has(old.mesh)){old.mesh.userData.activeCount=Math.max(0,(old.mesh.userData.activeCount||1)-1);if(old.mesh.userData.activeCount===0){scene.remove(old.mesh);localPatchMeshes.delete(old.mesh)}}meshIndex.delete(k)}
  }
- const types=["grass","dirt","stone","wood","sand","snow","leaf","coal","iron","copper","gold","diamond","furnace","water","flower_red","flower_yellow","flower_blue","tall_grass","planks","crafting_table","obsidian","netherrack","portal","lava"],groups=Object.fromEntries(types.map(t=>[t,[]]));
+ const types=["grass","dirt","stone","wood","sand","snow","leaf","coal","iron","copper","gold","diamond","furnace","water","flower_red","flower_yellow","flower_blue","tall_grass","planks","crafting_table","obsidian","netherrack","glass","brick","mossy_stone","bookshelf","gravel","portal","lava"],groups=Object.fromEntries(types.map(t=>[t,[]]));
  for(let x=minX;x<=maxX;x++)for(let z=minZ;z<=maxZ;z++)for(let y=-40;y<=180;y++){
   const k=key(x,y,z),type=world.get(k);if(!type||!groups[type])continue;
   if(type==="water"){groups.water.push(k);continue}
@@ -456,7 +456,11 @@ function itemIcon(type){
  else if(type==="flint_and_steel")art='<path d="M7 4L13 22L9 24L4 7Z" fill="#aeb8bd" stroke="#263238"/><path d="M15 5L23 8L19 17L14 14Z" fill="#343a40"/>';
  else if(["mutton","cooked_mutton","beef","steak","porkchop","cooked_porkchop","rotten_flesh"].includes(type))art='<path d="M5 7Q10 2 16 7Q24 4 23 14Q22 23 12 22Q3 22 4 14Z" fill="'+(type==="steak"?"#8c452d":type==="cooked_porkchop"?"#98543a":type==="cooked_mutton"?"#99502f":type==="rotten_flesh"?"#76503c":type==="beef"?"#b65348":type==="porkchop"?"#d98b83":"#c87867")+'" stroke="#4b3029" stroke-width="1.3"/>';
  else if(type.endsWith("_spawn_egg"))art='<ellipse cx="13" cy="14" rx="8" ry="11" fill="'+(type.includes("zombie")?"#548a4d":type.includes("creeper")?"#60a34e":type.includes("cow")?"#6b4a32":"#e9e5d9")+'" stroke="#35443b" stroke-width="1.3"/><path d="M8 9L16 16" stroke="#ffffff" stroke-width="2"/>';
- else if(type==="wool")art='<path d="M6 18Q1 13 7 9Q6 2 13 5Q19 0 21 8Q28 13 20 18Q17 25 11 21Z" fill="#eeeae0" stroke="#8b8b82" stroke-width="1.5"/>';
+ else if(type==="egg")art='<ellipse cx="13" cy="14" rx="8" ry="11" fill="#f3eee1" stroke="#887d6a" stroke-width="1.5"/><path d="M8 9Q13 5 17 10" fill="none" stroke="#fff" stroke-width="2"/>';
+  else if(type==="feather")art='<path d="M5 23Q8 5 22 3Q22 17 7 22Z" fill="#eee9dc" stroke="#6c665e" stroke-width="1.4"/><path d="M6 23L20 6M10 17L8 12M14 13L12 8M14 13L20 14" stroke="#a49b8b" stroke-width="1.2"/>';
+  else if(type==="rabbit_hide")art='<path d="M8 22Q2 15 7 9L5 2L11 7Q16 3 19 8L24 5L21 13Q25 21 17 24Z" fill="#b18a6b" stroke="#594333" stroke-width="1.4"/>';
+  else if(type==="chicken"||type==="rabbit_meat")art='<path d="M5 7Q10 2 16 7Q24 4 23 14Q22 23 12 22Q3 22 4 14Z" fill="'+(type==="chicken"?"#d8a08a":"#c87867")+'" stroke="#4b3029" stroke-width="1.3"/>';
+  else if(type==="wool")art='<path d="M6 18Q1 13 7 9Q6 2 13 5Q19 0 21 8Q28 13 20 18Q17 25 11 21Z" fill="#eeeae0" stroke="#8b8b82" stroke-width="1.5"/>';
  else {const c=(itemColors[type]||0x999999).toString(16).padStart(6,"0");const color="#"+c;art='<path d="M13 2L24 8L13 14L2 8Z" fill="'+color+'" stroke="#27352c"/><path d="M2 8L13 14L13 26L2 20Z" fill="'+color+'" stroke="#27352c"/><path d="M24 8L13 14L13 26L24 20Z" fill="'+color+'" stroke="#27352c"/>'}
  return '<svg class="itemToolIcon itemBlockIcon" viewBox="0 0 26 28" aria-hidden="true">'+art+'</svg>';
 }
@@ -988,7 +992,7 @@ function mobTryMove(m,dx,dz,dt,speed){
  }else if(m.type==="skeleton"&&mode==="survival"){
   m.group.rotation.y=Math.atan2(dx,dz);
   if(d<17&&d>2.8&&Math.abs(player.y-m.group.position.y)<3.5&&t/1000>=m.nextShot){shootSkeletonArrow(m,dx,dz);m.nextShot=t/1000+2.2+Math.random()*1.1}
- }else if(["sheep","cow","pig","chicken","rabbit"].includes(m.type)){if(Math.random()<.008)m.group.rotation.y+=(Math.random()-.5)*1.8;const speed=m.type==="pig"?.42:m.type==="rabbit"?.62:m.type==="chicken"?.38:.32;let moveDir=m.group.rotation.y;if(d<5){moveDir=Math.atan2(-dx,-dz);m.group.rotation.y=moveDir}else if(Math.random()<.008)m.group.rotation.y+=(Math.random()-.5)*1.8;if(!mobTryMove(m,Math.sin(moveDir),Math.cos(moveDir),dt,speed))m.group.rotation.y+=Math.PI*(.35+Math.random()*.3);if(d<18&&t/1000>=(m.nextCall||0)){sound("animal",m.type);m.nextCall=t/1000+9+Math.random()*17}}
+ }else if(["sheep","cow","pig","chicken","rabbit"].includes(m.type)){if(Math.random()<.008)m.group.rotation.y+=(Math.random()-.5)*1.8;const speed=m.type==="pig"?.42:m.type==="rabbit"?.62:m.type==="chicken"?.38:.32;let moveDir=m.group.rotation.y;if(m.fleeUntil>t){moveDir=m.fleeDir;m.group.rotation.y=moveDir}else if(d<5){moveDir=Math.atan2(-dx,-dz);m.group.rotation.y=moveDir}else if(Math.random()<.008)m.group.rotation.y+=(Math.random()-.5)*1.8;if(!mobTryMove(m,Math.sin(moveDir),Math.cos(moveDir),dt,speed*(m.fleeUntil>t?2.1:1)))m.group.rotation.y+=Math.PI*(.35+Math.random()*.3);if(d<18&&t/1000>=(m.nextCall||0)){sound("animal",m.type);m.nextCall=t/1000+9+Math.random()*17}}
  if(m.type==="chicken"&&mode==="survival"&&t/1000>=(m.nextEgg||0)){m.nextEgg=t/1000+55+Math.random()*65;dropItem("egg",1,m.group.position.x,m.group.position.y+.7,m.group.position.z)}
  if(m.type==="rabbit"&&mode==="survival"&&d<7&&d>1.8){m.group.position.x-=dx/d*dt*.9;m.group.position.z-=dz/d*dt*.9;m.group.rotation.y=Math.atan2(-dx,-dz)}
  if(m.type==="zombie"||m.type==="skeleton"){if(t-(m.lastCoverScan||0)>850){m.covered=false;for(let yy=Math.floor(m.group.position.y+2);yy<Math.min(140,m.group.position.y+45);yy++){const above=world.get(key(Math.round(m.group.position.x),yy,Math.round(m.group.position.z)));if(above&&above!=="water"){m.covered=true;break}}m.lastCoverScan=t}const burning=daylight>.48&&!m.covered;if(m.fire)m.fire.visible=burning;if(burning&&mode==="survival"){m.hp-=dt*2.4;if(m.hp<=0){scene.remove(m.group);mobs.splice(mobs.indexOf(m),1);continue}}}
