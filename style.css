@@ -273,3 +273,16 @@
 #dragGhost{position:fixed;z-index:99999;display:none;align-items:center;gap:8px;min-width:62px;max-width:150px;padding:8px 10px;border:1px solid #e8f7c9;border-radius:12px;background:rgba(23,38,27,.96);box-shadow:0 8px 28px #0008;color:#fff;font-size:11px;font-weight:800;pointer-events:none;transform:translate(-50%,-65%);opacity:.98;backdrop-filter:blur(8px)}
 #dragGhost i{width:25px;height:25px;flex:0 0 25px;border:1px solid #ffffff66;border-radius:5px}
 .invSlot.dragging{opacity:.38;transform:scale(.96)}
+
+
+/* DaynDraft 15.6 — admin panel and first-person hand visibility */
+#adminPanel{position:absolute;top:max(58px,calc(env(safe-area-inset-top) + 52px));right:max(10px,env(safe-area-inset-right));z-index:30;width:min(238px,calc(100vw - 22px));padding:12px;border:1px solid #d9edbd66;border-radius:14px;background:rgba(20,32,24,.97);box-shadow:0 12px 38px #0009;color:#f4f8ef;backdrop-filter:blur(12px);pointer-events:auto}
+#adminPanel.hidden{display:none}
+.adminHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:13px}
+.adminHead button{width:28px;height:28px;border:1px solid #ffffff30;border-radius:7px;background:#ffffff12;color:white;font-size:19px}
+.adminCaption{font-size:10px;color:#b9c9b5;margin:5px 1px 7px}
+.adminGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#adminPanel .adminGrid button,.adminWide{min-height:36px;border:1px solid #ffffff26;border-radius:8px;background:#344b36;color:#f6f8ef;font-size:11px;font-weight:800}
+#adminPanel .adminGrid button:active,.adminWide:active{background:#64884c}
+.adminWide{width:100%;margin-top:7px}
+#adminBtn{color:#d7f0a8!important;border-color:#a8ce7c88!important}
