@@ -322,3 +322,77 @@
 
 /* DaynDraft 18.4 — player coordinates */
 #coordinates{position:absolute;left:12px;top:12px;z-index:8;padding:5px 8px;border-radius:6px;background:rgba(0,0,0,.48);color:#fff;font:700 12px/1.2 ui-monospace,monospace;text-shadow:0 1px 2px #000;pointer-events:none}
+
+
+/* DaynDraft 18.6 — block-world HUD and inventory pass */
+#menu .panel{
+ background:linear-gradient(180deg,#526b3a 0 7px,#c6c6c6 7px 100%);
+ border:4px solid #252525;border-radius:2px;box-shadow:0 0 0 3px #777,0 18px 70px #000b;
+ color:#242424;backdrop-filter:none;padding:24px;
+}
+#menu .brand{color:#fff;text-shadow:3px 3px #303030;letter-spacing:1px}
+#menu .brand span{color:#b4e56b}
+#menu .brand small{color:#e6e6e6;text-shadow:1px 1px #333}
+#menu .tagline{color:#333;font-weight:800}
+#menu .panel label{color:#333}
+#menu .panel select,#menu .panel button{
+ border:3px solid #303030;border-radius:2px;background:#777;color:#fff;
+ box-shadow:inset 2px 2px #aaa,inset -2px -2px #444;
+ text-shadow:1px 1px #222;font-weight:900;
+}
+#menu .panel .primary{background:#668d42;color:#fff;border-color:#26351e}
+#menu .panel .secondary{background:#777}
+#menu .note{color:#454545}
+#hud .topbar{gap:5px}
+#hud .pill,#hud .small{
+ border:2px solid #292929;border-radius:2px;background:#3c3c3ccc;
+ box-shadow:inset 1px 1px #888,inset -1px -1px #222;
+ backdrop-filter:none;padding:7px 9px;text-shadow:1px 1px #111;
+}
+#hud .stats{color:#ffb1a6}
+#crosshair{font-size:25px;font-weight:700;text-shadow:1px 1px #000,-1px -1px #000,0 0 3px #000}
+#hotbar{
+ gap:0;padding:4px;border:3px solid #171717;border-radius:2px;
+ background:#8b8b8b;box-shadow:inset 2px 2px #d0d0d0,inset -2px -2px #555;
+ backdrop-filter:none;
+}
+#hotbar button[data-slot]{
+ width:50px;height:50px;min-width:50px;margin:0;
+ border:2px solid #373737;border-radius:0;background:#777;
+ box-shadow:inset 2px 2px #aaa,inset -2px -2px #555;
+ color:#fff;gap:0;
+}
+#hotbar button[data-slot].selected{
+ border:3px solid #fff;background:#999;outline:2px solid #242424;outline-offset:-1px;
+ box-shadow:inset 2px 2px #ddd,inset -2px -2px #555;
+}
+#hotbar button .swatch{border:0;border-radius:0;image-rendering:pixelated}
+#hotbar button .hotbarCount{right:2px;bottom:1px;font-size:12px}
+#healthbar,#hungerbar{
+ background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;
+ gap:2px;backdrop-filter:none;
+}
+#healthbar span,#hungerbar span{font-size:20px}
+#inventoryPanel{
+ border:4px solid #373737;border-radius:2px;background:#c6c6c6;color:#242424;
+ box-shadow:0 0 0 2px #888,0 16px 55px #000b;backdrop-filter:none;
+}
+#inventoryPanel .invSlot,#inventoryPanel .craftCell,#inventoryPanel .craftResult{
+ border-radius:0;
+}
+#toast{border:2px solid #242424;border-radius:2px;background:#252525e8;box-shadow:2px 2px #0008}
+#versionTag{border-radius:2px;background:#242424bb}
+@media(min-width:800px) and (pointer:fine){
+ #hotbar{bottom:18px}
+ #hotbar button[data-slot]{width:54px;height:54px;min-width:54px}
+ #healthbar{left:calc(50% - 365px);right:auto;bottom:34px;transform:none}
+ #hungerbar{right:calc(50% - 365px);left:auto;bottom:34px;transform:none}
+}
+@media(max-width:799px){
+ #hotbar{gap:0;padding:3px}
+ #hotbar button[data-slot]{width:34px;height:43px;min-width:34px}
+ #hotbar button .swatch{width:22px;height:22px}
+ #hotbar button .hotbarCount{font-size:10px}
+ #healthbar{bottom:104px}
+ #hungerbar{bottom:80px}
+}
