@@ -94,7 +94,7 @@ function playerCanOccupy(x,z,feetY){
  return true;
 }
 function floorAtPlayer(x,z,maxBlockY){
- const r=.31,points=[[0,0],[-r,0],[r,0],[0,-r],[0,r],[-r*.7,-r*.7],[r*.7,-r*.7],[-r*.7,r*.7],[r*.7,r*.7]];
+ const r=.38,points=[[0,0],[-r,0],[r,0],[0,-r],[0,r],[-r*.7,-r*.7],[r*.7,-r*.7],[-r*.7,r*.7],[r*.7,r*.7]];
  let highest=-999;
  for(const [ox,oz] of points){const y=surfaceAt(x+ox,z+oz,maxBlockY);if(y>highest)highest=y}
  return highest;
