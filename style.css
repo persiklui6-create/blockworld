@@ -259,3 +259,8 @@
 #inventoryPanel:has(#creativeCatalog:not(.hidden)) #armorSlots,
 #inventoryPanel:has(#creativeCatalog:not(.hidden)) #craftingList{display:none}
 @media(max-width:430px){.creativeItems{grid-template-columns:repeat(5,minmax(0,1fr));max-height:36dvh}.creativeTabs button{font-size:9px}}
+
+
+/* 15.4: creative catalogue uses drag-and-drop, including touch */
+.creativeItem{touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
+.creativeItem:active{cursor:grabbing;filter:brightness(1.15)}
