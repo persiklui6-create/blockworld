@@ -2,14 +2,17 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const $=s=>document.querySelector(s), host=$("#game");
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd5f1);scene.fog=new THREE.Fog(0x9bd5f1,24,44);
-const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,260);scene.add(camera);const heldItem=new THREE.Group();camera.add(heldItem);heldItem.position.set(.40,-.13,-.68);heldItem.rotation.set(-.12,.18,-.16);let heldItemType="__init__",handSwing=0,mineSwingAt=0;function swingHand(){handSwing=1}function updateHeldItem(){
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,260);scene.add(camera);const heldItem=new THREE.Group();camera.add(heldItem);heldItem.position.set(.40,-.12,-.66);heldItem.rotation.set(-.06,.10,-.06);let heldItemType="__init__",handSwing=0,mineSwingAt=0;function swingHand(){handSwing=1}function updateHeldItem(){
  const t=selected||null;if(t===heldItemType)return;heldItemType=t;heldItem.clear();
  const skin=new THREE.MeshLambertMaterial({color:0xd9a477});
  const sleeve=new THREE.MeshLambertMaterial({color:0x477b9c});
- const arm=new THREE.Mesh(new THREE.BoxGeometry(.38,.66,.32),sleeve);
- arm.position.set(.10,-.04,-.02);arm.rotation.z=-.18;arm.renderOrder=50;arm.material.depthTest=false;arm.material.depthWrite=false;heldItem.add(arm);
- const hand=new THREE.Mesh(new THREE.BoxGeometry(.39,.31,.30),skin);
- hand.position.set(.10,-.43,-.12);hand.rotation.z=-.12;hand.renderOrder=51;hand.material.depthTest=false;hand.material.depthWrite=false;heldItem.add(hand);
+ // One straight arm assembly: sleeve and hand share the same axis and overlap at the wrist.
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(.38,.68,.32),sleeve);
+ arm.position.set(.10,-.34,0);arm.renderOrder=50;arm.material.depthTest=false;arm.material.depthWrite=false;heldItem.add(arm);
+ const hand=new THREE.Mesh(new THREE.BoxGeometry(.38,.36,.32),skin);
+ hand.position.set(.10,-.69,0);hand.renderOrder=51;hand.material.depthTest=false;hand.material.depthWrite=false;heldItem.add(hand);
+ const thumb=new THREE.Mesh(new THREE.BoxGeometry(.14,.19,.16),skin);
+ thumb.position.set(-.105,-.66,-.015);thumb.renderOrder=52;thumb.material.depthTest=false;thumb.material.depthWrite=false;heldItem.add(thumb);
  if(!t)return;
  const mat=color=>new THREE.MeshLambertMaterial({color}),wood=mat(0x8d6039),
  metal=mat(t.startsWith("diamond")?0x52e3dc:t.startsWith("iron")?0xd6dce0:t.startsWith("stone")?0x9da5a8:0xb88750),
