@@ -88,5 +88,5 @@ function tanks(){header('Танчики','Арена танковой битвы
 function chess(){header('Шахматы','Шахматы пока не готовы.');content.insertAdjacentHTML('beforeend','<p class="game-desc">Не буду выдавать неполные правила за полноценную игру.</p>')}
 function blockblast(){header('Блок Бласт','Блок Бласт пока не готов.');content.insertAdjacentHTML('beforeend','<p class="game-desc">Добавлю перетаскивание фигур и проверку ходов, а не случайные нажатия.</p>')}
 function balls(){header('Съешь больше шариков','Аркада пока не готова.');content.insertAdjacentHTML('beforeend','<p class="game-desc">Добавлю управление персонажами и сбор шариков.</p>')}
-if('serviceWorker'in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./partybox-sw.js?v=0.3.2').catch(()=>{}))}
+if('serviceWorker'in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./partybox-sw.js?v=0.3.3').catch(()=>{}))}
 })();
