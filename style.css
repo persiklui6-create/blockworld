@@ -4,3 +4,35 @@
 #inventoryGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.invSlot{position:relative;min-width:0;height:65px;border:1px solid #ffffff2d;border-radius:9px;background:#ffffff12;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px}.invSlot i{width:19px;height:19px;border:1px solid #ffffff55;border-radius:4px}.invSlot span{font-size:9px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.invSlot b{position:absolute;right:5px;top:3px;font-size:11px;text-shadow:0 1px 3px #000}.invSlot.empty{background:#ffffff08;border-style:dashed}
 #inventoryPanel p{margin:11px 2px 0;color:#aab9ac;font-size:10px;text-align:center}
 @media(max-width:430px){.topbar{gap:4px}.topbar .pill,.topbar .small{padding:8px 7px;font-size:10px}#inventoryBtn{font-size:9px}}
+
+/* Landscape phone layout */
+@media screen and (orientation:landscape) and (max-height:600px){
+  .screen{padding:10px}
+  .panel{padding:17px 22px;width:min(420px,86vw);max-height:94dvh;overflow:auto}
+  .brand{font-size:27px}.tagline{margin:5px 0 14px}
+  .panel select,.panel button{height:39px;margin:4px 0}
+  .note{margin:9px 0 0}
+  .topbar{top:max(7px,env(safe-area-inset-top));left:max(9px,env(safe-area-inset-left));right:max(9px,env(safe-area-inset-right));gap:6px}
+  .pill,.small{padding:7px 9px}
+  #hotbar{bottom:max(7px,env(safe-area-inset-bottom));gap:4px;padding:4px}
+  #hotbar button{width:49px;height:49px;gap:2px}
+  #hotbar .swatch{width:16px;height:16px}
+  #joystick{left:max(14px,env(safe-area-inset-left));bottom:50%;transform:translateY(50%);width:100px;height:100px}
+  #stick{left:27px;top:27px;width:42px;height:42px}
+  .actions{right:max(14px,env(safe-area-inset-right));bottom:50%;transform:translateY(50%);grid-template-columns:repeat(2,52px);gap:7px}
+  .actions button{width:52px;height:52px;border-radius:13px}
+  #flyControls{right:max(14px,env(safe-area-inset-right));top:58px}
+  #flyControls button{width:48px;height:38px}
+  #toast{top:55px}
+  #inventoryPanel{max-height:88dvh;overflow:auto;width:min(350px,60vw);padding:10px}
+  .invSlot{height:54px}
+}
+@media screen and (orientation:landscape) and (max-height:420px){
+  #hotbar button{width:43px;height:43px;font-size:8px}
+  #joystick{width:84px;height:84px}
+  #stick{left:22px;top:22px;width:36px;height:36px}
+  .actions{grid-template-columns:repeat(2,46px);gap:5px}
+  .actions button{width:46px;height:46px}
+  #inventoryGrid{gap:4px}
+  .invSlot{height:46px}
+}
