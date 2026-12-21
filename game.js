@@ -711,7 +711,7 @@ function mobPixelTexture(type,part){
  for(let yy=0;yy<32;yy++)for(let xx=0;xx<32;xx++){const n=rnd(),t=n>.88?.34:n>.65?.2:n>.4?.1:0;x.fillStyle="#"+b.map((v,i)=>Math.round(v*(1-t)+q[i]*t).toString(16).padStart(2,"0")).join("");x.fillRect(xx,yy,1,1)}
  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.generateMipmaps=true;return tex;
 }
-function makeMob(type,x,z){
+function makeMob(type,x,z,spawnFloorY=null){
  const g=new THREE.Group(),skeleton=type==="skeleton",zombie=type==="zombie",creeper=type==="creeper",cow=type==="cow",pig=type==="pig",sheep=type==="sheep";
  const skin=new THREE.MeshLambertMaterial({map:mobPixelTexture(type,"skin"),color:0xffffff});
  const dark=new THREE.MeshLambertMaterial({map:mobPixelTexture(type,"dark"),color:0xffffff});
@@ -806,7 +806,7 @@ function makeMob(type,x,z){
  const hitD=sheep?1.22:cow?1.15:pig?1.0:zombie||skeleton?.95:.9;
  const hitbox=new THREE.Mesh(new THREE.BoxGeometry(hitW,hitH,hitD),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false}));
  hitbox.position.y=hitH*.5;hitbox.userData.mobType=type;g.add(hitbox);
- g.position.set(x,(Number.isFinite(arguments[3])?arguments[3]:surfaceAt(x,z))+groundOffset,z);scene.add(g);mobs.push({type,group:g,legs,hp:zombie?3:skeleton?3:creeper?1:2,phase:Math.random()*6,hit:0,fuse:0,nextFuseSound:0,nextCall:performance.now()/1000+3+Math.random()*8,fire,turn:0,groundOffset,hitbox});
+ g.position.set(x,(Number.isFinite(spawnFloorY)?spawnFloorY:surfaceAt(x,z))+groundOffset,z);scene.add(g);mobs.push({type,group:g,legs,hp:zombie?3:skeleton?3:creeper?1:2,phase:Math.random()*6,hit:0,fuse:0,nextFuseSound:0,nextCall:performance.now()/1000+3+Math.random()*8,fire,turn:0,groundOffset,hitbox});
 }
 function spawnMobs(){for(const m of mobs)scene.remove(m.group);mobs.length=0;for(let i=0;i<6;i++){const a=Math.random()*Math.PI*2,r=4+Math.random()*5,types=["sheep","cow","pig"];makeMob(types[i%3],player.x+Math.cos(a)*r,player.z+Math.sin(a)*r)}}
 let isNight=false,inNether=false,nextZombieSpawn=0,nextCreeperSpawn=0;
