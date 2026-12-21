@@ -489,8 +489,35 @@ function sound(kind,material=""){
   }
  }catch{}
 }
-let ambientMusicStarted=false;
-function startAmbientMusic(){if(ambientMusicStarted)return;try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();const master=audioCtx.createGain();master.gain.value=.018;master.connect(audioCtx.destination);[174.61,220,261.63,329.63].forEach((freq,i)=>{const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),lfo=audioCtx.createOscillator(),lfoGain=audioCtx.createGain();osc.type="sine";osc.frequency.value=freq;gain.gain.value=i===0?.34:.17;lfo.frequency.value=.035+i*.009;lfoGain.gain.value=.035;lfo.connect(lfoGain);lfoGain.connect(gain.gain);osc.connect(gain);gain.connect(master);osc.start();lfo.start()});ambientMusicStarted=true}catch{}}
+let ambientMusicStarted=false,ambientMusicTimer=null;
+function startAmbientMusic(){
+ if(ambientMusicStarted)return;
+ try{
+  audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==="suspended")audioCtx.resume();
+  const master=audioCtx.createGain();master.gain.value=.22;master.connect(audioCtx.destination);
+  const melody=[0,4,7,12,7,4,2,null, 4,7,11,14,11,7,4,null, 9,12,16,19,16,12,9,null, 5,9,12,17,12,9,5,null];
+  const roots=[130.81,98,110,87.31],chords=[[261.63,329.63,392],[196,246.94,293.66],[220,261.63,329.63],[174.61,220,261.63]];
+  const base=523.25,beat=.43;let step=0,nextTime=audioCtx.currentTime+.12;
+  function pluck(freq,when,duration,volume,wave="sine"){
+   const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();
+   osc.type=wave;osc.frequency.setValueAtTime(freq,when);osc.frequency.exponentialRampToValueAtTime(freq*.985,when+duration);
+   filter.type="lowpass";filter.frequency.setValueAtTime(2600,when);filter.frequency.exponentialRampToValueAtTime(850,when+duration);
+   gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(volume,when+.012);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
+   osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start(when);osc.stop(when+duration+.03);
+  }
+  function schedule(){
+   while(nextTime<audioCtx.currentTime+.18){
+    const bar=Math.floor(step/8)%4,beatInBar=step%8,n=melody[step%melody.length];
+    if(n!==null){const scale=[0,2,4,7,9,12,14,16,19,21,24];const pitch=base*Math.pow(2,scale[n%scale.length]/12);pluck(pitch,nextTime,.48,beatInBar===0?.085:.058,"triangle");if(beatInBar===2||beatInBar===6)pluck(pitch*2,nextTime+.025,.25,.018,"sine")}
+    if(beatInBar===0){pluck(roots[bar],nextTime,.95,.045,"sine");chords[bar].forEach((f,i)=>pluck(f,nextTime+.015,.82,.014,"sine"))}
+    if(beatInBar===4)pluck(roots[bar]*2,nextTime,.34,.025,"sine");
+    nextTime+=beat;step++;
+   }
+  }
+  schedule();ambientMusicTimer=setInterval(schedule,70);ambientMusicStarted=true;
+ }catch{}
+}
 function updateStats(){
  const underwater=mode==="survival"&&waterAtPlayer()!==null;
  $("#stats").textContent=mode==="creative"?"∞":mode==="spectator"?"👁":`♥ ${player.health} · 🍗 ${player.hunger??20}${underwater?" · 🫧 "+Math.ceil(player.air??10):""}`;
