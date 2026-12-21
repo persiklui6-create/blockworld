@@ -215,3 +215,6 @@
 #hungerbar span.full{filter:none;opacity:1}#hungerbar span.half{filter:none;opacity:.65}#hungerbar.creative{display:none}
 @media screen and (orientation:landscape) and (max-height:600px){#inventoryPanel.stationPanel{left:max(10px,env(safe-area-inset-left));right:auto;top:50%;transform:translateY(-50%);width:min(360px,40vw);max-height:86dvh}#hungerbar{bottom:63px}}
 @media screen and (max-width:700px){#inventoryPanel.stationPanel{width:min(360px,calc(100vw - 24px));max-height:86dvh}}
+
+/* 12.4: empty hotbar slots and illustrated tools */
+.itemSwatch{display:block;width:24px;height:24px;border:1px solid #ffffff66;border-radius:4px;flex:none}.itemToolIcon{display:block;width:29px;height:29px;flex:none;filter:drop-shadow(0 1px 1px #0008)}.invSlot .itemToolIcon{width:31px;height:31px}.hotbarEmpty{display:block;color:#ffffff4d;font-size:20px;line-height:1}
