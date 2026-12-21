@@ -11,8 +11,8 @@
 <meta name="apple-touch-fullscreen" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
-<title>Blockworld 10.1</title>
-<link rel="stylesheet" href="style.css?v=10.1">
+<title>Blockworld 10.2</title>
+<link rel="stylesheet" href="style.css?v=10.2">
 </head>
 <body>
 <div id="game"></div>
@@ -20,21 +20,15 @@
   <section class="panel">
     <div class="brand">BLOCK<span>WORLD</span><small>ВОЗРОЖДЕНИЕ МИРА</small></div>
     <p class="tagline">Исследуй. Строй. Выживай.</p>
+    <div class="menuActions"><button id="menuSettings" class="secondary">НАСТРОЙКИ</button><button id="menuExit" class="secondary">ВЫЙТИ ИЗ ИГРЫ</button></div>
     <label for="mode">РЕЖИМ ИГРЫ</label>
     <select id="mode"><option value="survival">Выживание</option><option value="creative">Творческий</option></select>
     <button id="newWorld" class="primary">НОВЫЙ МИР</button>
-    <button id="continueWorld" class="secondary">ПРОДОЛЖИТЬ</button>
-    <p class="note">Мир сохраняется на этом устройстве</p>
+    <button id="continueWorld" class="secondary">ПРОДОЛЖИТЬ ПОСЛЕДНИЙ МИР</button>
+    <div id="worldList"></div>
+    <p class="note">Миры сохраняются на этом устройстве</p>
   </section>
 </div>
-<div id="hud" class="hidden">
-  <div class="topbar">
-    <div class="pill" id="modeLabel">ВЫЖИВАНИЕ</div>
-    <div class="pill stats" id="stats">♥ 20</div>
-    <button class="small" id="saveBtn">Сохранить</button>
-    <button class="small" id="settingsBtn">⚙</button>
-    <button class="small" id="menuBtn">Ⅱ</button>
-  </div>
   <div id="settingsPanel" class="hidden">
     <div class="inventoryHead"><strong>Настройки</strong><button id="closeSettings" aria-label="Закрыть">×</button></div>
     <label class="settingRow">Дальность прорисовки <b id="renderValue">2 чанка</b><input id="renderDistance" type="range" min="1" max="4" step="1" value="2"></label>
@@ -42,6 +36,14 @@
     <label class="settingRow">Чувствительность <b id="sensitivityValue">6.0</b><input id="lookSensitivity" type="range" min="2" max="14" step="0.5" value="6"></label>
     <label class="settingCheck"><input id="shadowToggle" type="checkbox" checked> Динамические тени</label>
     <button id="resetSettings">Сбросить настройки</button>
+  </div>
+<div id="hud" class="hidden">
+  <div class="topbar">
+    <div class="pill" id="modeLabel">ВЫЖИВАНИЕ</div>
+    <div class="pill stats" id="stats">♥ 20</div>
+    <button class="small" id="saveBtn">Сохранить</button>
+    <button class="small" id="settingsBtn">⚙</button>
+    <button class="small" id="menuBtn">Ⅱ</button>
   </div>
   <div id="inventoryPanel" class="hidden">
     <div class="inventoryHead"><strong>Инвентарь</strong><span id="inventoryCount">0 / 24</span><button id="closeInventory" aria-label="Закрыть">×</button></div>
@@ -51,7 +53,7 @@
   <div id="crosshair">＋</div>
   <div id="toast"></div>
   <div id="healthbar" aria-label="Здоровье"></div>
-  <div id="versionTag">v10.1</div>
+  <div id="versionTag">v10.2</div>
   <div id="hotbar">
     <button data-slot="0" data-block="grass" class="selected"><i class="swatch grass"></i><span>Трава</span></button>
     <button data-slot="1" data-block="dirt"><i class="swatch dirt"></i><span>Земля</span></button>
@@ -73,7 +75,7 @@
     <button id="flyUpBtn">▲</button><button id="flyDownBtn">▼</button>
   </div>
 </div>
-<script type="module" src="game.js?v=10.1"></script>
+<script type="module" src="game.js?v=10.2"></script>
 <script>
 if ("serviceWorker" in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
