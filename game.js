@@ -406,11 +406,10 @@ function* generateChunkSteps(cx,cz){
   // Irregular spacing and different footprints: small home, two large homes,
   // workshop, library/meeting house and a compact farm shed.
   villageBuilding(villageX-5,villageZ-5,3,3,"small","x");
-  villageBuilding(villageX+5,villageZ-5,5,5,"large","z");
-  villageBuilding(villageX-5,villageZ+5,6,5,"large","x");
-  villageBuilding(villageX+5,villageZ+5,4,4,"smith","z");
+  villageBuilding(villageX+4,villageZ-4,5,5,"large","z");
+  villageBuilding(villageX-4,villageZ+4,6,5,"large","x");
+  villageBuilding(villageX+4,villageZ+4,4,4,"smith","z");
   villageBuilding(villageX,villageZ-6,3,4,"small","z");
-  villageBuilding(villageX+1,villageZ+1,4,3,"hall","x");
   // A fenced animal yard adds a non-house village structure.
   for(let x=villageX-2;x<=villageX+2;x++)for(const z of [villageZ+7,villageZ+8])vp(x,base+2,z,"wood");
   for(let z=villageZ+7;z<=villageZ+8;z++)for(const x of [villageX-2,villageX+2])vp(x,base+2,z,"wood");
@@ -420,14 +419,11 @@ function* generateChunkSteps(cx,cz){
   for(let n=-2;n<=2;n++)for(let w=-1;w<=1;w++){path(villageX+n,villageZ+w);path(villageX+w,villageZ+n)}
   const pathLine=(x1,z1,x2,z2,bend)=>{let x=x1,z=z1;for(let i=0;i<18&&(x!==x2||z!==z2);i++){path(x,z);if(Math.abs(x-x2)>Math.abs(z-z2))x+=Math.sign(x2-x);else z+=Math.sign(z2-z);if(i===bend&&x!==x2&&z!==z2){if(hash2(x,z)>.5)x+=Math.sign(x2-x);else z+=Math.sign(z2-z)}}path(x2,z2)};
   pathLine(villageX,villageZ,villageX-5,villageZ-5,2);
-  pathLine(villageX,villageZ,villageX+5,villageZ-5,3);
-  pathLine(villageX,villageZ,villageX-5,villageZ+5,2);
-  pathLine(villageX,villageZ,villageX+5,villageZ+5,4);
+  pathLine(villageX,villageZ,villageX+4,villageZ-4,3);
+  pathLine(villageX,villageZ,villageX-4,villageZ+4,2);
+  pathLine(villageX,villageZ,villageX+4,villageZ+4,4);
   pathLine(villageX,villageZ,villageX,villageZ-6,2);
   pathLine(villageX,villageZ,villageX+1,villageZ+1,1);
-  // Small crop beds beside the farm shed.
-  for(let x=villageX+2;x<=villageX+4;x++)for(let z=villageZ-1;z<=villageZ+1;z++)vp(x,base+1,z,(x===villageX+3&&z===villageZ)? "water":"dirt");
-  for(let x=villageX+2;x<=villageX+4;x++)for(let z=villageZ-1;z<=villageZ+1;z++)if(!(x===villageX+3&&z===villageZ))vp(x,base+2,z,"tall_grass");
   // Central well and meeting square remain the village landmark.
   for(let x=villageX-1;x<=villageX+1;x++)for(let z=villageZ-1;z<=villageZ+1;z++)vp(x,base+1,z,(Math.abs(x-villageX)===1||Math.abs(z-villageZ)===1)?"stone":"water");
   for(const [dx,dz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){vp(villageX+dx,base+2,villageZ+dz,"wood");vp(villageX+dx,base+3,villageZ+dz,"wood")}
