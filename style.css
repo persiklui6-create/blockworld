@@ -202,3 +202,5 @@
 /* 12.0: station interaction and four touch actions */
 #mobileControls .actions{grid-template-columns:repeat(2,62px)!important}
 #interactBtn{color:#d9f4a6!important;border-color:#bde58c88!important}
+
+#biomeTag{color:#d9f4a6}
