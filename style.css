@@ -221,3 +221,6 @@
 
 /* 12.5 equipment and held tools */
 #armorSlots{display:flex;gap:7px;justify-content:center;margin:7px 0 10px}.armorTitle{text-align:center;font-size:12px;color:#c9d8e0;margin-top:8px}.armorSlot{width:58px;height:58px;border:1px solid #ffffff35;border-radius:8px;background:#18232bd9;color:#eaf5fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.armorSlot svg{width:28px;height:28px}.armorSlot small{font-size:9px}
+
+/* 12.8: desktop inventory drag cursor */
+#dragGhost{position:fixed;z-index:99999;display:none;align-items:center;gap:8px;max-width:180px;padding:7px 10px;border:1px solid #ffffff70;border-radius:9px;background:#17251feF;color:#fff;box-shadow:0 5px 18px #0009;pointer-events:none;transform:translate(-35%,-50%);font-size:12px;font-weight:700;white-space:nowrap}#dragGhost svg{width:30px;height:30px;flex:none}#dragGhost .itemSwatch{width:26px;height:26px}
