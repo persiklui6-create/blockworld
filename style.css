@@ -198,3 +198,7 @@
 /* 11.0 workbench, furnace and expanded crafting */
 #craftingList .craftSection{grid-column:1/-1;margin-top:8px;padding-top:9px;border-top:1px solid #ffffff28;color:#ffd18b;font-size:13px}
 .craftRecipe:active{transform:scale(.97);background:#58734a}
+
+/* 12.0: station interaction and four touch actions */
+#mobileControls .actions{grid-template-columns:repeat(2,62px)!important}
+#interactBtn{color:#d9f4a6!important;border-color:#bde58c88!important}
