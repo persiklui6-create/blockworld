@@ -182,3 +182,15 @@
 #attackBtn{color:#ffb7a8!important}#mineBtn{color:#e2d5a5!important}
 @media screen and (orientation:landscape) and (max-height:600px){#mobileControls .actions{grid-template-columns:repeat(2,64px)!important}#inventoryPanel{max-height:84dvh}}
 @media screen and (orientation:landscape) and (max-height:420px){#mobileControls .actions{grid-template-columns:repeat(2,58px)!important}}
+
+/* 10.9 stable labeled touch controls */
+#mobileControls .actions{display:grid;grid-template-columns:repeat(2,62px)!important;gap:8px!important;align-content:end;justify-items:center}
+#mobileControls .actions button{width:62px!important;height:62px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px;font-size:23px;line-height:1}
+#mobileControls .actions button span{font-size:23px;line-height:1}
+#mobileControls .actions button small{font-size:9px;line-height:1;color:#f4f7ee;font-weight:800;white-space:nowrap}
+#mobileControls .actions #jumpBtn::after{content:'Прыжок';font-size:9px}#mobileControls .actions #sprintBtn::after{content:'Бег';font-size:9px}
+#mobileControls.spectator .actions #attackBtn,#mobileControls.spectator .actions #placeBtn,#mobileControls.spectator .actions #mineBtn{display:none}
+#inventoryPanel{width:min(430px,calc(100vw - 24px));max-height:88dvh;overflow-y:auto;overscroll-behavior:contain}
+#craftingList{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#craftingList>strong{grid-column:1/-1;display:block;font-size:14px}
+.craftRecipe{min-height:52px;white-space:normal}
+@media screen and (orientation:landscape) and (max-height:600px){#mobileControls .actions{right:max(14px,env(safe-area-inset-right));bottom:50%;transform:translateY(50%);grid-template-columns:repeat(2,62px)!important}#inventoryPanel{width:min(360px,42vw);max-height:86dvh}}
