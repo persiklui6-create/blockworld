@@ -9,7 +9,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWid
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xd8efff,0x596344,1.55));
-const sun=new THREE.DirectionalLight(0xfff0cf,2.1);sun.position.set(-30,55,25);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;sun.shadow.bias=-.00025;scene.add(sun);
+const sun=new THREE.DirectionalLight(0xfff0cf,2.1);sun.position.set(-30,55,25);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;sun.shadow.bias=-.00025;scene.add(sun);renderer.shadowMap.enabled=gameSettings.shadows;sun.castShadow=gameSettings.shadows;scene.fog.near=Math.max(18,gameSettings.renderDistance*12);scene.fog.far=gameSettings.renderDistance*22;
 function pixelTexture(type,face="side"){
  const c=document.createElement("canvas");c.width=c.height=64;const ctx=c.getContext("2d");
  const palettes={grass:["#765034","#68ad49"],dirt:["#8b5a37","#a16b43"],stone:["#777d80","#969b9c"],wood:["#875329","#b17a43"],sand:["#d8c27b","#eadb9d"],leaf:["#286b35","#4b963f"],coal:["#55585a","#272a2b"],iron:["#a18d79","#d2c1a9"]};
@@ -113,7 +113,7 @@ function generateChunk(cx,cz){
   const chance=hash2(x*17+31,z*19-47),treeChance=biome==="forest"?.38:biome==="plains"?.13:.025;
   if(chance<treeChance)tree(x,z,h);
  }
- for(let i=0;i<5;i++){const tx=startX+2+Math.floor(hash2(cx*31+i,cz*17-i)*12),tz=startZ+2+Math.floor(hash2(cx*13-i,cz*29+i)*12),base=-8-Math.floor(hash2(tx,tz)*20),radius=2+Math.floor(hash2(tz,tx)*3);for(let x=tx-radius;x<=tx+radius;x++)for(let z=tz-radius;z<=tz+radius;z++)for(let y=base-radius;y<=base+radius;y++)if((x-tx)**2+(z-tz)**2+(y-base)**2<radius*radius*1.8)world.delete(key(x,y,z));}
+ for(let i=0;i<5;i++){const tx=startX+2+Math.floor(hash2(cx*31+i,cz*17-i)*12),tz=startZ+2+Math.floor(hash2(cx*13-i,cz*29+i)*12),base=-8-Math.floor(hash2(tx,tz)*20),radius=2+Math.floor(hash2(tz,tx)*3),dir=hash2(tx+19,tz-11)>.5?1:-1;for(let x=tx-radius;x<=tx+radius;x++)for(let z=tz-radius;z<=tz+radius;z++)for(let y=base-radius;y<=base+radius;y++)if((x-tx)**2+(z-tz)**2+(y-base)**2<radius*radius*1.8)world.delete(key(x,y,z));for(let step=0;step<13;step++)for(let oy=-1;oy<=1;oy++)for(let side=-1;side<=1;side++){const xx=tx+step*dir,zz=tz+side,yy=base+oy;if(oy*oy+side*side<=2)world.delete(key(xx,yy,zz));}}
  return true;
 }
 function ensureChunks(x,z,radius=gameSettings.renderDistance){
