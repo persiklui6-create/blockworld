@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#17251c">
-<title>Blockworld 7.3</title>
-<link rel="stylesheet" href="style.css?v=7.3">
+<title>Blockworld 8.0</title>
+<link rel="stylesheet" href="style.css?v=8.0">
 </head>
 <body>
 <div id="game"></div>
@@ -24,8 +24,14 @@
   <div class="topbar">
     <div class="pill" id="modeLabel">ВЫЖИВАНИЕ</div>
     <div class="pill stats" id="stats">♥ 20</div>
+    <button class="small" id="inventoryBtn">Инвентарь</button>
     <button class="small" id="saveBtn">Сохранить</button>
     <button class="small" id="menuBtn">Ⅱ</button>
+  </div>
+  <div id="inventoryPanel" class="hidden">
+    <div class="inventoryHead"><strong>Инвентарь</strong><span id="inventoryCount">0 / 24</span><button id="closeInventory" aria-label="Закрыть">×</button></div>
+    <div id="inventoryGrid"></div>
+    <p>Нажми на блок, чтобы выбрать его. I / Tab — открыть или закрыть.</p>
   </div>
   <div id="crosshair">＋</div>
   <div id="toast"></div>
@@ -49,6 +55,6 @@
     <button id="flyUpBtn">▲</button><button id="flyDownBtn">▼</button>
   </div>
 </div>
-<script type="module" src="game.js?v=7.3"></script>
+<script type="module" src="game.js?v=8.0"></script>
 </body>
 </html>
