@@ -365,6 +365,39 @@ function* generateChunkSteps(cx,cz){
    if(q<1.10*rough&&cy0+oy>-25)world.delete(key(cx0+ox,cy0+oy,cz0+oz));
   }
  }
+ // Deterministic village placement, restricted to flat plains and desert chunks.
+ const villageRoll=hash2(cx*37+911,cz*53-417),villageX=startX+8,villageZ=startZ+8,villageBiome=biomeAt(villageX,villageZ);
+ if(villageRoll>.925&&(villageBiome==="plains"||villageBiome==="desert")&&Math.abs(terrain(villageX,villageZ,villageBiome)-terrain(villageX+5,villageZ-4,villageBiome))<3){
+  const base=Math.round(terrain(villageX,villageZ,villageBiome)),desert=villageBiome==="desert",ground=desert?"sand":"grass",wall=desert?"sand":"planks",roof=desert?"brick":"wood";
+  const vp=(x,y,z,t)=>{if(x<startX+1||x>=startX+CHUNK_SIZE-1||z<startZ+1||z>=startZ+CHUNK_SIZE-1)return;const k=key(x,y,z);if(t===null)world.delete(k);else put(x,y,z,t)};
+  // Level the central village plot and clear trees and plants.
+  for(let x=villageX-6;x<=villageX+6;x++)for(let z=villageZ-6;z<=villageZ+6;z++){
+   const h=Math.round(terrain(x,z,villageBiome));for(let y=base+1;y<=h+9;y++)world.delete(key(x,y,z));
+   for(let y=base-2;y<=base;y++)vp(x,y,z,y===base?ground:"stone");
+  }
+  // Gravel/sand paths connect the four homes to the central well.
+  for(let i=-6;i<=6;i++)for(let w=-1;w<=1;w++){vp(villageX+i,base+1,villageZ+w,desert?"sand":"gravel");vp(villageX+w,base+1,villageZ+i,desert?"sand":"gravel")}
+  function villageHouse(hx,hz,w,d){
+   const x0=hx-Math.floor(w/2),z0=hz-Math.floor(d/2),y=base+1;
+   for(let x=x0;x<x0+w;x++)for(let z=z0;z<z0+d;z++){
+    vp(x,y,z,"stone");
+    for(let yy=y+1;yy<=y+3;yy++)for(let xx=x0;xx<x0+w;xx++){
+     const edge=xx===x0||xx===x0+w-1||z===z0||z===z0+d-1;
+     if(!edge){vp(xx,yy,z,null);continue}
+     const door=z===z0&&xx===hx&&yy<=y+2;
+     const window=yy===y+2&&(xx===x0||xx===x0+w-1);
+     vp(xx,yy,z,door?null:window?"glass":wall);
+    }
+   }
+   for(let layer=0;layer<2;layer++){const yy=y+4+layer;for(let x=x0-1+layer;x<x0+w+1-layer;x++)for(let z=z0-1+layer;z<z0+d+1-layer;z++)vp(x,yy,z,roof)}
+   vp(hx,y+1,hz+1,desert?"bookshelf":"crafting_table");
+  }
+  villageHouse(villageX-4,villageZ-4,4,5);villageHouse(villageX+4,villageZ-4,5,4);villageHouse(villageX-4,villageZ+4,5,4);villageHouse(villageX+4,villageZ+4,4,5);
+  // A stone well with water, four wooden posts and a simple canopy.
+  for(let x=villageX-1;x<=villageX+1;x++)for(let z=villageZ-1;z<=villageZ+1;z++)vp(x,base+1,z,(Math.abs(x-villageX)===1||Math.abs(z-villageZ)===1)?"stone":"water");
+  for(const [dx,dz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){vp(villageX+dx,base+2,villageZ+dz,"wood");vp(villageX+dx,base+3,villageZ+dz,"wood")}
+  for(let x=villageX-2;x<=villageX+2;x++)for(let z=villageZ-2;z<=villageZ+2;z++)if(Math.abs(x-villageX)===2||Math.abs(z-villageZ)===2)vp(x,base+4,z,"wood");
+ }
  const chunkEdits=[...pendingWorldEdits.entries()].filter(([k])=>{const [x,,z]=k.split(",").map(Number);return Math.floor(x/CHUNK_SIZE)===cx&&Math.floor(z/CHUNK_SIZE)===cz});
  for(const [k,t] of chunkEdits){if(t===null)world.delete(k);else world.set(k,t);pendingWorldEdits.delete(k)}
  generatingWorld=false;surfaceCache.clear();
