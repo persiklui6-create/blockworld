@@ -168,3 +168,17 @@
 
 /* 10.6 deliberate touch actions and sprint feedback */
 #sprintBtn{color:#d9f4a6}#sprintBtn.active{background:#83bd4d!important;color:#14200f!important;border-color:#e3ffb4!important;box-shadow:0 0 0 3px #83bd4d55}#mobileControls .actions button{touch-action:none;-webkit-user-select:none;user-select:none}
+
+
+/* 10.8 mining, crafting and simultaneous touch actions */
+#breakProgress{position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);width:84px;height:5px;border-radius:9px;background:#10181099;overflow:hidden;pointer-events:none}
+#breakProgress div{height:100%;width:0;background:#d7f18b;border-radius:9px;transition:width .04s linear}
+#craftingList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid #ffffff25}
+#craftingList>strong{grid-column:1/-1;font-size:13px;color:#d9efc5}
+.craftRecipe{min-width:0;min-height:48px;padding:6px 8px;border:1px solid #ffffff30;border-radius:9px;background:#344b36;color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.craftRecipe span{font-size:10px;font-weight:800}.craftRecipe small{font-size:8px;color:#c0d0bc}.craftRecipe:disabled{opacity:.38;filter:grayscale(.6)}
+#inventoryPanel{max-height:88dvh;overflow:auto}
+#mobileControls .actions{grid-template-columns:repeat(2,58px)}
+#attackBtn{color:#ffb7a8!important}#mineBtn{color:#e2d5a5!important}
+@media screen and (orientation:landscape) and (max-height:600px){#mobileControls .actions{grid-template-columns:repeat(2,64px)!important}#inventoryPanel{max-height:84dvh}}
+@media screen and (orientation:landscape) and (max-height:420px){#mobileControls .actions{grid-template-columns:repeat(2,58px)!important}}
