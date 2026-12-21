@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Blockworld — Блочный мир",
-  "short_name": "Blockworld",
+  "name": "DaynDraft — Блочный мир",
+  "short_name": "DaynDraft",
   "description": "Исследуй. Строй. Выживай.",
   "lang": "ru",
   "start_url": "./?source=installed",
