@@ -208,19 +208,10 @@
 /* 12.1 touch placement */
 #placeBtn{color:#d9f4a6!important;border-color:#bde58c88!important}
 
-/* 12.3: station menus on the left and hunger meter */
+/* 13.2: station menus on the left and hunger meter */
 #inventoryPanel.stationPanel{left:max(12px,env(safe-area-inset-left));right:auto;top:50%;transform:translateY(-50%);width:min(390px,42vw);max-height:86dvh}
 #hungerbar{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);display:flex;gap:2px;padding:4px 7px;border-radius:8px;background:#1420189c;border:1px solid #ffffff30;pointer-events:none;white-space:nowrap}
 #hungerbar span{font-size:16px;line-height:1;text-shadow:0 1px 3px #0008;filter:grayscale(1);opacity:.42}
 #hungerbar span.full{filter:none;opacity:1}#hungerbar span.half{filter:none;opacity:.65}#hungerbar.creative{display:none}
 @media screen and (orientation:landscape) and (max-height:600px){#inventoryPanel.stationPanel{left:max(10px,env(safe-area-inset-left));right:auto;top:50%;transform:translateY(-50%);width:min(360px,40vw);max-height:86dvh}#hungerbar{bottom:63px}}
 @media screen and (max-width:700px){#inventoryPanel.stationPanel{width:min(360px,calc(100vw - 24px));max-height:86dvh}}
-
-/* 12.4: empty hotbar slots and illustrated tools */
-.itemSwatch{display:block;width:24px;height:24px;border:1px solid #ffffff66;border-radius:4px;flex:none}.itemToolIcon{display:block;width:29px;height:29px;flex:none;filter:drop-shadow(0 1px 1px #0008)}.invSlot .itemToolIcon{width:31px;height:31px}.hotbarEmpty{display:block;color:#ffffff4d;font-size:20px;line-height:1}
-
-/* 12.5 equipment and held tools */
-#armorSlots{display:flex;gap:7px;justify-content:center;margin:7px 0 10px}.armorTitle{text-align:center;font-size:12px;color:#c9d8e0;margin-top:8px}.armorSlot{width:58px;height:58px;border:1px solid #ffffff35;border-radius:8px;background:#18232bd9;color:#eaf5fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.armorSlot svg{width:28px;height:28px}.armorSlot small{font-size:9px}
-
-/* 12.8: desktop inventory drag cursor */
-#dragGhost{position:fixed;z-index:99999;display:none;align-items:center;gap:8px;max-width:180px;padding:7px 10px;border:1px solid #ffffff70;border-radius:9px;background:#17251feF;color:#fff;box-shadow:0 5px 18px #0009;pointer-events:none;transform:translate(-35%,-50%);font-size:12px;font-weight:700;white-space:nowrap}#dragGhost svg{width:30px;height:30px;flex:none}#dragGhost .itemSwatch{width:26px;height:26px}
