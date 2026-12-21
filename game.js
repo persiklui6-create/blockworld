@@ -172,7 +172,31 @@ const mats={
  leaf:Array.from({length:6},()=>blockMat("leaf")),
  water:new THREE.MeshPhongMaterial({color:0x4badd0,specular:0x9de7f5,shininess:72,transparent:true,opacity:.62,depthWrite:false,side:THREE.DoubleSide}),snow:Array.from({length:6},()=>blockMat("snow")),coal:Array.from({length:6},(_,i)=>blockMat("coal",i===2?"top":"side")),iron:Array.from({length:6},()=>blockMat("iron")),copper:Array.from({length:6},()=>blockMat("copper")),gold:Array.from({length:6},()=>blockMat("gold")),diamond:Array.from({length:6},()=>blockMat("diamond")),furnace:Array.from({length:6},(_,i)=>blockMat("furnace",i===2?"top":"side")),flower_red:new THREE.MeshLambertMaterial({color:0xe34c62}),flower_yellow:new THREE.MeshLambertMaterial({color:0xf3d34a}),flower_blue:new THREE.MeshLambertMaterial({color:0x4b83db}),tall_grass:new THREE.MeshLambertMaterial({color:0x5eaa42}),planks:Array.from({length:6},(_,i)=>blockMat("planks",i===2?"top":"side")),crafting_table:Array.from({length:6},(_,i)=>blockMat("crafting_table",i===2?"top":"side")),obsidian:Array.from({length:6},()=>blockMat("obsidian")),netherrack:Array.from({length:6},()=>blockMat("netherrack")),glass:new THREE.MeshPhongMaterial({color:0xa9dce1,transparent:true,opacity:.32,depthWrite:false,shininess:90}),brick:Array.from({length:6},()=>blockMat("brick")),mossy_stone:Array.from({length:6},()=>blockMat("mossy_stone")),bookshelf:Array.from({length:6},(_,i)=>blockMat("bookshelf",i===2?"top":"side")),gravel:Array.from({length:6},()=>blockMat("gravel")),portal:new THREE.MeshLambertMaterial({color:0x8d48d8,emissive:0x4a176e,transparent:true,opacity:.68,side:THREE.DoubleSide}),lava:new THREE.MeshLambertMaterial({color:0xff5a12,emissive:0x9d2400,transparent:true,opacity:.86})
 };
-const cube=new THREE.BoxGeometry(1,1,1), world=new Map(), blockMeshes={}, meshIndex=new Map(), localPatchMeshes=new Set(),waterPatchMeshes=new Set();
+function makeReliefBlockGeometry(){
+ const positions=[],uvs=[],indices=[];
+ const faces=[
+  {n:[1,0,0],u:[0,0,1],v:[0,1,0],c:[.5,0,0]},
+  {n:[-1,0,0],u:[0,0,-1],v:[0,1,0],c:[-.5,0,0]},
+  {n:[0,1,0],u:[1,0,0],v:[0,0,-1],c:[0,.5,0]},
+  {n:[0,-1,0],u:[1,0,0],v:[0,0,1],c:[0,-.5,0]},
+  {n:[0,0,1],u:[-1,0,0],v:[0,1,0],c:[0,0,.5]},
+  {n:[0,0,-1],u:[1,0,0],v:[0,1,0],c:[0,0,-.5]}
+ ];
+ const add=(p,uv)=>{positions.push(...p);uvs.push(...uv)};
+ for(const f of faces){
+  const center=f.c,normal=f.n,U=f.u,V=f.v;
+  const point=(a,b,depth)=>[center[0]+U[0]*a+V[0]*b+normal[0]*depth,center[1]+U[1]*a+V[1]*b+normal[1]*depth,center[2]+U[2]*a+V[2]*b+normal[2]*depth];
+  const outer=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]];
+  const inner=[[-.405,-.405],[.405,-.405],[.405,.405],[-.405,.405]];
+  const start=positions.length/3;
+  for(let i=0;i<4;i++)add(point(...outer[i],0),[(outer[i][0]+.5),(.5-outer[i][1])]);
+  for(let i=0;i<4;i++)add(point(...inner[i],.018),[(inner[i][0]+.5),(.5-inner[i][1])]);
+  for(let i=0;i<4;i++){const j=(i+1)%4;indices.push(start+i,start+j,start+4+j,start+i,start+4+j,start+4+i)}
+  indices.push(start+4,start+5,start+6,start+4,start+6,start+7);
+ }
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));g.setIndex(indices);g.computeVertexNormals();return g;
+}
+const cube=makeReliefBlockGeometry(), world=new Map(), blockMeshes={}, meshIndex=new Map(), localPatchMeshes=new Set(),waterPatchMeshes=new Set();
 const CHUNK_SIZE=16, key=(x,y,z)=>`${x},${y},${z}`, chunkKey=(x,z)=>`${x},${z}`;
 const loadedChunks=new Set();let generatingWorld=false,legacyWorld=false;const editedBlocks=new Map(),fallingSand=new Set(),surfaceCache=new Map(),pendingChunks=[],pendingChunkSet=new Set(),pendingWorldEdits=new Map();
 let worldSeed=0;
