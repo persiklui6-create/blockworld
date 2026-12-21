@@ -1,10 +1,10 @@
-const CACHE = "dayndraft-shell-18.8";
+const CACHE = "dayndraft-shell-18.9";
 const THREE_MODULE = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 const LOCAL_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=18.8",
-  "./game.js?v=18.8",
+  "./style.css?v=18.9",
+  "./game.js?v=18.9",
   "./manifest.webmanifest",
   "./icon.svg"
 ];
