@@ -314,7 +314,7 @@ function makeMob(type,x,z){
   }
  }
  let fire=null;if(zombie){fire=new THREE.Group();const flameMat=new THREE.MeshBasicMaterial({color:0xff8a19}),hotMat=new THREE.MeshBasicMaterial({color:0xffd34a});for(let i=0;i<3;i++){const flame=new THREE.Mesh(new THREE.ConeGeometry(.13,.42,5),i===1?hotMat:flameMat);flame.position.set((i-1)*.2,.45+(i%2)*.15,0);fire.add(flame)}fire.visible=false;g.add(fire)}
- const groundOffset=zombie?.13:creeper?.04:.04;
+ const groundOffset=zombie?.59:creeper?.5:.38;
  // Invisible, forgiving target volume: makes small/mobile animals much easier to hit.
  const hitW=sheep?1.65:cow?1.45:pig?1.25:zombie?1.15:.95;
  const hitH=zombie?2.05:creeper?1.85:1.65;
@@ -338,7 +338,19 @@ $("#settingsBtn").onclick=openSettings;$("#menuSettings").onclick=openSettings;$
 const ray=new THREE.Raycaster();
 function aim(){ray.setFromCamera(new THREE.Vector2(0,0),camera);const objects=Object.entries(blockMeshes).filter(([type,obj])=>obj).map(([,obj])=>obj);const hits=ray.intersectObjects(objects,false);return hits.find(h=>h.distance<6)||null}
 function breakBlock(){if(!started||mode==="spectator")return false;const h=aim();if(!h||h.instanceId==null)return false;const k=h.object.userData.keys[h.instanceId];if(!k)return false;const type=world.get(k);if(!type)return false;const tier={wooden_pickaxe:1,stone_pickaxe:2,iron_pickaxe:3,diamond_pickaxe:4}[selected]||0,required={coal:1,iron:2,copper:2,gold:2,diamond:3};if(required[type]&&tier<required[type]){toast("Нужна кирка уровнем выше");return false}world.delete(k);fallingSand.delete(k);surfaceCache.clear();if(!legacyWorld)editedBlocks.set(k,null);const drops={coal:"coal",iron:"iron_ore",copper:"copper_ore",gold:"gold_ore",diamond:"diamond"};addItem(drops[type]||type,1);sound("break",type);requestMeshRebuild();return true}
-function placeBlock(){if(!started||mode==="spectator")return;if(!blockItems.includes(selected)){toast("Этот предмет нельзя поставить");return}const h=aim();if(!h)return;const p=h.point.clone().add(h.face.normal.clone().multiplyScalar(.51));const x=Math.round(p.x),y=Math.round(p.y),z=Math.round(p.z);if(blockIntersectsPlayer(x,y,z))return;if(mode!=="creative"&&(inventory[selected]||0)<=0){toast("Нет блока в инвентаре");return}if(put(x,y,z,selected)){if(mode!=="creative"){inventory[selected]--;if(inventory[selected]<=0)delete inventory[selected];renderInventory()}sound("place",selected);requestMeshRebuild()}}
+function placeBlock(){
+ if(!started||mode==="spectator")return;
+ if(!blockItems.includes(selected)){toast("Выбери блок в инвентаре");return}
+ const h=aim();if(!h)return;
+ const normal=h.face?.normal;if(!normal)return;
+ const p=h.point.clone().add(normal.clone().multiplyScalar(.505));
+ const x=Math.floor(p.x+.5),y=Math.floor(p.y+.5),z=Math.floor(p.z+.5);
+ if(world.has(key(x,y,z))){toast("Место занято");return}
+ if(blockIntersectsPlayer(x,y,z)){toast("Нельзя поставить блок внутри себя");return}
+ if(mode!=="creative"&&(inventory[selected]||0)<=0){toast("Нет блока в инвентаре");return}
+ if(put(x,y,z,selected)){if(mode!=="creative"){inventory[selected]--;if(inventory[selected]<=0)delete inventory[selected];renderInventory()}sound("place",selected);requestMeshRebuild()}
+}
+const placeBtn=$("#placeBtn");if(placeBtn)placeBtn.onclick=e=>{e.preventDefault();placeBlock()};
 function attackMob(mob){if(!started||mode==="spectator"||!mob)return;sound("hit");mob.hp--;mob.hit=.18;if(mob.hp<=0){const x=mob.group.position.x,y=mob.group.position.y,z=mob.group.position.z;scene.remove(mob.group);mobs.splice(mobs.indexOf(mob),1);if(mob.type==="sheep"){dropItem("wool",1+Math.floor(Math.random()*2),x,y,z);dropItem("mutton",1+Math.floor(Math.random()*2),x,y,z)}else if(mob.type==="zombie")dropItem("rotten_flesh",1+Math.floor(Math.random()*2),x,y,z);else dropItem("mutton",1+Math.floor(Math.random()*2),x,y,z);toast(mob.type==="zombie"?"Зомби повержен — выпала гнилая плоть":mob.type==="cow"?"Корова повержена":mob.type==="pig"?"Свинья повержена":"Овца погибла — выпали шерсть и баранина")}else toast("Попадание!")}
 function attack(){if(!started||mode==="spectator")return;ray.setFromCamera(new THREE.Vector2(0,0),camera);const hit=ray.intersectObjects(mobs.map(m=>m.group),true).find(h=>h.distance<=4.5);if(!hit){toast("Никого рядом");return}let mob=null;for(let o=hit.object;o;o=o.parent){mob=mobs.find(m=>m.group===o);if(mob)break}attackMob(mob)}
 function tapAction(clientX,clientY){if(!started)return;const rect=renderer.domElement.getBoundingClientRect(),ndc=new THREE.Vector2(((clientX-rect.left)/rect.width)*2-1,-((clientY-rect.top)/rect.height)*2+1);ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(mobs.map(m=>m.group),true).find(h=>h.distance<=4.5);if(hit){let mob=null;for(let o=hit.object;o;o=o.parent){mob=mobs.find(m=>m.group===o);if(mob)break}if(mob){attackMob(mob);return}}const blockHit=ray.intersectObjects(Object.values(blockMeshes),false).find(h=>h.distance<=5.2);if(blockHit&&blockHit.instanceId!=null){const type=blockHit.object.userData.keys[blockHit.instanceId]&&world.get(blockHit.object.userData.keys[blockHit.instanceId]);if(type==="crafting_table"||type==="furnace"){toggleInventory(true);toast(type==="crafting_table"?"Верстак открыт — выбери рецепт":"Печь открыта — выбери плавку");return}}}
@@ -364,8 +376,15 @@ function explodeCreeper(mob){
  scene.remove(mob.group);const index=mobs.indexOf(mob);if(index>=0)mobs.splice(index,1);
  let changed=false;
  for(const [k,type] of [...world.entries()]){const [bx,by,bz]=k.split(",").map(Number);const d=Math.hypot(bx-x,(by-y)*.9,bz-z);if(d<radius&&Math.random()>.12){world.delete(k);if(!legacyWorld)editedBlocks.set(k,null);changed=true}}
- const distance=Math.hypot(player.x-x,player.y-y,player.z-z);
- if(distance<radius+1&&mode==="survival"){const damage=Math.max(0,Math.ceil((radius+1-distance)*4));player.health=Math.max(0,player.health-damage);updateStats();toast("БАБАХ! Крипер взорвался — урон "+damage);if(player.health===0){player.health=20;player.x=0;player.z=0;player.y=surfaceAt(0,0)+2.3;toast("Ты погиб. Возрождение.")}}
+ const dx=player.x-x,dy=player.y-y,dz=player.z-z,distance=Math.hypot(dx,dy,dz);
+ if(distance<radius+1&&mode==="survival"){
+  const force=Math.max(0,1-(distance/(radius+1)))*7.5,horizontal=Math.hypot(dx,dz)||1;
+  movePlayerAxis("x",dx/horizontal*force*.42,player.y-1.8);
+  movePlayerAxis("z",dz/horizontal*force*.42,player.y-1.8);
+  player.vy=Math.max(player.vy,3.8+force*.42);player.grounded=false;fallStartY=player.y;
+  const damage=Math.max(0,Math.ceil((radius+1-distance)*4));player.health=Math.max(0,player.health-damage);updateStats();toast("БАБАХ! Взрыв отбросил тебя — урон "+damage);
+  if(player.health===0){player.health=20;player.x=0;player.z=0;player.y=surfaceAt(0,0)+2.3;toast("Ты погиб. Возрождение.")}
+ }
  else toast("БАБАХ! Крипер взорвался!");
  sound("boom");if(changed)requestMeshRebuild();
 }
