@@ -4,8 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#17251c">
-<title>Blockworld 8.6</title>
-<link rel="stylesheet" href="style.css?v=8.6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Blockworld">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Blockworld 8.7</title>
+<link rel="stylesheet" href="style.css?v=8.7">
 </head>
 <body>
 <div id="game"></div>
@@ -55,6 +60,22 @@
     <button id="flyUpBtn">▲</button><button id="flyDownBtn">▼</button>
   </div>
 </div>
-<script type="module" src="game.js?v=8.6"></script>
+<script type="module" src="game.js?v=8.7"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  const hadController = !!navigator.serviceWorker.controller;
+  let refreshed = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (hadController && !refreshed) { refreshed = true; location.reload(); }
+  });
+  window.addEventListener("load", async () => {
+    try {
+      const reg = await navigator.serviceWorker.register("./service-worker.js", {scope:"./"});
+      reg.update();
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update(); });
+    } catch (err) { console.warn("Blockworld update check failed", err); }
+  });
+}
+</script>
 </body>
 </html>
