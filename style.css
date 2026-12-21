@@ -286,3 +286,6 @@
 #adminPanel .adminGrid button:active,.adminWide:active{background:#64884c}
 .adminWide{width:100%;margin-top:7px}
 #adminBtn{color:#d7f0a8!important;border-color:#a8ce7c88!important}
+
+/* 16.4: desktop uses keyboard and mouse only; keep touch controls on mobile. */
+@media (min-width:800px) and (pointer:fine){#mobileControls,#flyControls{display:none!important}}
