@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Blockworld — Блочный мир",
+  "short_name": "Blockworld",
+  "description": "Исследуй. Строй. Выживай.",
+  "lang": "ru",
+  "start_url": "./?source=installed",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#17251c",
+  "theme_color": "#17251c",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
