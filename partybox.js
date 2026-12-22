@@ -151,39 +151,85 @@ function animalstack(){
  $('#asDropBtn').onclick=()=>{if(falling)return;falling=true;drop.classList.add('animal-falling');const target=50+Math.sin(stack*1.7)*5,good=Math.abs(x-target)<12;setTimeout(()=>{if(good){stack++;score[turn]++;$('#asStatus').textContent='Отлично! Башня держится.';pile.style.transform='rotate('+(Math.random()*4-2)+'deg)';}else{$('#asStatus').textContent='Мимо! Башня рухнула. Начинаем заново.';stack=0;pile.innerHTML=''}turn=(turn+1)%players;drop.classList.remove('animal-falling');falling=false;x=50;paint();if(stack>=10)showGameOver('Башня из '+stack+' животных!')},420)};paint();loop();
 }
 function bolts(){
- header('Гайки и болты','Откручивай гайки и сортируй их по цветам. Нажми на гайку, затем на подходящий болт.');
- const cols=['#ff665f','#4d9bea','#ffc843','#60c98d'];
- let moves=0,selected=-1,stacks=[[0,1],[2,0],[1,3],[3,2],[],[]],busy=false;
- content.insertAdjacentHTML('beforeend','<div class="status" id="boltStatus">Выбери верхнюю гайку, затем болт для неё.</div><div class="bolt-board" id="boltBoard"></div><div class="score-row"><span class="score-pill" id="boltMoves">ХОДЫ: 0</span><span class="score-pill">ЦЕЛЬ: РАССОРТИРОВАТЬ</span></div><button class="big-action" id="boltReset">ЗАНОВО</button>');
+ header('Гайки и болты','Собери гайки одинакового цвета на одном болте. Перемещать можно только верхнюю гайку.');
+ const palette=['#ff5266','#36a5f5','#ffc342','#51ce91','#a47af4','#ff8b3d'];
+ const namesColor=['Коралловые','Синие','Жёлтые','Зелёные','Фиолетовые','Оранжевые'];
+ let level=1,moves=0,selected=-1,busy=false,history=[],stacks=[],colorCount=3,capacity=4,emptyCount=2;
+ content.insertAdjacentHTML('beforeend',`
+ <div class="bolt-levelbar"><button class="bolt-small" id="boltPrev">‹</button><div><b id="boltLevel">УРОВЕНЬ 1</b><small id="boltDifficulty">ЛЁГКИЙ</small></div><button class="bolt-small" id="boltNext">›</button></div>
+ <div class="bolt-status" id="boltStatus">Выбери верхнюю гайку, затем свободный болт или болт с таким же цветом.</div>
+ <div class="bolt-board3d" id="boltBoard"></div>
+ <div class="bolt-toolbar"><span class="bolt-stat" id="boltMoves">ХОДЫ · 0</span><span class="bolt-stat" id="boltGoal">0 / 3 ЦВЕТА</span></div>
+ <div class="bolt-actions"><button id="boltUndo">↶ ОТМЕНИТЬ</button><button id="boltReset">↻ ЗАНОВО</button><button id="boltHint">? ПОДСКАЗКА</button></div>
+ <div class="bolt-levelnote" id="boltNote">Разложи каждый цвет отдельно. На одном болте помещается 4 гайки.</div>`);
  const board=$('#boltBoard'),status=$('#boltStatus');
- function draw(){
-  board.innerHTML=stacks.map((s,i)=>'<button class="bolt-slot '+(selected===i?'picked':'')+'" data-slot="'+i+'" aria-label="Болт '+(i+1)+'"><span class="bolt-base"></span><span class="bolt-rod"></span>'+s.map((v,j)=>'<span class="bolt-nut" style="--nut:'+cols[v]+';--stack:'+j+'"><i></i></span>').join('')+'</button>').join('');
-  $('#boltMoves').textContent='ХОДЫ: '+moves;
- }
- function solved(){return stacks.every(s=>!s.length||s.every(v=>v===s[0]))&&stacks.slice(0,4).every(s=>s.length===0||s.length===2)}
- board.onclick=e=>{
-  const b=e.target.closest('[data-slot]');if(!b||busy)return;
-  const i=+b.dataset.slot;
-  if(selected<0){
-   if(!stacks[i].length){status.textContent='Этот болт уже пустой.';return}
-   selected=i;status.textContent='Гайка откручивается… выбери болт того же цвета.';draw();
-   const picked=board.querySelector('[data-slot="'+i+'"]');picked?.classList.add('unscrewing');
-   return;
+ const clone=a=>a.map(s=>s.slice());
+ function setup(){
+  colorCount=Math.min(6,3+Math.floor((level-1)/4));
+  capacity=4;emptyCount=2;
+  const totalSlots=colorCount+emptyCount;
+  const pool=[];for(let c=0;c<colorCount;c++)for(let n=0;n<capacity;n++)pool.push(c);
+  // A deterministic, mixed starting layout with two empty bolts; all colors remain solvable by sorting.
+  let seed=level*7919+37;const rand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  stacks=Array.from({length:totalSlots},()=>[]);
+  pool.forEach((v,i)=>stacks[i%colorCount].push(v));
+  // Shuffle positions inside the filled stacks for varied, progressively denser puzzles.
+  for(let k=0;k<level*13;k++){
+   const from=Math.floor(rand()*colorCount),to=Math.floor(rand()*colorCount);
+   if(from!==to&&stacks[from].length&&stacks[to].length<capacity)stacks[to].push(stacks[from].pop());
   }
-  if(i===selected){selected=-1;status.textContent='Выбор отменён.';draw();return}
-  const from=stacks[selected],to=stacks[i],color=from[from.length-1];
-  if(to.length>=3||(to.length&&to[to.length-1]!==color)){status.textContent='Нужен пустой болт или гайка такого же цвета.';return}
-  busy=true;const src=selected;selected=-1;
-  const source=board.querySelector('[data-slot="'+src+'"]'),dest=board.querySelector('[data-slot="'+i+'"]');
-  source?.classList.add('unscrewing');dest?.classList.add('receiving');
+  // Rebalance without changing the total number of nuts.
+  let all=stacks.slice(0,colorCount).flat();stacks=Array.from({length:totalSlots},()=>[]);
+  for(let i=0;i<all.length;i++)stacks[i%colorCount].push(all[i]);
+  // A second shuffle across columns keeps the level mixed but always leaves two spare bolts.
+  for(let k=0;k<level*18;k++){
+   const from=Math.floor(rand()*colorCount),to=Math.floor(rand()*totalSlots);
+   if(from!==to&&stacks[from].length&&stacks[to].length<capacity)stacks[to].push(stacks[from].pop());
+  }
+  // Make sure the puzzle is not already solved.
+  if(isSolved()) [stacks[0][0],stacks[1][0]]=[stacks[1][0],stacks[0][0]];
+  moves=0;selected=-1;history=[];busy=false;
+  $('#boltLevel').textContent='УРОВЕНЬ '+level;
+  $('#boltDifficulty').textContent=level<5?'ЛЁГКИЙ':level<10?'СРЕДНИЙ':level<16?'СЛОЖНЫЙ':'ЭКСПЕРТ';
+  $('#boltGoal').textContent='0 / '+colorCount+' ЦВЕТОВ';
+  status.textContent='Выбери верхнюю гайку, затем болт для неё.';
+  draw();
+ }
+ function isSolved(){return stacks.every(s=>!s.length||(s.length===capacity&&s.every(v=>v===s[0])))}
+ function solvedCount(){return stacks.filter(s=>s.length===capacity&&s.every(v=>v===s[0])).length}
+ function draw(){
+  const n=stacks.length;board.style.gridTemplateColumns='repeat('+Math.min(4,n)+',minmax(0,1fr))';
+  board.innerHTML=stacks.map((s,i)=>'<button class="bolt-column3 '+(selected===i?'is-selected':'')+'" data-slot="'+i+'" aria-label="Болт '+(i+1)+'"><span class="bolt-metal-base"></span><span class="bolt-metal-rod"></span><span class="bolt-thread"></span>'+s.map((v,j)=>'<span class="bolt-nut3 '+(j===s.length-1?'bolt-topnut':'')+'" style="--nut:'+palette[v]+';--nut-index:'+j+';--nut-color:'+v+'"><i class="bolt-hole"></i></span>').join('')+'</button>').join('');
+  $('#boltMoves').textContent='ХОДЫ · '+moves;
+  $('#boltGoal').textContent=solvedCount()+' / '+colorCount+' ЦВЕТОВ';
+ }
+ function selectSlot(i){
+  if(busy)return;
+  if(selected<0){
+   if(!stacks[i].length){status.textContent='Этот болт пустой — выбери гайку на другом.';return}
+   selected=i;draw();const nut=board.querySelector('[data-slot="'+i+'"] .bolt-topnut');nut?.classList.add('nut-unscrew-spin');status.textContent='Гайка откручивается… теперь выбери болт.';return;
+  }
+  if(i===selected){selected=-1;draw();status.textContent='Выбор отменён.';return}
+  const from=stacks[selected],to=stacks[i],v=from[from.length-1];
+  if(to.length>=capacity){status.textContent='На этом болте уже нет места.';return}
+  if(to.length&&to[to.length-1]!==v){status.textContent='Можно класть только на гайку такого же цвета.';return}
+  const src=selected;selected=-1;busy=true;history.push({stacks:clone(stacks),moves});
+  const col=board.querySelector('[data-slot="'+src+'"]'),nut=col?.querySelector('.bolt-topnut');
+  if(nut){nut.classList.add('nut-unscrew-spin');}
   setTimeout(()=>{
-   stacks[i].push(stacks[src].pop());moves++;draw();busy=false;
-   status.textContent=solved()?'Отлично! Все гайки рассортированы.':'Гайка на месте. Продолжай сортировку.';
-   if(solved())showGameOver('Все гайки рассортированы за '+moves+' ходов!');
-  },460);
- };
- $('#boltReset').onclick=()=>{stacks=[[0,1],[2,0],[1,3],[3,2],[],[]];moves=0;selected=-1;status.textContent='Выбери верхнюю гайку, затем болт для неё.';draw()};
- draw();
+   stacks[i].push(stacks[src].pop());moves++;busy=false;draw();
+   if(isSolved()){status.textContent='Все цвета собраны! Отличная работа.';$('#boltNote').textContent='Уровень '+level+' пройден за '+moves+' ходов.';setTimeout(()=>showGameOver('Уровень '+level+' пройден!'),350)}
+   else status.textContent='Гайка закручена на место. Продолжай сортировку.';
+  },520);
+ }
+ board.onclick=e=>{const b=e.target.closest('[data-slot]');if(b)selectSlot(+b.dataset.slot)};
+ $('#boltUndo').onclick=()=>{if(busy||!history.length)return;const h=history.pop();stacks=clone(h.stacks);moves=h.moves;selected=-1;status.textContent='Последний ход отменён.';draw()};
+ $('#boltReset').onclick=()=>setup();
+ $('#boltPrev').onclick=()=>{level=Math.max(1,level-1);setup()};
+ $('#boltNext').onclick=()=>{level++;setup()};
+ $('#boltHint').onclick=()=>{let found=null;for(let i=0;i<stacks.length&&!found;i++)if(stacks[i].length)for(let j=0;j<stacks.length;j++)if(i!==j&&stacks[j].length<capacity&&(!stacks[j].length||stacks[j].at(-1)===stacks[i].at(-1))){found=[i,j];break}status.textContent=found?'Подсказка: попробуй переместить верхнюю гайку с болта '+(found[0]+1)+' на болт '+(found[1]+1)+'.':'Пока нет очевидного хода.'};
+ setup();
 }
 function paintmaze(){
  header('Закрась лабиринт','Свайпни — шарик прокатится до стены и закрасит весь путь. Закрась всё поле!');
