@@ -1,6 +1,6 @@
-const CACHE = "dayndraft-shell-20.4";
+const CACHE = "dayndraft-shell-20.5";
 const THREE_MODULE = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-const LOCAL_ASSETS = ["./","./index.html","./style.css?v=20.4","./game.js?v=20.4","./manifest.webmanifest","./icon.svg"];
+const LOCAL_ASSETS = ["./","./index.html","./style.css?v=20.5","./game.js?v=20.5","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(LOCAL_ASSETS);try{const r=await fetch(THREE_MODULE,{mode:"cors",cache:"no-store"});if(r.ok)await c.put(THREE_MODULE,r)}catch{}await self.skipWaiting()})()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{const ks=await caches.keys();await Promise.all(ks.filter(k=>(k.startsWith("dayndraft-shell-")||k.startsWith("blockworld-shell-"))&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})()));
 self.addEventListener("fetch",event=>{const q=event.request;if(q.method!=="GET")return;const u=new URL(q.url),external=u.href===THREE_MODULE;if(u.origin!==self.location.origin&&!external)return;event.respondWith((async()=>{const c=await caches.open(CACHE);try{const r=await fetch(q,{cache:"no-store"});if(r.ok)await c.put(q,r.clone());return r}catch(e){const cached=await c.match(q);if(cached)return cached;if(q.mode==="navigate"&&u.origin===self.location.origin){const shell=await c.match("./index.html");if(shell)return shell}throw e}})())});
