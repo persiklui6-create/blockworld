@@ -396,3 +396,19 @@
  #healthbar{bottom:104px}
  #hungerbar{bottom:80px}
 }
+
+/* DaynDraft 19.8 main menu */
+#menu{overflow:hidden;background:linear-gradient(90deg,rgba(5,12,9,.68),rgba(5,12,9,.18) 58%,rgba(5,12,9,.45)),linear-gradient(0deg,rgba(5,12,9,.42),transparent 55%);isolation:isolate}
+#menu:before{content:"";position:absolute;inset:-3%;z-index:-2;background-size:cover;background-position:center;animation:menuWorldSlides 36s infinite ease-in-out;filter:saturate(1.12) brightness(.78);transform:scale(1.04)}
+#menu:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(7,17,12,.52),transparent 72%)}
+@keyframes menuWorldSlides{0%,28%{background-image:url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=2000&q=85')}33%,61%{background-image:url('https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2000&q=85')}66%,94%{background-image:url('https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=2000&q=85')}100%{background-image:url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=2000&q=85')}}
+#menu .panel{position:relative;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;margin-left:clamp(0px,5vw,72px);margin-right:auto;padding:clamp(22px,4vh,38px) clamp(20px,4vw,34px);border-radius:8px;background:rgba(15,22,18,.82);border:1px solid #ffffff38;backdrop-filter:blur(9px);box-shadow:0 20px 70px #0008}
+#menu .brand{text-align:left;font-size:clamp(30px,5vw,42px)}#menu .brand small{text-align:left;letter-spacing:3px}
+#menu .tagline{text-align:left;margin:8px 0 24px;color:#d5e1d7}
+.mainMenuButtons{display:grid;gap:10px}
+#menu .mainMenuButtons button{height:52px;margin:0;border-radius:5px;text-align:left;padding-left:20px;letter-spacing:.6px;background:rgba(48,59,49,.94);border:1px solid #ffffff2b}
+#menu .mainMenuButtons button.primary{background:#789d52;color:#101b0d;border:1px solid #b8d98e}
+#menu .mainMenuButtons button:active,#menu button:focus-visible{filter:brightness(1.2);outline:2px solid #d9edbd;outline-offset:2px}
+.worldPicker{margin-top:4px}.worldPicker .backMenu{height:38px;margin:0 0 18px;text-align:left;background:transparent;border:0;padding-left:0;color:#c8d8c8}
+#worldPicker #worldList{max-height:28vh;overflow:auto}
+@media(max-width:600px){#menu{padding:12px}#menu .panel{margin:0;width:min(420px,100%);max-height:calc(100dvh - 24px)}#menu .brand{text-align:center}#menu .brand small{text-align:center}#menu .tagline{text-align:center}}
