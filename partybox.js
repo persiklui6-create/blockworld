@@ -18,8 +18,8 @@ function showSetup(id){
  $('#setupPlay').onclick=()=>{aiMode=mode==='bot';players=mode==='friends'?friendCount:mode==='bot'?2:1;names[1]=aiMode?'ИИ':'Игрок 2';names[2]='Игрок 3';names[3]='Игрок 4';launch(id);startMusic()};
 }
 function toggleMusic(){if(musicOn){stopMusic();return}startMusic()}
-function startMusic(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();audioCtx.resume();musicOn=true;const btn=$('#musicToggle');if(btn)btn.classList.add('playing');if(musicTimer)clearInterval(musicTimer);let step=0;const chords=[[220,261.63,329.63],[196,246.94,293.66],[174.61,220,261.63],[196,246.94,329.63]];function note(freq,when,duration,volume){const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(volume,when+.8);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(when);osc.stop(when+duration+.05)}function chord(){if(!audioCtx||!musicOn)return;const now=audioCtx.currentTime;chords[step%chords.length].forEach((f,i)=>note(f/2,now+i*.12,5.5,.018));note(chords[step%chords.length][1]*2,now,3,.006);step++}chord();musicTimer=setInterval(chord,5200)}catch(e){musicOn=false}}
-function stopMusic(){musicOn=false;if(musicTimer)clearInterval(musicTimer);musicTimer=null;const btn=$('#musicToggle');if(btn)btn.classList.remove('playing')}
+function startMusic(){try{let player=document.getElementById('pbSoundCloud');if(player){player.remove();musicOn=false;const btn=$('#musicToggle');if(btn)btn.classList.remove('playing');return}player=document.createElement('iframe');player.id='pbSoundCloud';player.title='PartyBox cheerful game music — Forest Hopper';player.allow='autoplay';player.src='https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/1141289257&color=%23ff8a45&auto_play=true&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=true';player.style.cssText='position:fixed;z-index:9999;bottom:12px;left:12px;width:min(340px,calc(100vw - 24px));height:90px;border:1px solid #ffffff44;border-radius:16px;box-shadow:0 10px 30px #0008;background:#172139';document.body.appendChild(player);musicOn=true;const btn=$('#musicToggle');if(btn)btn.classList.add('playing')}catch(e){musicOn=false}}
+function stopMusic(){const p=document.getElementById('pbSoundCloud');if(p)p.remove();musicOn=false;const btn=$('#musicToggle');if(btn)btn.classList.remove('playing')}
 function showGameOver(message){if($('#gameOver'))return;const layer=document.createElement('div');layer.id='gameOver';layer.className='game-over';layer.innerHTML='<div class="game-over-card"><div class="game-over-spark">✦</div><div class="game-over-kicker">PARTYBOX • ИГРА ОКОНЧЕНА</div><h2>'+message+'</h2><button class="game-over-primary" id="gameAgain">ЕЩЁ РАЗ</button><button class="game-over-secondary" id="gameMenu">ВЫЙТИ В МЕНЮ</button></div>';document.body.appendChild(layer);$('#gameAgain').onclick=()=>{layer.remove();content.classList.remove('face-player-two');launch(current)};$('#gameMenu').onclick=()=>{layer.remove();content.classList.remove('face-player-two');screen.classList.add('hidden');home.classList.remove('hidden')}}
 function header(title,desc){content.innerHTML='<div class="section-kicker">PARTYBOX • '+players+' '+(players===1?'ИГРОК':players<5?'ИГРОКА':'ИГРОКОВ')+'</div><h1 class="game-title">'+title+'</h1><p class="game-desc">'+desc+'</p>';}
 function reaction(){header('⚡ Реакция!','Дождись зелёного сигнала. Нажми как можно быстрее!');content.insertAdjacentHTML('beforeend','<button class="big-action" id="reactBtn">НАЧАТЬ</button><div class="status" id="reactStatus">Фальстарт — и раунд проигран!</div><div class="score-row" id="reactScores"></div>');let phase='idle',timer=0,startAt=0,round=0,scores=Array(players).fill(null),active=0;const btn=$('#reactBtn'),status=$('#reactStatus');function next(){clearTimeout(timer);phase='wait';btn.style.background='#ffd45e';btn.textContent='ЖДИ...';status.textContent=players>1?'Ходит '+names[active]: 'Не торопись!';timer=setTimeout(()=>{phase='go';startAt=performance.now();btn.style.background='#91d6ad';btn.textContent='ЖМИ!!!';status.textContent='СЕЙЧАС!'},1200+Math.random()*2800)}btn.onclick=()=>{if(phase==='idle'||phase==='done'){active=round%players;next();return}if(phase==='wait'){clearTimeout(timer);phase='done';btn.style.background='#ff786e';btn.textContent='ФАЛЬСТАРТ!';status.textContent='Слишком рано 😅';scores[active]='X';finish();return}if(phase==='go'){let ms=Math.round(performance.now()-startAt);scores[active]=ms;phase='done';btn.style.background='#b4d2ff';btn.textContent=ms+' мс';status.textContent=names[active]+': '+ms+' мс';finish()}};function finish(){round++;$('#reactScores').innerHTML=scores.map((v,i)=>'<span class="score-pill">'+emojis[i]+' '+names[i]+': '+(v===null?'—':v==='X'?'фальстарт':v+' мс')+'</span>').join('');if(round>=players){status.textContent='Раунд завершён! Нажми, чтобы сыграть ещё.';round=0;scores=Array(players).fill(null)}else{status.textContent+=' Следующий: '+names[round%players]+' — нажми для старта.'}}}
@@ -186,8 +186,9 @@ function bolts(){
  draw();
 }
 function paintmaze(){
- header('Закрась лабиринт','Двигай шарик на одну соседнюю клетку за свайп. Закрась всё поле!');
+ header('Закрась лабиринт','Свайпни — шарик прокатится до стены и закрасит весь путь. Закрась всё поле!');
  const layouts=[
+  ['##','##'],
   ['..####.','.#####.','#######','#######','.#####.','..###..'],
   ['.#####.','#######','#######','..#####','..#####','...###.'],
   ['..####.','.######','#######','######.','#####..','.###...']
@@ -221,15 +222,18 @@ function paintmaze(){
  }
  function slide(dx,dy){
   if(busy)return;
-  const nx=ball.x+dx,ny=ball.y+dy,tile=cellAt(nx,ny);
-  if(!tile){help.textContent='Там край поля. Выбери соседнюю клетку.';return}
-  busy=true;
-  const from={x:ball.x,y:ball.y};ball={x:nx,y:ny};tile.paint=true;steps++;
-  boardEl.style.setProperty('--pm-dx',dx);boardEl.style.setProperty('--pm-dy',dy);boardEl.style.setProperty('--pm-from-x',(-dx*100)+'%');boardEl.style.setProperty('--pm-from-y',(-dy*100)+'%');
-  draw();
-  const done=board.every(c=>c.paint);
-  help.textContent=done?'Поле полностью закрашено! Отлично!':'Клетка закрашена. Продолжай!';
-  setTimeout(()=>{busy=false;if(done)setTimeout(()=>{level++;makeLevel();help.textContent='Новый уровень! Закрась все клетки.'},700)},115);
+  let x=ball.x,y=ball.y,path=[];
+  while(cellAt(x+dx,y+dy)){x+=dx;y+=dy;path.push({x,y})}
+  if(!path.length){help.textContent='Шарик упёрся в стену. Попробуй другое направление.';return}
+  busy=true;steps++;let n=0;
+  const animate=()=>{
+   if(n<path.length){const p=path[n++];ball={x:p.x,y:p.y};const tile=cellAt(p.x,p.y);if(tile)tile.paint=true;draw();requestAnimationFrame(()=>setTimeout(animate,42));return}
+   const done=board.every(c=>c.paint);
+   help.textContent=done?'Поле полностью закрашено! Отлично!':'Шарик докатился до стены. Выбирай следующее направление!';
+   busy=false;
+   if(done)setTimeout(()=>{level++;makeLevel();help.textContent='Новый уровень! Закрась все клетки.'},700);
+  };
+  animate();
  }
  let start=null;
  boardEl.addEventListener('pointerdown',e=>{if(busy)return;start={x:e.clientX,y:e.clientY};boardEl.setPointerCapture(e.pointerId);e.preventDefault()});
