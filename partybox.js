@@ -225,7 +225,7 @@ function paintmaze(){
   if(!tile){help.textContent='Там край поля. Выбери соседнюю клетку.';return}
   busy=true;
   const from={x:ball.x,y:ball.y};ball={x:nx,y:ny};tile.paint=true;steps++;
-  boardEl.style.setProperty('--pm-dx',dx);boardEl.style.setProperty('--pm-dy',dy);
+  boardEl.style.setProperty('--pm-dx',dx);boardEl.style.setProperty('--pm-dy',dy);boardEl.style.setProperty('--pm-from-x',(-dx*100)+'%');boardEl.style.setProperty('--pm-from-y',(-dy*100)+'%');
   draw();
   const done=board.every(c=>c.paint);
   help.textContent=done?'Поле полностью закрашено! Отлично!':'Клетка закрашена. Продолжай!';
