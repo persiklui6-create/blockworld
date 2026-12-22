@@ -159,7 +159,7 @@ function bolts(){
  $('#boltReset').onclick=()=>{stacks=[[0,1],[2,0],[1,3],[3,2],[],[]];moves=0;selected=-1;draw()};draw();
 }
 function paintmaze(){
- header('Закрась лабиринт','Свайпай вверх, вниз, влево или вправо. Шарик прокатится по клеткам и закрасит их. Заполни всё поле!');
+ header('Закрась лабиринт','Двигай шарик на одну соседнюю клетку за свайп. Закрась всё поле!');
  const layouts=[
   ['..####.','.#####.','#######','#######','.#####.','..###..'],
   ['.#####.','#######','#######','..#####','..#####','...###.'],
@@ -169,7 +169,7 @@ function paintmaze(){
  content.insertAdjacentHTML('beforeend',`
  <div class="pm-top"><span class="pm-level" id="pmLevel">УРОВЕНЬ 1</span><span class="pm-progress" id="pmProgress">0%</span></div>
  <div class="pm-board-wrap"><div class="pm-board" id="pmBoard" role="application" aria-label="Лабиринт"></div></div>
- <div class="pm-help" id="pmHelp">Проведи пальцем по полю в любом направлении</div>
+ <div class="pm-help" id="pmHelp">Свайпни к соседней клетке — один ход за раз</div>
  <div class="pm-controls"><button data-dir="up" aria-label="Вверх">↑</button><div><button data-dir="left" aria-label="Влево">←</button><button data-dir="down" aria-label="Вниз">↓</button><button data-dir="right" aria-label="Вправо">→</button></div></div>
  <button class="pm-reset" id="pmReset">↻ Начать уровень заново</button>`);
  const boardEl=$('#pmBoard'),help=$('#pmHelp');
@@ -193,13 +193,16 @@ function paintmaze(){
   $('#pmLevel').textContent='УРОВЕНЬ '+level;
  }
  function slide(dx,dy){
-  if(busy)return;let path=[],x=ball.x,y=ball.y;
-  while(cellAt(x+dx,y+dy)){x+=dx;y+=dy;path.push({x,y});}
-  if(!path.length){help.textContent='Там стена! Попробуй другое направление.';return}
-  busy=true;let n=0;const timer=setInterval(()=>{
-   const p=path[n++];ball={x:p.x,y:p.y};const tile=cellAt(p.x,p.y);if(tile)tile.paint=true;draw();
-   if(n>=path.length){clearInterval(timer);busy=false;steps++;const done=board.every(c=>c.paint);help.textContent=done?'Поле полностью закрашено! Отлично!':'Хорошо! Найди следующий незакрашенный участок.';if(done)setTimeout(()=>{level++;makeLevel();help.textContent='Новый уровень! Закрась все клетки.'},850)}
-  },75);
+  if(busy)return;
+  const nx=ball.x+dx,ny=ball.y+dy,tile=cellAt(nx,ny);
+  if(!tile){help.textContent='Там край поля. Выбери соседнюю клетку.';return}
+  busy=true;
+  const from={x:ball.x,y:ball.y};ball={x:nx,y:ny};tile.paint=true;steps++;
+  boardEl.style.setProperty('--pm-move-x',(dx*100)+'%');
+  draw();
+  const done=board.every(c=>c.paint);
+  help.textContent=done?'Поле полностью закрашено! Отлично!':'Клетка закрашена. Продолжай!';
+  setTimeout(()=>{busy=false;if(done)setTimeout(()=>{level++;makeLevel();help.textContent='Новый уровень! Закрась все клетки.'},700)},115);
  }
  let start=null;
  boardEl.addEventListener('pointerdown',e=>{if(busy)return;start={x:e.clientX,y:e.clientY};boardEl.setPointerCapture(e.pointerId);e.preventDefault()});
