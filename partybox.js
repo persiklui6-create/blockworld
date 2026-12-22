@@ -176,8 +176,7 @@ function paintmaze(){
  function makeLevel(){
   const mask=layouts[(level-1)%layouts.length];board=[];painted=0;steps=0;
   mask.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='#')board.push({x,y,paint:false})}));
-  ball={x:board.reduce((a,b)=>a.x<b.x?a:b).x,y:4};
-  if(!board.some(c=>c.x===ball.x&&c.y===ball.y)){const first=board[0];ball={x:first.x,y:first.y}}
+  const first=[...board].sort((a,b)=>b.y-a.y||a.x-b.x)[0];ball={x:first.x,y:first.y};
   const start=board.find(c=>c.x===ball.x&&c.y===ball.y);if(start)start.paint=true;
   draw();
  }
@@ -195,10 +194,10 @@ function paintmaze(){
  }
  function slide(dx,dy){
   if(busy)return;let path=[],x=ball.x,y=ball.y;
-  while(cellAt(x+dx,y+dy)){x+=dx;y+=dy;const c=cellAt(x,y);if(!c.paint){c.paint=true;path.push({x,y})}else path.push({x,y});}
+  while(cellAt(x+dx,y+dy)){x+=dx;y+=dy;path.push({x,y});}
   if(!path.length){help.textContent='Там стена! Попробуй другое направление.';return}
   busy=true;let n=0;const timer=setInterval(()=>{
-   const p=path[n++];ball={x:p.x,y:p.y};draw();
+   const p=path[n++];ball={x:p.x,y:p.y};const tile=cellAt(p.x,p.y);if(tile)tile.paint=true;draw();
    if(n>=path.length){clearInterval(timer);busy=false;steps++;const done=board.every(c=>c.paint);help.textContent=done?'Поле полностью закрашено! Отлично!':'Хорошо! Найди следующий незакрашенный участок.';if(done)setTimeout(()=>{level++;makeLevel();help.textContent='Новый уровень! Закрась все клетки.'},850)}
   },75);
  }
@@ -208,7 +207,7 @@ function paintmaze(){
  boardEl.addEventListener('pointercancel',()=>start=null);
  content.querySelectorAll('[data-dir]').forEach(btn=>btn.onclick=()=>{const d=btn.dataset.dir;slide(d==='right'?1:d==='left'?-1:0,d==='down'?1:d==='up'?-1:0)});
  const key=e=>{if(!screen.classList.contains('hidden')&&current==='paintmaze'){const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(d){e.preventDefault();slide(...d)}}};
- window.addEventListener('keydown',key);
+ if(window.__partyboxPaintMazeKey)window.removeEventListener('keydown',window.__partyboxPaintMazeKey);window.__partyboxPaintMazeKey=key;window.addEventListener('keydown',key);
  $('#pmReset').onclick=()=>{makeLevel();help.textContent='Уровень начат заново.'};
  makeLevel();
 }
