@@ -41,6 +41,7 @@ for(let i=0;i<cloudClusterCount;i++){
 }
 cloudMesh.instanceMatrix.needsUpdate=true;cloudLayer.add(cloudMesh);
 renderer.shadowMap.enabled=gameSettings.shadows;renderer.shadowMap.autoUpdate=true;renderer.shadowMap.needsUpdate=true;sun.castShadow=gameSettings.shadows;scene.fog.density=.11/gameSettings.renderDistance;
+let worldSeed=0;
 const pixelTextureCache=new Map();
 function pixelTexture(type,face="side"){
  const cacheKey=type+":"+face;if(pixelTextureCache.has(cacheKey))return pixelTextureCache.get(cacheKey);
@@ -199,7 +200,6 @@ function makeReliefBlockGeometry(){
 const cube=makeReliefBlockGeometry(), world=new Map(), blockMeshes={}, meshIndex=new Map(), localPatchMeshes=new Set(),waterPatchMeshes=new Set();
 const CHUNK_SIZE=16, key=(x,y,z)=>`${x},${y},${z}`, chunkKey=(x,z)=>`${x},${z}`;
 const loadedChunks=new Set();let generatingWorld=false,legacyWorld=false;const editedBlocks=new Map(),fallingSand=new Set(),surfaceCache=new Map(),pendingChunks=[],pendingChunkSet=new Set(),pendingWorldEdits=new Map();
-let worldSeed=0;
 function hash2(x,z,seed=worldSeed){
  let n=Math.imul(x|0,374761393)+Math.imul(z|0,668265263)+Math.imul(seed|0,1442695041);
  n=Math.imul(n^(n>>>13),1274126177);n^=n>>>16;
