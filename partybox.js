@@ -219,7 +219,7 @@ function bolts(){
   if(nut){nut.classList.add('nut-unscrew-spin');}
   setTimeout(()=>{
    stacks[i].push(stacks[src].pop());moves++;busy=false;draw();
-   if(isSolved()){status.textContent='Все цвета собраны! Отличная работа.';$('#boltNote').textContent='Уровень '+level+' пройден за '+moves+' ходов.';setTimeout(()=>showGameOver('Уровень '+level+' пройден!'),350)}
+   if(isSolved()){status.textContent='Все цвета собраны! Отличная работа.';$('#boltNote').innerHTML='Уровень '+level+' пройден за '+moves+' ходов. <button class="bolt-continue" id="boltContinue">СЛЕДУЮЩИЙ УРОВЕНЬ →</button>';$('#boltContinue').onclick=()=>{level++;setup()}}
    else status.textContent='Гайка закручена на место. Продолжай сортировку.';
   },520);
  }
