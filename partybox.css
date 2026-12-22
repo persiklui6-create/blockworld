@@ -270,3 +270,31 @@ footer{color:#72809d;letter-spacing:2.5px;margin:30px 0 8px}
 /* 0.6.2: polished sliding maze + compact music player */
 .pm-board{touch-action:none;user-select:none}.pm-cell{transition:background .18s ease,box-shadow .18s ease}.pm-cell.painted{animation:paint-pop .18s ease-out}.pm-ball{transition:transform .08s linear;will-change:transform}
 #pbSoundCloud{color-scheme:light}
+
+/* PartyBox 0.7.0 — machined 3D nuts and bolts sorting */
+.bolt-levelbar{max-width:560px;margin:12px auto 8px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bolt-levelbar>div{display:flex;flex-direction:column;align-items:center;gap:3px;color:#f2f4ff;letter-spacing:1px;font-size:13px;font-weight:1000}
+.bolt-levelbar small{font-size:9px;color:#aeb9d0;letter-spacing:1.8px}
+.bolt-small{width:38px;height:36px;border:1px solid #ffffff25;border-radius:12px;background:#27334c;color:#fff;font-size:25px;font-weight:800}
+.bolt-status{max-width:560px;margin:10px auto 14px;min-height:42px;padding:11px 14px;border:1px solid #ffffff18;border-radius:13px;background:#202b42;color:#e7ecf8;text-align:center;font-size:12px;font-weight:750}
+.bolt-board3d{max-width:570px;margin:0 auto;padding:18px 10px 15px;display:grid;gap:9px 5px;align-items:end;perspective:850px;perspective-origin:50% 35%;border:1px solid #ffffff14;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#354363 0,#1c2942 55%,#121c30 100%);box-shadow:inset 0 2px 12px #ffffff0c,0 15px 35px #03081780}
+.bolt-column3{height:clamp(164px,27vh,220px);min-width:0;position:relative;display:block;border:0;background:transparent;overflow:visible;touch-action:manipulation}
+.bolt-metal-base{position:absolute;z-index:1;bottom:7px;left:50%;width:82%;height:13px;transform:translateX(-50%);border-radius:50%;background:linear-gradient(180deg,#f3f7fc 0%,#8797aa 22%,#3e4b5c 68%,#1d2939 100%);box-shadow:0 7px 8px #020711aa,0 1px 1px #ffffffaa}
+.bolt-metal-base:after{content:"";position:absolute;inset:2px 8px 6px;border-radius:50%;background:linear-gradient(90deg,#68788a,#f3f7fc 45%,#657487)}
+.bolt-metal-rod{position:absolute;z-index:2;bottom:15px;left:50%;width:13px;height:calc(100% - 34px);transform:translateX(-50%);border-radius:5px 5px 2px 2px;background:linear-gradient(90deg,#3d4b5c 0%,#9ba9b9 17%,#f2f5f8 35%,#9ba8b7 55%,#536274 83%,#263345 100%);box-shadow:inset 1px 0 1px #fff9,2px 1px 4px #020817aa}
+.bolt-thread{position:absolute;z-index:3;left:calc(50% - 9px);bottom:21px;width:18px;height:calc(100% - 48px);background:repeating-linear-gradient(180deg,transparent 0 4px,#dce4ed 4px 6px,#586779 6px 8px,transparent 8px 10px);opacity:.9;pointer-events:none}
+.bolt-nut3{position:absolute;z-index:4;left:50%;bottom:calc(21px + var(--nut-index)*27px);width:clamp(35px,10vw,51px);height:27px;transform:translateX(-50%);display:block;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:linear-gradient(105deg,#172232 0%,color-mix(in srgb,var(--nut) 70%,#111827) 12%,var(--nut) 30%,color-mix(in srgb,var(--nut) 55%,white) 47%,var(--nut) 65%,color-mix(in srgb,var(--nut) 45%,#101827) 100%);filter:drop-shadow(0 4px 3px #030817b8);box-shadow:inset 0 2px 3px #ffffffb0,inset 0 -4px 4px #10182788;transition:filter .15s ease}
+.bolt-nut3:before{content:"";position:absolute;inset:2px 4px 3px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);border:1px solid #ffffff70;background:linear-gradient(145deg,#ffffff55,transparent 45%,#10182755)}
+.bolt-hole{position:absolute;z-index:2;left:50%;top:50%;width:12px;height:12px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 42% 36%,#080f1a 0 35%,#465568 39% 53%,#d6e0eb 57% 69%,#273344 74%);box-shadow:0 1px 2px #000b,inset 0 1px 2px #000}
+.bolt-topnut{cursor:pointer;transform:translateX(-50%) translateY(-2px);filter:drop-shadow(0 5px 4px #000b) brightness(1.08)}
+.bolt-column3.is-selected .bolt-topnut{filter:drop-shadow(0 0 7px #ffe18a) drop-shadow(0 5px 4px #000b) brightness(1.16)}
+.bolt-column3.is-selected:after{content:"";position:absolute;z-index:5;left:50%;bottom:calc(23px + (var(--top-index,0))*27px);width:60px;height:34px;transform:translateX(-50%);border:1px solid #ffe18a88;border-radius:9px;pointer-events:none}
+.nut-unscrew-spin{animation:nut-unscrew-axis .52s cubic-bezier(.25,.72,.2,1) forwards}
+@keyframes nut-unscrew-axis{0%{transform:translateX(-50%) translateY(-2px) rotateY(0deg) translateZ(0)}35%{transform:translateX(-50%) translateY(-8px) rotateY(180deg) translateZ(13px)}72%{transform:translateX(-50%) translateY(-13px) rotateY(360deg) translateZ(9px)}100%{transform:translateX(-50%) translateY(-2px) rotateY(540deg) translateZ(0)}}
+.bolt-toolbar{max-width:560px;margin:12px auto;display:flex;justify-content:space-between;gap:8px}
+.bolt-stat{padding:8px 11px;border-radius:10px;background:#202b42;color:#dce5f7;font-size:10px;font-weight:1000;letter-spacing:.6px}
+.bolt-actions{max-width:560px;margin:10px auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bolt-actions button{min-height:42px;border:1px solid #ffffff20;border-radius:12px;background:#293650;color:#f4f6ff;font-size:10px;font-weight:1000;letter-spacing:.3px}
+.bolt-actions button:active,.bolt-small:active{transform:scale(.97)}
+.bolt-levelnote{max-width:560px;margin:12px auto;color:#9eacc4;text-align:center;font-size:11px}
+@media(max-width:390px){.bolt-board3d{gap:6px 2px;padding:12px 5px}.bolt-column3{height:174px}.bolt-nut3{height:24px;bottom:calc(21px + var(--nut-index)*24px)}.bolt-actions button{font-size:9px}.bolt-hole{width:10px;height:10px}}
