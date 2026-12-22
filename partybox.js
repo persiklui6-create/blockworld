@@ -164,5 +164,5 @@ function ringtoss(){
  function toss(){if(rings<=0)return;rings--;const aim=Math.random()*100,hit=Math.abs(aim-50)<18;ring.style.left=aim+'%';ring.classList.remove('ring-animate');void ring.offsetWidth;ring.classList.add('ring-animate');setTimeout(()=>{if(hit){score+=Math.abs(aim-50)<7?3:1;$('#rtStatus').textContent='Попал на стойку!'}else $('#rtStatus').textContent='Кольцо мимо!';turn=(turn+1)%players;paint();if(rings===0)showGameOver('Очки: '+score)},650)}$('#rtThrow').onclick=toss;scene.onpointerup=()=>{if(drag){drag=false;toss()}};paint();
 }
 
-if('serviceWorker'in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./partybox-sw.js?v=0.3.8').catch(()=>{}))}
+if('serviceWorker'in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./partybox-sw.js?v=0.4.0').catch(()=>{}))}
 })();
