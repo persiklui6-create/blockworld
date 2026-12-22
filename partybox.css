@@ -234,3 +234,33 @@ footer{color:#72809d;letter-spacing:2.5px;margin:30px 0 8px}
 @media(min-width:600px){.game-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.game-card{min-height:235px;padding:17px}.hero{min-height:285px}}
 @media(max-width:430px){.app{padding-left:15px;padding-right:15px}.hero{padding:24px 19px;min-height:235px}.hero-copy{max-width:70%}.hero h1{font-size:clamp(35px,9vw,45px)}.hero-art{width:42%;opacity:.95}.cube-one{right:13px;top:87px;width:61px;height:61px}.cube-two{right:92px;top:139px}.orbit-one{right:-80px}.orbit-two{right:-54px}.hero-star{right:13px}.game-grid{gap:11px}.game-card{min-height:202px;padding:12px;border-radius:19px}.game-art{height:91px}.game-card strong{font-size:18px}.game-card small{font-size:11px}}
 @media(prefers-reduced-motion:no-preference){.hero-cube{animation:float-cube 5s ease-in-out infinite}.cube-two{animation-delay:-2s}@keyframes float-cube{50%{transform:translateY(-8px) rotate(36deg)}}}
+
+/* PartyBox 0.6.1 — tactile hardware + smooth maze */
+.bolt-board{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;padding:22px 3px 28px;perspective:900px}
+.bolt-slot{height:190px;border:1px solid #ffffff50;border-radius:19px;overflow:visible;background:radial-gradient(ellipse at 50% 5%,#53627b,#25334c 65%,#18243a);box-shadow:inset 0 2px 5px #ffffff20,0 9px 18px #03081766;transform:translateZ(0);transition:transform .2s,filter .2s}
+.bolt-slot:active{transform:translateY(2px)}
+.bolt-base{position:absolute;bottom:10px;left:50%;width:76%;height:19px;transform:translateX(-50%);border-radius:50%;background:linear-gradient(180deg,#c9d5e4,#697a94 45%,#35445c);box-shadow:0 5px 7px #050a16,inset 0 2px 2px #fff9}
+.bolt-rod{position:absolute;bottom:22px;left:calc(50% - 6px);height:145px;width:12px;border-radius:8px 8px 3px 3px;background:linear-gradient(90deg,#3f4b60 0%,#a9b9cc 22%,#f1f5fa 47%,#8999ad 72%,#3c4a60 100%);box-shadow:2px 0 4px #07101d,inset 0 0 2px #fff}
+.bolt-nut{position:absolute;z-index:2;left:50%;bottom:calc(28px + var(--stack)*30px);width:54px;height:31px;transform:translateX(-50%);display:block;clip-path:polygon(24% 0,76% 0,100% 50%,76% 100%,24% 100%,0 50%);background:linear-gradient(155deg,color-mix(in srgb,var(--nut),white 45%),var(--nut) 35%,color-mix(in srgb,var(--nut),black 35%) 78%,color-mix(in srgb,var(--nut),white 15%));filter:drop-shadow(0 5px 3px #050a18aa);transition:bottom .38s cubic-bezier(.2,.8,.2,1),filter .2s}
+.bolt-nut:before{content:"";position:absolute;inset:3px 5px;border-radius:3px;background:linear-gradient(145deg,#ffffff65,transparent 45%,#0003);clip-path:polygon(24% 0,76% 0,100% 50%,76% 100%,24% 100%,0 50%)}
+.bolt-nut i{position:absolute;left:50%;top:50%;width:19px;height:13px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at 35% 25%,#101b2b,#43516a 55%,#101827 75%);box-shadow:inset 0 2px 3px #000,0 1px 1px #ffffff80}
+.bolt-slot.picked{outline:2px solid #ffd36a;box-shadow:0 0 0 5px #ffd36a22,0 12px 28px #03081788,inset 0 2px 5px #ffffff25}
+.bolt-slot.picked .bolt-nut{animation:nut-turn .85s ease-in-out infinite;filter:drop-shadow(0 5px 4px #0009) drop-shadow(0 0 7px #ffd36a88)}
+.bolt-slot.unscrewing .bolt-nut:last-of-type{animation:nut-unscrew .46s ease-in forwards}
+.bolt-slot.receiving{animation:bolt-receive .4s ease}
+@keyframes nut-turn{0%{rotate:0deg}50%{rotate:24deg}100%{rotate:0deg}}
+@keyframes nut-unscrew{0%{translate:0 0;rotate:0deg}65%{translate:0 -15px;rotate:160deg}100%{translate:0 -27px;rotate:280deg;opacity:.3}}
+@keyframes bolt-receive{0%{transform:scale(1)}45%{transform:scale(1.055)}100%{transform:scale(1)}}
+.pm-board{gap:7px;padding:14px;border-radius:24px;background:linear-gradient(145deg,#202e4b,#111b31);border:1px solid #ffffff20;box-shadow:0 18px 36px #02081799,inset 0 1px #ffffff24;touch-action:pan-y}
+.pm-cell{position:relative;border-radius:9px;transition:background .22s ease,filter .22s ease,box-shadow .22s ease;overflow:hidden}
+.pm-cell.open{background:linear-gradient(145deg,#31415e,#202d47);box-shadow:inset 0 2px 3px #ffffff12,inset 0 -3px 5px #050b19}
+.pm-cell.painted{background:linear-gradient(145deg,#ff9aa8 0%,#f45f7c 58%,#c83c63 100%);box-shadow:inset 0 2px 3px #ffffff65,inset 0 -4px 5px #8c2847,0 2px 5px #050b1c66;animation:paint-pop .24s cubic-bezier(.2,.8,.2,1)}
+.pm-cell.void{background:transparent;box-shadow:none}
+.pm-ball{width:72%;height:72%;border-radius:50%;background:radial-gradient(circle at 30% 23%,#fff 0 5%,#fff5 8%,#ffe27b 20%,#ff9e35 60%,#c64c27 100%);border:2px solid #fff9;box-shadow:0 5px 9px #08132699,inset -4px -5px 8px #a83b3b66;animation:ball-bob 1.8s ease-in-out infinite}
+.pm-ball i{background:#fff9;filter:blur(1px)}
+@keyframes paint-pop{0%{filter:brightness(1.5);transform:scale(.9)}100%{filter:brightness(1);transform:scale(1)}}
+@keyframes ball-bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.04)}}
+.pm-controls{display:none!important}
+.pm-help{margin:13px auto 10px;max-width:420px;min-height:32px;color:#b8c5df}
+.pm-reset{margin-top:8px}
+@media(max-width:430px){.bolt-slot{height:164px}.bolt-rod{height:122px}.bolt-nut{width:47px;height:27px;bottom:calc(25px + var(--stack)*26px)}.pm-board{gap:5px;padding:10px}}
