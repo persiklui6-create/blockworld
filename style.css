@@ -412,3 +412,23 @@
 .worldPicker{margin-top:4px}.worldPicker .backMenu{height:38px;margin:0 0 18px;text-align:left;background:transparent;border:0;padding-left:0;color:#c8d8c8}
 #worldPicker #worldList{max-height:28vh;overflow:auto}
 @media(max-width:600px){#menu{padding:12px}#menu .panel{margin:0;width:min(420px,100%);max-height:calc(100dvh - 24px)}#menu .brand{text-align:center}#menu .brand small{text-align:center}#menu .tagline{text-align:center}}
+
+#menu{background:linear-gradient(180deg,#0005,#0009),var(--world-shot,linear-gradient(135deg,#83b8d0 0 40%,#638b4d 40% 100%));background-size:cover;background-position:center}
+#menu:before,#menu:after{display:none}
+#menu .panel{width:min(520px,calc(100vw - 28px));max-height:calc(100dvh - 30px);margin:auto;padding:clamp(20px,4vh,34px);background:rgba(20,25,23,.78);border:2px solid #ffffff40;border-radius:3px;box-shadow:0 12px 50px #0008;backdrop-filter:blur(5px)}
+#menu .brand,#menu .brand small,#menu .tagline{text-align:center}
+.mainMenuButtons{display:grid;gap:12px;width:min(390px,100%);margin:0 auto}
+#menu .mainMenuButtons>button{height:58px;margin:0;border-radius:2px;text-align:center;padding:0 12px;font-size:17px;font-weight:800;background:#687c6a;border:2px solid #a8b5a6;box-shadow:inset 0 2px #ffffff30,0 4px #0005;color:white;text-shadow:1px 2px #0008}
+#menu .mainMenuButtons>button.primary{background:#6c984e;border-color:#a9c987}
+.menuSplit{display:grid;grid-template-columns:1fr 1fr;gap:0;border:2px solid #a8b5a6;box-shadow:0 4px #0005}
+#menu .menuSplit button{height:48px;margin:0;border:0;border-radius:0;background:#687c6a;color:white;font-weight:800}
+#menu .menuSplit button+button{border-left:2px solid #a8b5a6}
+#menu .mainMenuButtons button:active{transform:translateY(2px);filter:brightness(1.15)}
+#worldList{display:grid;gap:8px;max-height:42vh;overflow:auto;margin:12px 0}
+.worldEmpty{padding:24px 12px;text-align:center;color:#e4e8e3;background:#ffffff12;border:1px solid #ffffff30}
+#worldList .worldRow{display:flex;align-items:center;gap:10px;padding:9px;background:#26342b;border:1px solid #82977f}
+#worldList .worldInfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#worldList .worldInfo strong{color:white;overflow-wrap:anywhere}#worldList .worldInfo small{color:#b8c7ba}
+#worldList .worldPlay,#worldList .worldDelete{margin:0;padding:9px 12px;border-radius:2px}
+#worldPicker #newWorld{width:100%;height:50px;margin:8px 0}
+@media(max-width:600px){#menu{padding:12px}#menu .panel{width:min(460px,100%);max-height:calc(100dvh - 24px);padding:20px}}
