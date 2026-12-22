@@ -5,13 +5,13 @@ $('#playerPick').addEventListener('click',e=>{const b=e.target.closest('button[d
 document.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>start(b.dataset.game)));
 $('#backBtn').addEventListener('click',()=>{screen.classList.add('hidden');home.classList.remove('hidden');});
 function start(id){current=id;showSetup(id)}
-function launch(id){home.classList.add('hidden');screen.classList.remove('hidden');content.classList.remove('face-player-two');content.innerHTML='';({reaction,tap,memory,color,tanks,checkers,chess,darts,archery,blockblast,balls,footballpool,animalstack,bolts,ringtoss})[id]();content.insertAdjacentHTML('afterbegin','<button class="music-toggle" id="musicToggle" aria-label="Музыка">♫ <span>МУЗЫКА</span></button>');$('#musicToggle').onclick=toggleMusic;if(musicOn)$('#musicToggle').classList.add('playing');}
+function launch(id){home.classList.add('hidden');screen.classList.remove('hidden');content.classList.remove('face-player-two');content.innerHTML='';({reaction,tap,memory,color,tanks,checkers,chess,darts,archery,blockblast,balls,footballpool,animalstack,bolts,ringtoss,paintmaze})[id]();content.insertAdjacentHTML('afterbegin','<button class="music-toggle" id="musicToggle" aria-label="Музыка">♫ <span>МУЗЫКА</span></button>');$('#musicToggle').onclick=toggleMusic;if(musicOn)$('#musicToggle').classList.add('playing');}
 function showSetup(id){
- const titles={reaction:'Реакция!',tap:'Тап-батл',memory:'Запомни!',color:'Цветолов',tanks:'Танчики',checkers:'Шашки',chess:'Шахматы',darts:'Дартс',archery:'Стрельба из лука',blockblast:'Блок Бласт',balls:'Съешь больше шариков',footballpool:'Футбольный пул',animalstack:'Животные стопкой',bolts:'Гайки и болты',ringtoss:'Кольцеброс'};
- const desc={archery:'Настрой ветер и выбери, с кем играть.',darts:'Выбери темп и соперника.',checkers:'Настрой партию перед первым ходом.'};
+ const titles={reaction:'Реакция!',tap:'Тап-батл',memory:'Запомни!',color:'Цветолов',tanks:'Танчики',checkers:'Шашки',chess:'Шахматы',darts:'Дартс',archery:'Стрельба из лука',blockblast:'Блок Бласт',balls:'Съешь больше шариков',footballpool:'Футбольный пул',animalstack:'Животные стопкой',bolts:'Гайки и болты',ringtoss:'Кольцеброс',paintmaze:'Закрась лабиринт'};
+ const desc={paintmaze:'Прокати шарик по клеткам и закрась всё поле. Свайпай в нужную сторону.',archery:'Настрой ветер и выбери, с кем играть.',darts:'Выбери темп и соперника.',checkers:'Настрой партию перед первым ходом.'};
  home.classList.add('hidden');screen.classList.remove('hidden');
  content.innerHTML='<div class="setup-screen"><div class="section-kicker">НАСТРОЙКА ИГРЫ</div><h1 class="game-title">'+titles[id]+'</h1><p class="game-desc">'+(desc[id]||'Выбери сложность и режим игры.')+'</p><div class="setup-panel" id="difficultyPanel"><div class="setup-label"><strong>СЛОЖНОСТЬ</strong><b id="difficultyName">Нормально</b></div><input id="difficultySlider" class="difficulty-slider" type="range" min="1" max="5" value="'+difficulty+'"><div class="difficulty-ends"><span>Легко</span><span>Сложно</span></div></div><div class="setup-label mode-label"><strong>КАК ИГРАЕМ?</strong></div><div class="setup-modes"><button class="setup-mode selected" data-mode="solo"><span>☀</span><b>Соло</b><small>Один</small></button><button class="setup-mode" data-mode="bot"><span>◉</span><b>С ботом</b><small>Против ИИ</small></button><button class="setup-mode" data-mode="friends"><span>✦</span><b>С друзьями</b><small>Вместе</small></button></div><div id="friendCount" class="friend-count hidden"><span>Игроков</span><div class="player-pick" id="setupPlayerPick"><button data-count="2" class="selected">2</button><button data-count="3">3</button><button data-count="4">4</button></div></div><button class="setup-play" id="setupPlay">НАЧАТЬ ИГРУ <span>→</span></button><button class="setup-back" id="setupBack">← К выбору игр</button></div>';
- if(id!=='archery')$('#difficultyPanel').classList.add('hidden');if(!['checkers','darts','archery','footballpool','animalstack','bolts','ringtoss'].includes(id))content.querySelector('[data-mode="bot"]').classList.add('hidden');const namesD=['','Очень легко','Легко','Нормально','Сложно','Эксперт'];const slider=$('#difficultySlider');slider.oninput=()=>{difficulty=+slider.value;$('#difficultyName').textContent=namesD[difficulty]};
+ if(id!=='archery')$('#difficultyPanel').classList.add('hidden');if(id==='paintmaze'){content.querySelector('.mode-label').classList.add('hidden');content.querySelector('.setup-modes').classList.add('hidden');}if(!['checkers','darts','archery','footballpool','animalstack','bolts','ringtoss'].includes(id))content.querySelector('[data-mode="bot"]').classList.add('hidden');const namesD=['','Очень легко','Легко','Нормально','Сложно','Эксперт'];const slider=$('#difficultySlider');slider.oninput=()=>{difficulty=+slider.value;$('#difficultyName').textContent=namesD[difficulty]};
  let mode='solo',friendCount=2;content.querySelectorAll('[data-mode]').forEach(btn=>btn.onclick=()=>{mode=btn.dataset.mode;content.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('selected',x===btn));$('#friendCount').classList.toggle('hidden',mode!=='friends')});
  $('#setupPlayerPick').onclick=e=>{const btn=e.target.closest('[data-count]');if(!btn)return;friendCount=+btn.dataset.count;$('#setupPlayerPick').querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x===btn))};
  $('#setupBack').onclick=()=>{screen.classList.add('hidden');home.classList.remove('hidden')};
@@ -158,6 +158,61 @@ function bolts(){
  board.onclick=e=>{let b=e.target.closest('[data-slot]');if(!b)return;let i=+b.dataset.slot;if(selected<0){if(stacks[i].length){selected=i;$('#boltStatus').textContent='Теперь выбери болт для гайки.'}}else if(i===selected){selected=-1}else if(stacks[i].length<3&&(!stacks[i].length||stacks[i][stacks[i].length-1]===stacks[selected][stacks[selected].length-1])){stacks[i].push(stacks[selected].pop());moves++;selected=-1;if(stacks.every(s=>s.length===0||s.every(v=>v===s[0]))&&stacks.slice(0,4).every(s=>s.length===0||s.length===2))showGameOver('Гайки рассортированы!');}else{$('#boltStatus').textContent='Сюда нельзя — нужен такой же цвет и свободное место.'}draw()};
  $('#boltReset').onclick=()=>{stacks=[[0,1],[2,0],[1,3],[3,2],[],[]];moves=0;selected=-1;draw()};draw();
 }
+function paintmaze(){
+ header('Закрась лабиринт','Свайпай вверх, вниз, влево или вправо. Шарик прокатится по клеткам и закрасит их. Заполни всё поле!');
+ const layouts=[
+  ['..####.','.#####.','#######','#######','.#####.','..###..'],
+  ['.#####.','#######','#######','..#####','..#####','...###.'],
+  ['..####.','.######','#######','######.','#####..','.###...']
+ ];
+ let level=1,painted=0,board=[],ball={x:0,y:0},busy=false,steps=0;
+ content.insertAdjacentHTML('beforeend',`
+ <div class="pm-top"><span class="pm-level" id="pmLevel">УРОВЕНЬ 1</span><span class="pm-progress" id="pmProgress">0%</span></div>
+ <div class="pm-board-wrap"><div class="pm-board" id="pmBoard" role="application" aria-label="Лабиринт"></div></div>
+ <div class="pm-help" id="pmHelp">Проведи пальцем по полю в любом направлении</div>
+ <div class="pm-controls"><button data-dir="up" aria-label="Вверх">↑</button><div><button data-dir="left" aria-label="Влево">←</button><button data-dir="down" aria-label="Вниз">↓</button><button data-dir="right" aria-label="Вправо">→</button></div></div>
+ <button class="pm-reset" id="pmReset">↻ Начать уровень заново</button>`);
+ const boardEl=$('#pmBoard'),help=$('#pmHelp');
+ function makeLevel(){
+  const mask=layouts[(level-1)%layouts.length];board=[];painted=0;steps=0;
+  mask.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='#')board.push({x,y,paint:false})}));
+  ball={x:board.reduce((a,b)=>a.x<b.x?a:b).x,y:4};
+  if(!board.some(c=>c.x===ball.x&&c.y===ball.y)){const first=board[0];ball={x:first.x,y:first.y}}
+  const start=board.find(c=>c.x===ball.x&&c.y===ball.y);if(start)start.paint=true;
+  draw();
+ }
+ function cellAt(x,y){return board.find(c=>c.x===x&&c.y===y)}
+ function draw(){
+  const mask=layouts[(level-1)%layouts.length],width=mask[0].length,height=mask.length;
+  boardEl.style.gridTemplateColumns='repeat('+width+', minmax(0,1fr))';boardEl.innerHTML='';
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+   const cell=cellAt(x,y),el=document.createElement('div');el.className='pm-cell'+(cell?(cell.paint?' painted':' open'):' void');
+   if(cell&&x===ball.x&&y===ball.y){el.classList.add('has-ball');el.innerHTML='<span class="pm-ball"><i></i></span>'}
+   boardEl.appendChild(el);
+  }
+  const total=board.length;$('#pmProgress').textContent=Math.round(board.filter(c=>c.paint).length/total*100)+'%';
+  $('#pmLevel').textContent='УРОВЕНЬ '+level;
+ }
+ function slide(dx,dy){
+  if(busy)return;let path=[],x=ball.x,y=ball.y;
+  while(cellAt(x+dx,y+dy)){x+=dx;y+=dy;const c=cellAt(x,y);if(!c.paint){c.paint=true;path.push({x,y})}else path.push({x,y});}
+  if(!path.length){help.textContent='Там стена! Попробуй другое направление.';return}
+  busy=true;let n=0;const timer=setInterval(()=>{
+   const p=path[n++];ball={x:p.x,y:p.y};draw();
+   if(n>=path.length){clearInterval(timer);busy=false;steps++;const done=board.every(c=>c.paint);help.textContent=done?'Поле полностью закрашено! Отлично!':'Хорошо! Найди следующий незакрашенный участок.';if(done)setTimeout(()=>{level++;makeLevel();help.textContent='Новый уровень! Закрась все клетки.'},850)}
+  },75);
+ }
+ let start=null;
+ boardEl.addEventListener('pointerdown',e=>{if(busy)return;start={x:e.clientX,y:e.clientY};boardEl.setPointerCapture(e.pointerId);e.preventDefault()});
+ boardEl.addEventListener('pointerup',e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;if(Math.hypot(dx,dy)<18)return;if(Math.abs(dx)>Math.abs(dy))slide(dx>0?1:-1,0);else slide(0,dy>0?1:-1)});
+ boardEl.addEventListener('pointercancel',()=>start=null);
+ content.querySelectorAll('[data-dir]').forEach(btn=>btn.onclick=()=>{const d=btn.dataset.dir;slide(d==='right'?1:d==='left'?-1:0,d==='down'?1:d==='up'?-1:0)});
+ const key=e=>{if(!screen.classList.contains('hidden')&&current==='paintmaze'){const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(d){e.preventDefault();slide(...d)}}};
+ window.addEventListener('keydown',key);
+ $('#pmReset').onclick=()=>{makeLevel();help.textContent='Уровень начат заново.'};
+ makeLevel();
+}
+
 function ringtoss(){
  header('Кольцеброс','Потяни кольцо назад, наведи на стойку и отпусти. Чем точнее — тем больше очков.');
  let score=0,turn=0,rings=5,drag=false,startX=50,aimX=50;
@@ -170,5 +225,5 @@ function ringtoss(){
  function release(){if(!drag)return;drag=false;rings--;const targets=[25,50,75],nearest=targets.reduce((a,b)=>Math.abs(b-aimX)<Math.abs(a-aimX)?b:a),dist=Math.abs(nearest-aimX);ring.style.left=aimX+'%';ring.classList.remove('ring-animate');void ring.offsetWidth;ring.classList.add('ring-animate');setTimeout(()=>{if(dist<5){score+=nearest===50?3:2;$('#rtStatus').textContent='Точное попадание! +'+(nearest===50?3:2)}else if(dist<12){score++;$('#rtStatus').textContent='Зацепил стойку! +1'}else $('#rtStatus').textContent='Мимо! Попробуй ещё.';turn=(turn+1)%players;paint();if(rings===0)showGameOver('Очки: '+score)},650);aim.style.display='none'}
  scene.onpointerdown=begin;scene.onpointermove=move;scene.onpointerup=release;$('#rtThrow').onclick=()=>{if(!drag){drag=true;aimX=50;release()}};paint();
 }
-if('serviceWorker'in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./partybox-sw.js?v=0.4.0').catch(()=>{}))}
+if('serviceWorker'in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./partybox-sw.js?v=0.5.0').catch(()=>{}))}
 })();
