@@ -8,17 +8,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PartyBox">
 <link rel="manifest" href="partybox.webmanifest">
-<link rel="stylesheet" href="partybox.css?v=0.4.1">
+<link rel="stylesheet" href="partybox.css?v=0.5.0">
 <title>PartyBox — мини-игры</title>
 <style>.top-meta{display:flex;align-items:center;gap:10px}.app-version{font-size:10px;font-weight:1000;letter-spacing:.6px;color:#777985;background:#eae7df;border-radius:8px;padding:5px 8px}</style>
 </head>
 <body>
 <div class="app">
-<header class="topbar"><div class="brand"><span class="brand-mark">✦</span><span>party<span>box</span></span></div><div class="top-meta"><span class="app-version">v0.4.1</span><span class="offline"><i></i> OFFLINE</span></div></header>
+<header class="topbar"><div class="brand"><span class="brand-mark">✦</span><span>party<span>box</span></span></div><div class="top-meta"><span class="app-version">v0.5.0</span><span class="offline"><i></i> OFFLINE</span></div></header>
 <main id="home">
 <section class="hero"><div class="hero-copy"><div class="eyebrow">МИНИ-ИГРЫ ДЛЯ КОМПАНИИ</div><h1>Собрались?<br><em>Погнали!</em></h1><p>Быстрые игры для тебя и друзей. Один телефон — много веселья.</p></div><div class="hero-art" aria-hidden="true"><div class="blob blob-a">✦</div><div class="blob blob-b">●</div><div class="mascot">😎</div><div class="spark">✳</div></div></section>
 <section class="players"><div><div class="section-kicker">КТО ИГРАЕТ?</div><div class="players-sub">Выбери количество игроков</div></div><div class="player-pick" id="playerPick"><button data-count="1" class="selected">1</button><button data-count="2">2</button><button data-count="3">3</button><button data-count="4">4</button></div></section>
-<section class="games-head"><div><div class="section-kicker">КОЛЛЕКЦИЯ</div><h2>Выбирай игру</h2></div><span class="game-count">15 ИГР</span></section>
+<section class="games-head"><div><div class="section-kicker">КОЛЛЕКЦИЯ</div><h2>Выбирай игру</h2></div><span class="game-count">16 ИГР</span></section>
 <section class="game-grid">
 <button class="game-card card-coral" data-game="reaction"><span class="game-art"><svg viewBox="0 0 180 100" role="img" aria-label="Большая красная кнопка"><ellipse cx="90" cy="82" rx="66" ry="13" fill="#c94d51"/><rect x="28" y="39" width="124" height="43" rx="19" fill="#33365a"/><ellipse cx="90" cy="42" rx="62" ry="26" fill="#fff0e8"/><ellipse cx="90" cy="37" rx="52" ry="22" fill="#ff4f59"/><ellipse cx="90" cy="31" rx="39" ry="10" fill="#ff8990"/><path d="M22 18l-9-9m145 9 9-9M90 13V2" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></span><span class="game-tag">СКОРОСТЬ</span><strong>Реакция!</strong><small>Кто быстрее нажмёт?</small><span class="play-arrow">↗</span></button>
 <button class="game-card card-blue" data-game="tap"><span class="game-art"><svg viewBox="0 0 180 100" role="img" aria-label="Четыре разноцветные кнопки"><g stroke="#30345b" stroke-width="5"><ellipse cx="48" cy="37" rx="30" ry="17" fill="#ff5c62"/><ellipse cx="132" cy="37" rx="30" ry="17" fill="#438df5"/><ellipse cx="48" cy="78" rx="30" ry="17" fill="#ffc83e"/><ellipse cx="132" cy="78" rx="30" ry="17" fill="#55ce91"/></g><path d="M29 30q17-13 34 0M113 30q17-13 34 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></span><span class="game-tag">ДУЭЛЬ</span><strong>Тап-батл</strong><small>Затапай соперников</small><span class="play-arrow">↗</span></button>
@@ -34,10 +34,10 @@
 <button class="game-card card-green" data-game="footballpool"><span class="game-art">⚽</span><span class="game-tag">ФИЗИКА</span><strong>Футбольный пул</strong><small>Забивай мячи в ворота</small><span class="play-arrow">↗</span></button>
 <button class="game-card card-yellow" data-game="animalstack"><span class="game-art">🐄🐑</span><span class="game-tag">БАЛАНС</span><strong>Животные стопкой</strong><small>Построй самую высокую башню</small><span class="play-arrow">↗</span></button>
 <button class="game-card card-blue" data-game="bolts"><span class="game-art">🔩</span><span class="game-tag">ГОЛОВОЛОМКА</span><strong>Гайки и болты</strong><small>Рассортируй крепления</small><span class="play-arrow">↗</span></button>
-<button class="game-card card-coral" data-game="ringtoss"><span class="game-art">⭕</span><span class="game-tag">МЕТКОСТЬ</span><strong>Кольцеброс</strong><small>Закидывай кольца на стойки</small><span class="play-arrow">↗</span></button></section>
+<button class="game-card card-coral" data-game="ringtoss"><span class="game-art">⭕</span><span class="game-tag">МЕТКОСТЬ</span><strong>Кольцеброс</strong><small>Закидывай кольца на стойки</small><span class="play-arrow">↗</span></button><button class="game-card card-coral" data-game="paintmaze"><span class="game-art"><svg viewBox="0 0 180 100" role="img" aria-label="Шарик закрашивает клетки лабиринта"><g stroke="#273149" stroke-width="3"><path d="M25 20h38v20H25zM65 20h38v20H65zM105 20h38v20h-38zM25 42h38v20H25zM65 42h38v20H65zM105 42h38v20h-38zM45 64h38v20H45zM85 64h38v20H85z" fill="#e85a62"/><path d="M25 20h38v20H25zM65 20h38v20H65zM25 42h38v20H25z" fill="#6e91c4"/></g><circle cx="126" cy="72" r="11" fill="#fff" stroke="#273149" stroke-width="4"/><circle cx="122" cy="68" r="3" fill="#273149"/></svg></span><span class="game-tag">ГОЛОВОЛОМКА</span><strong>Закрась лабиринт</strong><small>Прокати шарик по всем клеткам</small><span class="play-arrow">↗</span></button></section>
 <footer>PARTYBOX <span>•</span> ИГРАЙТЕ ВМЕСТЕ</footer>
 </main>
 <section id="gameScreen" class="game-screen hidden"><button id="backBtn" class="back-btn">← Все игры</button><div id="gameContent"></div></section>
 </div>
-<script src="partybox.js?v=0.4.1"></script>
+<script src="partybox.js?v=0.5.0"></script>
 </body></html>
