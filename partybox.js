@@ -151,145 +151,115 @@ function animalstack(){
  $('#asDropBtn').onclick=()=>{if(falling)return;falling=true;drop.classList.add('animal-falling');const target=50+Math.sin(stack*1.7)*5,good=Math.abs(x-target)<12;setTimeout(()=>{if(good){stack++;score[turn]++;$('#asStatus').textContent='Отлично! Башня держится.';pile.style.transform='rotate('+(Math.random()*4-2)+'deg)';}else{$('#asStatus').textContent='Мимо! Башня рухнула. Начинаем заново.';stack=0;pile.innerHTML=''}turn=(turn+1)%players;drop.classList.remove('animal-falling');falling=false;x=50;paint();if(stack>=10)showGameOver('Башня из '+stack+' животных!')},420)};paint();loop();
 }
 function bolts(){
- header('Гайки и болты','Собери гайки одинакового цвета на одном болте. Перемещать можно только верхнюю гайку.');
+ header('Гайки и болты','Собери гайки одинакового цвета на одном болте. Гайка откручивается вращением вокруг оси болта.');
  const palette=['#ff5266','#36a5f5','#ffc342','#51ce91','#a47af4','#ff8b3d'];
- const namesColor=['Коралловые','Синие','Жёлтые','Зелёные','Фиолетовые','Оранжевые'];
- let level=1,moves=0,selected=-1,busy=false,history=[],stacks=[],colorCount=3,capacity=4,emptyCount=2;
+ let level=1,moves=0,selected=-1,busy=false,history=[],stacks=[],colorCount=3,capacity=4,emptyCount=2,scramble=[];
  content.insertAdjacentHTML('beforeend',`
  <div class="bolt-levelbar"><button class="bolt-small" id="boltPrev">‹</button><div><b id="boltLevel">УРОВЕНЬ 1</b><small id="boltDifficulty">ЛЁГКИЙ</small></div><button class="bolt-small" id="boltNext">›</button></div>
- <div class="bolt-status" id="boltStatus">Выбери верхнюю гайку, затем свободный болт или болт с таким же цветом.</div>
+ <div class="bolt-status" id="boltStatus">Выбери верхнюю гайку, затем болт для неё.</div>
  <div class="bolt-board3d" id="boltBoard"></div>
  <div class="bolt-toolbar"><span class="bolt-stat" id="boltMoves">ХОДЫ · 0</span><span class="bolt-stat" id="boltGoal">0 / 3 ЦВЕТА</span></div>
  <div class="bolt-actions"><button id="boltUndo">↶ ОТМЕНИТЬ</button><button id="boltReset">↻ ЗАНОВО</button><button id="boltHint">? ПОДСКАЗКА</button></div>
- <div class="bolt-levelnote" id="boltNote">Разложи каждый цвет отдельно. На одном болте помещается 4 гайки.</div>`);
- const board=$('#boltBoard'),status=$('#boltStatus');
- const clone=a=>a.map(s=>s.slice());
- function setup(){
-  colorCount=Math.min(6,3+Math.floor((level-1)/4));
-  capacity=4;emptyCount=2;
-  const totalSlots=colorCount+emptyCount;
-  const pool=[];for(let c=0;c<colorCount;c++)for(let n=0;n<capacity;n++)pool.push(c);
-  // A deterministic, mixed starting layout with two empty bolts; all colors remain solvable by sorting.
-  let seed=level*7919+37;const rand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
-  for(let i=pool.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
-  stacks=Array.from({length:totalSlots},()=>[]);
-  pool.forEach((v,i)=>stacks[i%colorCount].push(v));
-  // Shuffle positions inside the filled stacks for varied, progressively denser puzzles.
-  for(let k=0;k<level*13;k++){
-   const from=Math.floor(rand()*colorCount),to=Math.floor(rand()*colorCount);
-   if(from!==to&&stacks[from].length&&stacks[to].length<capacity)stacks[to].push(stacks[from].pop());
-  }
-  // Rebalance without changing the total number of nuts.
-  let all=stacks.slice(0,colorCount).flat();stacks=Array.from({length:totalSlots},()=>[]);
-  for(let i=0;i<all.length;i++)stacks[i%colorCount].push(all[i]);
-  // A second shuffle across columns keeps the level mixed but always leaves two spare bolts.
-  for(let k=0;k<level*18;k++){
-   const from=Math.floor(rand()*colorCount),to=Math.floor(rand()*totalSlots);
-   if(from!==to&&stacks[from].length&&stacks[to].length<capacity)stacks[to].push(stacks[from].pop());
-  }
-  // Make sure the puzzle is not already solved.
-  if(isSolved()) [stacks[0][0],stacks[1][0]]=[stacks[1][0],stacks[0][0]];
-  moves=0;selected=-1;history=[];busy=false;
-  $('#boltLevel').textContent='УРОВЕНЬ '+level;
-  $('#boltDifficulty').textContent=level<5?'ЛЁГКИЙ':level<10?'СРЕДНИЙ':level<16?'СЛОЖНЫЙ':'ЭКСПЕРТ';
-  $('#boltGoal').textContent='0 / '+colorCount+' ЦВЕТОВ';
-  status.textContent='Выбери верхнюю гайку, затем болт для неё.';
-  draw();
- }
+ <div class="bolt-levelnote" id="boltNote">На каждом болте должно остаться по 4 гайки одного цвета.</div>`);
+ const board=$('#boltBoard'),status=$('#boltStatus'),clone=a=>a.map(s=>s.slice());
  function isSolved(){return stacks.every(s=>!s.length||(s.length===capacity&&s.every(v=>v===s[0])))}
  function solvedCount(){return stacks.filter(s=>s.length===capacity&&s.every(v=>v===s[0])).length}
+ function setup(){
+  colorCount=Math.min(6,3+Math.floor((level-1)/4));capacity=4;emptyCount=2;
+  const total=colorCount+emptyCount;stacks=Array.from({length:total},(_,i)=>i<colorCount?[i,i,i,i]:[]);
+  let seed=level*104729+7919;const rand=()=>{seed=(seed*48271)%2147483647;return seed/2147483647};
+  scramble=[];
+  const target=14+level*5;let last=-1,guard=0;
+  while(scramble.length<target&&guard++<target*80){
+   const from=Math.floor(rand()*colorCount),v=stacks[from].at(-1);
+   if(from===last||v===undefined)continue;
+   if(stacks[from].length>1&&stacks[from].at(-2)!==v)continue;
+   const candidates=stacks.map((s,i)=>i!==from&&s.length<capacity&&(s.length===0||s.at(-1)!==v)?i:-1).filter(i=>i>=0);
+   if(!candidates.length)continue;
+   const to=candidates[Math.floor(rand()*candidates.length)];
+   stacks[to].push(stacks[from].pop());scramble.push([from,to]);last=to;
+  }
+  if(isSolved()&&scramble.length){const [a,b]=scramble.at(-1);stacks[b].push(stacks[a].pop())}
+  moves=0;selected=-1;history=[];busy=false;
+  $('#boltLevel').textContent='УРОВЕНЬ '+level;
+  $('#boltDifficulty').textContent=level<5?'ЛЁГКИЙ':level<9?'СРЕДНИЙ':level<15?'СЛОЖНЫЙ':'ЭКСПЕРТ';
+  $('#boltNote').textContent='Переноси только верхнюю гайку. Пустые болты помогают временно освобождать место.';
+  status.textContent='Выбери верхнюю гайку, затем болт для неё.';draw();
+ }
  function draw(){
-  const n=stacks.length;board.style.gridTemplateColumns='repeat('+Math.min(4,n)+',minmax(0,1fr))';
-  board.innerHTML=stacks.map((s,i)=>'<button class="bolt-column3 '+(selected===i?'is-selected':'')+'" data-slot="'+i+'" aria-label="Болт '+(i+1)+'"><span class="bolt-metal-base"></span><span class="bolt-metal-rod"></span><span class="bolt-thread"></span>'+s.map((v,j)=>'<span class="bolt-nut3 '+(j===s.length-1?'bolt-topnut':'')+'" style="--nut:'+palette[v]+';--nut-index:'+j+';--nut-color:'+v+'"><i class="bolt-hole"></i></span>').join('')+'</button>').join('');
-  $('#boltMoves').textContent='ХОДЫ · '+moves;
-  $('#boltGoal').textContent=solvedCount()+' / '+colorCount+' ЦВЕТОВ';
+  board.style.gridTemplateColumns='repeat('+Math.min(4,stacks.length)+',minmax(0,1fr))';
+  board.innerHTML=stacks.map((s,i)=>'<button class="bolt-column3 '+(selected===i?'is-selected':'')+'" data-slot="'+i+'" aria-label="Болт '+(i+1)+'"><span class="bolt-metal-base"></span><span class="bolt-metal-rod"></span><span class="bolt-thread"></span>'+s.map((v,j)=>'<span class="bolt-nut3 '+(j===s.length-1?'bolt-topnut':'')+'" style="--nut:'+palette[v]+';--nut-index:'+j+'"><i class="bolt-hole"></i><i class="bolt-nut-inner"></i></span>').join('')+'</button>').join('');
+  $('#boltMoves').textContent='ХОДЫ · '+moves;$('#boltGoal').textContent=solvedCount()+' / '+colorCount+' ЦВЕТОВ';
  }
  function selectSlot(i){
   if(busy)return;
-  if(selected<0){
-   if(!stacks[i].length){status.textContent='Этот болт пустой — выбери гайку на другом.';return}
-   selected=i;draw();const nut=board.querySelector('[data-slot="'+i+'"] .bolt-topnut');nut?.classList.add('nut-unscrew-spin');status.textContent='Гайка откручивается… теперь выбери болт.';return;
-  }
+  if(selected<0){if(!stacks[i].length){status.textContent='Этот болт пустой — выбери гайку.';return}selected=i;draw();const nut=board.querySelector('[data-slot="'+i+'"] .bolt-topnut');nut?.classList.add('nut-unscrew-spin');status.textContent='Гайка откручивается. Выбери болт, куда её перенести.';return}
   if(i===selected){selected=-1;draw();status.textContent='Выбор отменён.';return}
-  const from=stacks[selected],to=stacks[i],v=from[from.length-1];
-  if(to.length>=capacity){status.textContent='На этом болте уже нет места.';return}
-  if(to.length&&to[to.length-1]!==v){status.textContent='Можно класть только на гайку такого же цвета.';return}
+  const from=stacks[selected],to=stacks[i],v=from.at(-1);
+  if(to.length>=capacity){status.textContent='На этом болте нет места.';return}
+  if(to.length&&to.at(-1)!==v){status.textContent='Можно ставить только на гайку такого же цвета.';return}
   const src=selected;selected=-1;busy=true;history.push({stacks:clone(stacks),moves});
-  const col=board.querySelector('[data-slot="'+src+'"]'),nut=col?.querySelector('.bolt-topnut');
-  if(nut){nut.classList.add('nut-unscrew-spin');}
-  setTimeout(()=>{
-   stacks[i].push(stacks[src].pop());moves++;busy=false;draw();
-   if(isSolved()){status.textContent='Все цвета собраны! Отличная работа.';$('#boltNote').innerHTML='Уровень '+level+' пройден за '+moves+' ходов. <button class="bolt-continue" id="boltContinue">СЛЕДУЮЩИЙ УРОВЕНЬ →</button>';$('#boltContinue').onclick=()=>{level++;setup()}}
-   else status.textContent='Гайка закручена на место. Продолжай сортировку.';
-  },520);
+  const nut=board.querySelector('[data-slot="'+src+'"] .bolt-topnut');
+  if(nut){nut.classList.remove('nut-unscrew-spin');void nut.offsetWidth;nut.classList.add('nut-unscrew-spin')}
+  setTimeout(()=>{stacks[i].push(stacks[src].pop());moves++;busy=false;draw();
+   if(isSolved()){status.textContent='Все цвета собраны! Уровень пройден.';$('#boltNote').innerHTML='Уровень '+level+' пройден за '+moves+' ходов. <button class="bolt-continue" id="boltContinue">СЛЕДУЮЩИЙ УРОВЕНЬ →</button>';$('#boltContinue').onclick=()=>{level++;setup()}}
+   else status.textContent='Гайка закручена на новом болте. Продолжай!';
+  },560);
  }
  board.onclick=e=>{const b=e.target.closest('[data-slot]');if(b)selectSlot(+b.dataset.slot)};
  $('#boltUndo').onclick=()=>{if(busy||!history.length)return;const h=history.pop();stacks=clone(h.stacks);moves=h.moves;selected=-1;status.textContent='Последний ход отменён.';draw()};
- $('#boltReset').onclick=()=>setup();
- $('#boltPrev').onclick=()=>{level=Math.max(1,level-1);setup()};
- $('#boltNext').onclick=()=>{level++;setup()};
- $('#boltHint').onclick=()=>{let found=null;for(let i=0;i<stacks.length&&!found;i++)if(stacks[i].length)for(let j=0;j<stacks.length;j++)if(i!==j&&stacks[j].length<capacity&&(!stacks[j].length||stacks[j].at(-1)===stacks[i].at(-1))){found=[i,j];break}status.textContent=found?'Подсказка: попробуй переместить верхнюю гайку с болта '+(found[0]+1)+' на болт '+(found[1]+1)+'.':'Пока нет очевидного хода.'};
+ $('#boltReset').onclick=()=>setup();$('#boltPrev').onclick=()=>{level=Math.max(1,level-1);setup()};$('#boltNext').onclick=()=>{level++;setup()};
+ $('#boltHint').onclick=()=>{let found=null;for(let i=0;i<stacks.length&&!found;i++)if(stacks[i].length)for(let j=0;j<stacks.length;j++)if(i!==j&&stacks[j].length<capacity&&(!stacks[j].length||stacks[j].at(-1)===stacks[i].at(-1))){found=[i,j];break}status.textContent=found?'Подсказка: перенеси гайку с болта '+(found[0]+1)+' на болт '+(found[1]+1)+'.':'Сейчас нет доступного хода.'};
  setup();
 }
 function paintmaze(){
- header('Закрась лабиринт','Свайпни — шарик прокатится до стены и закрасит весь путь. Закрась всё поле!');
- const layouts=[
-  ['##','##'],
-  ['..####.','.#####.','#######','#######','.#####.','..###..'],
-  ['.#####.','#######','#######','..#####','..#####','...###.'],
-  ['..####.','.######','#######','######.','#####..','.###...']
- ];
- let level=1,painted=0,board=[],ball={x:0,y:0},busy=false,steps=0;
+ header('Закрась лабиринт','Свайпни — шарик прокатится до стены. Все клетки образуют непрерывный маршрут, тупиков без выхода нет.');
+ let level=1,board=[],ball={x:0,y:0},busy=false;
  content.insertAdjacentHTML('beforeend',`
  <div class="pm-top"><span class="pm-level" id="pmLevel">УРОВЕНЬ 1</span><span class="pm-progress" id="pmProgress">0%</span></div>
  <div class="pm-board-wrap"><div class="pm-board" id="pmBoard" role="application" aria-label="Лабиринт"></div></div>
- <div class="pm-help" id="pmHelp">Свайпни к соседней клетке — один ход за раз</div>
- 
+ <div class="pm-help" id="pmHelp">Свайпни в направлении маршрута. Шарик докатится до стены.</div>
  <button class="pm-reset" id="pmReset">↻ Начать уровень заново</button>`);
  const boardEl=$('#pmBoard'),help=$('#pmHelp');
+ let width=4,height=4;
  function makeLevel(){
-  const mask=layouts[(level-1)%layouts.length];board=[];painted=0;steps=0;
-  mask.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='#')board.push({x,y,paint:false})}));
-  const first=[...board].sort((a,b)=>b.y-a.y||a.x-b.x)[0];ball={x:first.x,y:first.y};
-  const start=board.find(c=>c.x===ball.x&&c.y===ball.y);if(start)start.paint=true;
-  draw();
+  width=Math.min(8,4+Math.floor((level-1)/3));height=Math.min(10,4+Math.floor((level-1)/2));
+  board=[];
+  for(let y=0;y<height;y++){
+   if(y%2===0){for(let x=0;x<width;x++)board.push({x,y,paint:false})}
+   else {const x=(Math.floor(y/2)%2===0)?width-1:0;board.push({x,y,paint:false})}
+  }
+  ball={x:0,y:0};const first=cellAt(0,0);if(first)first.paint=true;draw();
+  help.textContent='Уровень '+level+'. Начни свайпом вправо.';
  }
  function cellAt(x,y){return board.find(c=>c.x===x&&c.y===y)}
  function draw(){
-  const mask=layouts[(level-1)%layouts.length],width=mask[0].length,height=mask.length;
-  boardEl.style.gridTemplateColumns='repeat('+width+', minmax(0,1fr))';boardEl.innerHTML='';
+  boardEl.style.gridTemplateColumns='repeat('+width+',minmax(0,1fr))';boardEl.innerHTML='';
   for(let y=0;y<height;y++)for(let x=0;x<width;x++){
    const cell=cellAt(x,y),el=document.createElement('div');el.className='pm-cell'+(cell?(cell.paint?' painted':' open'):' void');
    if(cell&&x===ball.x&&y===ball.y){el.classList.add('has-ball');el.innerHTML='<span class="pm-ball"><i></i></span>'}
    boardEl.appendChild(el);
   }
-  const total=board.length;$('#pmProgress').textContent=Math.round(board.filter(c=>c.paint).length/total*100)+'%';
-  $('#pmLevel').textContent='УРОВЕНЬ '+level;
+  $('#pmProgress').textContent=Math.round(board.filter(c=>c.paint).length/board.length*100)+'%';$('#pmLevel').textContent='УРОВЕНЬ '+level;
  }
  function slide(dx,dy){
-  if(busy)return;
-  let x=ball.x,y=ball.y,path=[];
+  if(busy)return;let x=ball.x,y=ball.y,path=[];
   while(cellAt(x+dx,y+dy)){x+=dx;y+=dy;path.push({x,y})}
-  if(!path.length){help.textContent='Шарик упёрся в стену. Попробуй другое направление.';return}
-  busy=true;steps++;let n=0;
-  const animate=()=>{
-   if(n<path.length){const p=path[n++];ball={x:p.x,y:p.y};const tile=cellAt(p.x,p.y);if(tile)tile.paint=true;draw();requestAnimationFrame(()=>setTimeout(animate,42));return}
-   const done=board.every(c=>c.paint);
-   help.textContent=done?'Поле полностью закрашено! Отлично!':'Шарик докатился до стены. Выбирай следующее направление!';
-   busy=false;
-   if(done)setTimeout(()=>{level++;makeLevel();help.textContent='Новый уровень! Закрась все клетки.'},700);
-  };
-  animate();
+  if(!path.length){help.textContent='Там стена. Попробуй повернуть на следующем участке.';return}
+  busy=true;let n=0;
+  const animate=()=>{if(n<path.length){const p=path[n++];ball={x:p.x,y:p.y};const tile=cellAt(p.x,p.y);if(tile)tile.paint=true;draw();requestAnimationFrame(()=>setTimeout(animate,46));return}
+   const done=board.every(c=>c.paint);busy=false;
+   if(done){help.textContent='Маршрут пройден! Следующий уровень…';setTimeout(()=>{level++;makeLevel()},650)}
+   else help.textContent='Уперся в стену. Поверни и продолжай по коридору.';
+  };animate();
  }
  let start=null;
  boardEl.addEventListener('pointerdown',e=>{if(busy)return;start={x:e.clientX,y:e.clientY};boardEl.setPointerCapture(e.pointerId);e.preventDefault()});
  boardEl.addEventListener('pointerup',e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;if(Math.hypot(dx,dy)<18)return;if(Math.abs(dx)>Math.abs(dy))slide(dx>0?1:-1,0);else slide(0,dy>0?1:-1)});
  boardEl.addEventListener('pointercancel',()=>start=null);
-
  const key=e=>{if(!screen.classList.contains('hidden')&&current==='paintmaze'){const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(d){e.preventDefault();slide(...d)}}};
  if(window.__partyboxPaintMazeKey)window.removeEventListener('keydown',window.__partyboxPaintMazeKey);window.__partyboxPaintMazeKey=key;window.addEventListener('keydown',key);
- $('#pmReset').onclick=()=>{makeLevel();help.textContent='Уровень начат заново.'};
- makeLevel();
+ $('#pmReset').onclick=()=>makeLevel();makeLevel();
 }
 
 function ringtoss(){
@@ -304,5 +274,5 @@ function ringtoss(){
  function release(){if(!drag)return;drag=false;rings--;const targets=[25,50,75],nearest=targets.reduce((a,b)=>Math.abs(b-aimX)<Math.abs(a-aimX)?b:a),dist=Math.abs(nearest-aimX);ring.style.left=aimX+'%';ring.classList.remove('ring-animate');void ring.offsetWidth;ring.classList.add('ring-animate');setTimeout(()=>{if(dist<5){score+=nearest===50?3:2;$('#rtStatus').textContent='Точное попадание! +'+(nearest===50?3:2)}else if(dist<12){score++;$('#rtStatus').textContent='Зацепил стойку! +1'}else $('#rtStatus').textContent='Мимо! Попробуй ещё.';turn=(turn+1)%players;paint();if(rings===0)showGameOver('Очки: '+score)},650);aim.style.display='none'}
  scene.onpointerdown=begin;scene.onpointermove=move;scene.onpointerup=release;$('#rtThrow').onclick=()=>{if(!drag){drag=true;aimX=50;release()}};paint();
 }
-if('serviceWorker'in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./partybox-sw.js?v=0.5.0').catch(()=>{}))}
+if('serviceWorker'in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./partybox-sw.js?v=0.7.2').catch(()=>{}))}
 })();
