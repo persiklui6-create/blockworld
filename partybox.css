@@ -75,3 +75,24 @@ html,body{background:#e8faff}
 .wind-circle{width:31px;height:31px;border:3px solid var(--wind-color);border-radius:50%;display:grid;place-items:center;font-size:21px;font-weight:1000;background:#fff}
 .arch-crosshair-hint{position:absolute;z-index:2;bottom:10px;left:0;right:0;text-align:center;color:#fff;text-shadow:0 2px 3px #24364b;font-size:10px;font-weight:1000;letter-spacing:1.2px;pointer-events:none}
 @media(max-width:420px){.arch3d-wrap{height:62vh;min-height:360px}.wind-overlay{top:7px;left:7px;right:7px;max-width:290px}}
+
+/* PartyBox 0.5.0 — Paint the maze */
+.pm-top{display:flex;align-items:center;justify-content:space-between;max-width:560px;margin:14px auto 10px}
+.pm-level,.pm-progress{font-size:12px;font-weight:1000;letter-spacing:1px;color:#e8eaf5;background:#252b38;border:1px solid #414b60;border-radius:10px;padding:9px 13px}
+.pm-progress{color:#ff777d}
+.pm-board-wrap{display:grid;place-items:center;width:100%;padding:14px 8px 18px}
+.pm-board{width:min(88vw,470px);display:grid;gap:5px;touch-action:none;user-select:none;padding:10px;border-radius:16px;background:#171b23;border:1px solid #30394a;box-shadow:0 12px 30px #0004}
+.pm-cell{aspect-ratio:1;border-radius:4px;position:relative;min-width:0}
+.pm-cell.void{visibility:hidden}
+.pm-cell.open{background:linear-gradient(145deg,#7895c2,#536f9d);box-shadow:inset 0 1px 2px #ffffff55,inset 0 -3px 0 #354b70}
+.pm-cell.painted{background:linear-gradient(145deg,#f16a70,#c83e50);box-shadow:inset 0 1px 2px #ffffff55,inset 0 -3px 0 #922d42}
+.pm-cell.has-ball{z-index:2}
+.pm-ball{position:absolute;inset:9%;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff 0 13%,#f3f3f7 30%,#aeb6c8 72%,#697387 100%);border:2px solid #fff;box-shadow:0 3px 5px #101522aa;animation:pm-bob .22s ease-in-out infinite alternate}
+.pm-ball i{position:absolute;width:22%;height:17%;left:22%;top:18%;border-radius:50%;background:#fff;filter:blur(1px)}
+@keyframes pm-bob{to{transform:translateY(-2px)}}
+.pm-help{text-align:center;color:#aab3c5;font-size:13px;font-weight:700;min-height:20px;margin:0 0 12px}
+.pm-controls{display:grid;justify-items:center;gap:5px;margin:0 auto 12px}
+.pm-controls>button,.pm-controls>div button{width:48px;height:42px;border:1px solid #4a566b;border-radius:10px;background:#252d3b;color:#fff;font-size:22px;font-weight:900;box-shadow:0 3px #111722}
+.pm-controls>div{display:flex;gap:7px}
+.pm-controls button:active{transform:translateY(2px);box-shadow:0 1px #111722}
+.pm-reset{display:block;margin:0 auto 18px;border:1px solid #465064;border-radius:11px;padding:10px 16px;background:#202632;color:#cbd3e1;font-weight:800}
