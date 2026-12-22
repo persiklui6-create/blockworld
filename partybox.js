@@ -158,11 +158,16 @@ function bolts(){
  $('#boltReset').onclick=()=>{stacks=[[0,1],[2,0],[1,3],[3,2],[],[]];moves=0;selected=-1;draw()};draw();
 }
 function ringtoss(){
- header('Кольцеброс','Потяни кольцо назад и отпусти, чтобы забросить его на стойку.');
- let score=0,turn=0, rings=5,drag=false,power=0;content.insertAdjacentHTML('beforeend','<div class="turn-banner" id="rtTurn"></div><div class="status" id="rtScore">КОЛЬЦА: 5 • ОЧКИ: 0</div><div class="ring-scene" id="rtScene"><div class="ring-post" style="left:25%;height:90px"></div><div class="ring-post" style="left:50%;height:135px"></div><div class="ring-post" style="left:75%;height:105px"></div><div class="ring-projectile" id="rtRing"></div></div><div class="status" id="rtStatus">Сделай свайп назад, чтобы бросить кольцо.</div><button class="big-action" id="rtThrow">БРОСИТЬ КОЛЬЦО</button>');
- const scene=$('#rtScene'),ring=$('#rtRing');function paint(){ $('#rtTurn').style.background=colors[turn];$('#rtTurn').textContent=names[turn]+' — бросок';$('#rtScore').textContent='КОЛЬЦА: '+rings+' • ОЧКИ: '+score}
- function toss(){if(rings<=0)return;rings--;const aim=Math.random()*100,hit=Math.abs(aim-50)<18;ring.style.left=aim+'%';ring.classList.remove('ring-animate');void ring.offsetWidth;ring.classList.add('ring-animate');setTimeout(()=>{if(hit){score+=Math.abs(aim-50)<7?3:1;$('#rtStatus').textContent='Попал на стойку!'}else $('#rtStatus').textContent='Кольцо мимо!';turn=(turn+1)%players;paint();if(rings===0)showGameOver('Очки: '+score)},650)}$('#rtThrow').onclick=toss;scene.onpointerup=()=>{if(drag){drag=false;toss()}};paint();
+ header('Кольцеброс','Потяни кольцо назад, наведи на стойку и отпусти. Чем точнее — тем больше очков.');
+ let score=0,turn=0,rings=5,drag=false,startX=50,aimX=50;
+ content.insertAdjacentHTML('beforeend','<div class="turn-banner" id="rtTurn"></div><div class="status" id="rtScore">КОЛЬЦА: 5 • ОЧКИ: 0</div><div class="ring-scene" id="rtScene"><div class="ring-post" style="left:25%;height:90px"></div><div class="ring-post" style="left:50%;height:135px"></div><div class="ring-post" style="left:75%;height:105px"></div><div class="ring-projectile" id="rtRing"></div><div class="ring-aim" id="rtAim"></div></div><div class="status" id="rtStatus">Зажми кольцо внизу, потяни к стойке и отпусти.</div><button class="big-action" id="rtThrow">БРОСИТЬ</button>');
+ const scene=$('#rtScene'),ring=$('#rtRing'),aim=$('#rtAim');
+ function paint(){ $('#rtTurn').style.background=colors[turn];$('#rtTurn').textContent=names[turn]+' — бросок';$('#rtScore').textContent='КОЛЬЦА: '+rings+' • ОЧКИ: '+score}
+ function pos(e){const r=scene.getBoundingClientRect();return{x:Math.max(5,Math.min(95,(e.clientX-r.left)/r.width*100)),y:(e.clientY-r.top)/r.height*100}}
+ function begin(e){if(!rings||drag)return;drag=true;scene.setPointerCapture(e.pointerId);const p=pos(e);startX=p.x;aimX=p.x;ring.style.left=p.x+'%';ring.style.bottom='18px';aim.style.display='block';}
+ function move(e){if(!drag)return;const p=pos(e);aimX=p.x;ring.style.left=p.x+'%';aim.style.left=p.x+'%';aim.style.bottom='65px';aim.style.height=Math.max(40,Math.min(190,(1-p.y/100)*260))+'px'}
+ function release(){if(!drag)return;drag=false;rings--;const targets=[25,50,75],nearest=targets.reduce((a,b)=>Math.abs(b-aimX)<Math.abs(a-aimX)?b:a),dist=Math.abs(nearest-aimX);ring.style.left=aimX+'%';ring.classList.remove('ring-animate');void ring.offsetWidth;ring.classList.add('ring-animate');setTimeout(()=>{if(dist<5){score+=nearest===50?3:2;$('#rtStatus').textContent='Точное попадание! +'+(nearest===50?3:2)}else if(dist<12){score++;$('#rtStatus').textContent='Зацепил стойку! +1'}else $('#rtStatus').textContent='Мимо! Попробуй ещё.';turn=(turn+1)%players;paint();if(rings===0)showGameOver('Очки: '+score)},650);aim.style.display='none'}
+ scene.onpointerdown=begin;scene.onpointermove=move;scene.onpointerup=release;$('#rtThrow').onclick=()=>{if(!drag){drag=true;aimX=50;release()}};paint();
 }
-
 if('serviceWorker'in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./partybox-sw.js?v=0.4.0').catch(()=>{}))}
 })();
