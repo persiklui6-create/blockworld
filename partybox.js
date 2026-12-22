@@ -151,12 +151,39 @@ function animalstack(){
  $('#asDropBtn').onclick=()=>{if(falling)return;falling=true;drop.classList.add('animal-falling');const target=50+Math.sin(stack*1.7)*5,good=Math.abs(x-target)<12;setTimeout(()=>{if(good){stack++;score[turn]++;$('#asStatus').textContent='Отлично! Башня держится.';pile.style.transform='rotate('+(Math.random()*4-2)+'deg)';}else{$('#asStatus').textContent='Мимо! Башня рухнула. Начинаем заново.';stack=0;pile.innerHTML=''}turn=(turn+1)%players;drop.classList.remove('animal-falling');falling=false;x=50;paint();if(stack>=10)showGameOver('Башня из '+stack+' животных!')},420)};paint();loop();
 }
 function bolts(){
- header('Гайки и болты','Снимай гайки с болтов и ставь на болт такого же цвета. Освободи все крепления!');
- const cols=['#ff665f','#4d9bea','#ffc843','#60c98d'];let moves=0,selected=-1,stacks=[[0,1],[2,0],[1,3],[3,2],[],[]];
- content.insertAdjacentHTML('beforeend','<div class="status" id="boltStatus">Выбери верхнюю гайку, затем подходящий болт.</div><div class="bolt-board" id="boltBoard"></div><div class="score-row"><span class="score-pill" id="boltMoves">ХОДЫ: 0</span><span class="score-pill">ЦЕЛЬ: ОСВОБОДИТЬ ВСЕ</span></div><button class="big-action" id="boltReset">ЗАНОВО</button>');
- const board=$('#boltBoard');function draw(){board.innerHTML=stacks.map((s,i)=>'<button class="bolt-slot '+(selected===i?'picked':'')+'" data-slot="'+i+'"><i class="bolt-rod"></i>'+s.map((v,j)=>'<i class="bolt-nut" style="--nut:'+cols[v]+';bottom:'+(j*25+8)+'px"></i>').join('')+'</button>').join('');$('#boltMoves').textContent='ХОДЫ: '+moves}
- board.onclick=e=>{let b=e.target.closest('[data-slot]');if(!b)return;let i=+b.dataset.slot;if(selected<0){if(stacks[i].length){selected=i;$('#boltStatus').textContent='Теперь выбери болт для гайки.'}}else if(i===selected){selected=-1}else if(stacks[i].length<3&&(!stacks[i].length||stacks[i][stacks[i].length-1]===stacks[selected][stacks[selected].length-1])){stacks[i].push(stacks[selected].pop());moves++;selected=-1;if(stacks.every(s=>s.length===0||s.every(v=>v===s[0]))&&stacks.slice(0,4).every(s=>s.length===0||s.length===2))showGameOver('Гайки рассортированы!');}else{$('#boltStatus').textContent='Сюда нельзя — нужен такой же цвет и свободное место.'}draw()};
- $('#boltReset').onclick=()=>{stacks=[[0,1],[2,0],[1,3],[3,2],[],[]];moves=0;selected=-1;draw()};draw();
+ header('Гайки и болты','Откручивай гайки и сортируй их по цветам. Нажми на гайку, затем на подходящий болт.');
+ const cols=['#ff665f','#4d9bea','#ffc843','#60c98d'];
+ let moves=0,selected=-1,stacks=[[0,1],[2,0],[1,3],[3,2],[],[]],busy=false;
+ content.insertAdjacentHTML('beforeend','<div class="status" id="boltStatus">Выбери верхнюю гайку, затем болт для неё.</div><div class="bolt-board" id="boltBoard"></div><div class="score-row"><span class="score-pill" id="boltMoves">ХОДЫ: 0</span><span class="score-pill">ЦЕЛЬ: РАССОРТИРОВАТЬ</span></div><button class="big-action" id="boltReset">ЗАНОВО</button>');
+ const board=$('#boltBoard'),status=$('#boltStatus');
+ function draw(){
+  board.innerHTML=stacks.map((s,i)=>'<button class="bolt-slot '+(selected===i?'picked':'')+'" data-slot="'+i+'" aria-label="Болт '+(i+1)+'"><span class="bolt-base"></span><span class="bolt-rod"></span>'+s.map((v,j)=>'<span class="bolt-nut" style="--nut:'+cols[v]+';--stack:'+j+'"><i></i></span>').join('')+'</button>').join('');
+  $('#boltMoves').textContent='ХОДЫ: '+moves;
+ }
+ function solved(){return stacks.every(s=>!s.length||s.every(v=>v===s[0]))&&stacks.slice(0,4).every(s=>s.length===0||s.length===2)}
+ board.onclick=e=>{
+  const b=e.target.closest('[data-slot]');if(!b||busy)return;
+  const i=+b.dataset.slot;
+  if(selected<0){
+   if(!stacks[i].length){status.textContent='Этот болт уже пустой.';return}
+   selected=i;status.textContent='Гайка откручивается… выбери болт того же цвета.';draw();
+   const picked=board.querySelector('[data-slot="'+i+'"]');picked?.classList.add('unscrewing');
+   return;
+  }
+  if(i===selected){selected=-1;status.textContent='Выбор отменён.';draw();return}
+  const from=stacks[selected],to=stacks[i],color=from[from.length-1];
+  if(to.length>=3||(to.length&&to[to.length-1]!==color)){status.textContent='Нужен пустой болт или гайка такого же цвета.';return}
+  busy=true;const src=selected;selected=-1;
+  const source=board.querySelector('[data-slot="'+src+'"]'),dest=board.querySelector('[data-slot="'+i+'"]');
+  source?.classList.add('unscrewing');dest?.classList.add('receiving');
+  setTimeout(()=>{
+   stacks[i].push(stacks[src].pop());moves++;draw();busy=false;
+   status.textContent=solved()?'Отлично! Все гайки рассортированы.':'Гайка на месте. Продолжай сортировку.';
+   if(solved())showGameOver('Все гайки рассортированы за '+moves+' ходов!');
+  },460);
+ };
+ $('#boltReset').onclick=()=>{stacks=[[0,1],[2,0],[1,3],[3,2],[],[]];moves=0;selected=-1;status.textContent='Выбери верхнюю гайку, затем болт для неё.';draw()};
+ draw();
 }
 function paintmaze(){
  header('Закрась лабиринт','Двигай шарик на одну соседнюю клетку за свайп. Закрась всё поле!');
@@ -170,7 +197,7 @@ function paintmaze(){
  <div class="pm-top"><span class="pm-level" id="pmLevel">УРОВЕНЬ 1</span><span class="pm-progress" id="pmProgress">0%</span></div>
  <div class="pm-board-wrap"><div class="pm-board" id="pmBoard" role="application" aria-label="Лабиринт"></div></div>
  <div class="pm-help" id="pmHelp">Свайпни к соседней клетке — один ход за раз</div>
- <div class="pm-controls"><button data-dir="up" aria-label="Вверх">↑</button><div><button data-dir="left" aria-label="Влево">←</button><button data-dir="down" aria-label="Вниз">↓</button><button data-dir="right" aria-label="Вправо">→</button></div></div>
+ 
  <button class="pm-reset" id="pmReset">↻ Начать уровень заново</button>`);
  const boardEl=$('#pmBoard'),help=$('#pmHelp');
  function makeLevel(){
@@ -198,7 +225,7 @@ function paintmaze(){
   if(!tile){help.textContent='Там край поля. Выбери соседнюю клетку.';return}
   busy=true;
   const from={x:ball.x,y:ball.y};ball={x:nx,y:ny};tile.paint=true;steps++;
-  boardEl.style.setProperty('--pm-move-x',(dx*100)+'%');
+  boardEl.style.setProperty('--pm-dx',dx);boardEl.style.setProperty('--pm-dy',dy);
   draw();
   const done=board.every(c=>c.paint);
   help.textContent=done?'Поле полностью закрашено! Отлично!':'Клетка закрашена. Продолжай!';
@@ -208,7 +235,7 @@ function paintmaze(){
  boardEl.addEventListener('pointerdown',e=>{if(busy)return;start={x:e.clientX,y:e.clientY};boardEl.setPointerCapture(e.pointerId);e.preventDefault()});
  boardEl.addEventListener('pointerup',e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;if(Math.hypot(dx,dy)<18)return;if(Math.abs(dx)>Math.abs(dy))slide(dx>0?1:-1,0);else slide(0,dy>0?1:-1)});
  boardEl.addEventListener('pointercancel',()=>start=null);
- content.querySelectorAll('[data-dir]').forEach(btn=>btn.onclick=()=>{const d=btn.dataset.dir;slide(d==='right'?1:d==='left'?-1:0,d==='down'?1:d==='up'?-1:0)});
+
  const key=e=>{if(!screen.classList.contains('hidden')&&current==='paintmaze'){const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(d){e.preventDefault();slide(...d)}}};
  if(window.__partyboxPaintMazeKey)window.removeEventListener('keydown',window.__partyboxPaintMazeKey);window.__partyboxPaintMazeKey=key;window.addEventListener('keydown',key);
  $('#pmReset').onclick=()=>{makeLevel();help.textContent='Уровень начат заново.'};
