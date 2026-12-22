@@ -445,3 +445,31 @@
 #airbar span.full{color:#baf1ff;opacity:1;text-shadow:0 0 7px #65dfff}
 @media screen and (orientation:landscape) and (max-height:600px){#healthbar,#hungerbar{bottom:100px}#airbar{bottom:128px}}
 @media screen and (orientation:landscape) and (max-height:420px){#healthbar,#hungerbar{bottom:88px}#airbar{bottom:116px}}
+
+/* HUD alignment: hunger left, health right, both just above hotbar */
+#hungerbar{
+  left:max(12px,calc(50% - 225px)) !important;
+  right:auto !important;
+  bottom:96px !important;
+  transform:none !important;
+}
+#healthbar{
+  right:max(12px,calc(50% - 225px)) !important;
+  left:auto !important;
+  bottom:96px !important;
+  transform:none !important;
+}
+#airbar{
+  left:max(12px,calc(50% - 225px)) !important;
+  right:auto !important;
+  bottom:124px !important;
+  transform:none !important;
+}
+@media screen and (orientation:landscape) and (max-height:600px){
+  #hungerbar,#healthbar{bottom:76px !important}
+  #airbar{bottom:103px !important}
+}
+@media screen and (orientation:landscape) and (max-height:420px){
+  #hungerbar,#healthbar{bottom:66px !important}
+  #airbar{bottom:91px !important}
+}
