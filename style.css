@@ -473,3 +473,6 @@
   #hungerbar,#healthbar{bottom:66px !important}
   #airbar{bottom:91px !important}
 }
+
+#crosshair{z-index:30;display:block!important;pointer-events:none!important;opacity:1;color:#fff;text-shadow:0 0 3px #000,0 0 6px #000}
+#game,#game canvas{touch-action:none}
