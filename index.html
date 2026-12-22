@@ -11,8 +11,8 @@
 <meta name="apple-touch-fullscreen" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
-<title>DaynDraft 19.7</title>
-<link rel="stylesheet" href="style.css?v=19.7">
+<title>DaynDraft 19.8</title>
+<link rel="stylesheet" href="style.css?v=19.8">
 </head>
 <body>
 <div id="game"></div>
@@ -20,13 +20,21 @@
   <section class="panel">
     <div class="brand">DAYN<span>DRAFT</span><small>ВОЗРОЖДЕНИЕ МИРА</small></div>
     <p class="tagline">Исследуй. Строй. Выживай.</p>
-    <div class="menuActions"><button id="menuSettings" class="secondary">НАСТРОЙКИ</button><button id="menuExit" class="secondary">ВЫЙТИ ИЗ ИГРЫ</button></div>
-    <label for="mode">РЕЖИМ ИГРЫ</label>
-    <select id="mode"><option value="survival">Выживание</option><option value="creative">Творческий</option><option value="spectator">Наблюдатель</option></select>
-    <button id="newWorld" class="primary">НОВЫЙ МИР</button>
-    <button id="continueWorld" class="secondary">ПРОДОЛЖИТЬ ПОСЛЕДНИЙ МИР</button>
-    <div id="worldList"></div>
-    <p class="note">Миры сохраняются на этом устройстве</p>
+    <div id="mainMenuButtons" class="mainMenuButtons">
+      <button id="singlePlayer" class="primary">ОДИНОЧНАЯ ИГРА</button>
+      <button id="networkPlay" class="secondary">СЕТЕВАЯ ИГРА</button>
+      <button id="menuSettings" class="secondary">НАСТРОЙКИ</button>
+      <button id="menuExit" class="secondary">ВЫЙТИ ИЗ ИГРЫ</button>
+    </div>
+    <div id="worldPicker" class="worldPicker hidden">
+      <button id="backToMainMenu" class="backMenu">← ГЛАВНОЕ МЕНЮ</button>
+      <label for="mode">РЕЖИМ ИГРЫ</label>
+      <select id="mode"><option value="survival">Выживание</option><option value="creative">Творческий</option><option value="spectator">Наблюдатель</option></select>
+      <button id="newWorld" class="primary">СОЗДАТЬ НОВЫЙ МИР</button>
+      <button id="continueWorld" class="secondary">ПРОДОЛЖИТЬ ПОСЛЕДНИЙ МИР</button>
+      <div id="worldList"></div>
+      <p class="note">Миры сохраняются на этом устройстве</p>
+    </div>
   </section>
 </div>
   <div id="settingsPanel" class="hidden">
@@ -63,7 +71,7 @@
   <div id="toast"></div>
   <div id="healthbar" aria-label="Здоровье"></div>
   <div id="hungerbar" aria-label="Голод"></div>
-  <div id="versionTag">v19.7</div>
+  <div id="versionTag">v19.8</div>
   <div id="hotbar">
     <button data-slot="0" aria-label="Слот 1"><span class="hotbarEmpty">—</span></button>
     <button data-slot="1" aria-label="Слот 2"><span class="hotbarEmpty">—</span></button>
@@ -92,7 +100,7 @@
     <button id="flyUpBtn">▲</button><button id="flyDownBtn">▼</button>
   </div>
 </div>
-<script type="module" src="game.js?v=19.7"></script>
+<script type="module" src="game.js?v=19.8"></script>
 <script>
 if ("serviceWorker" in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
@@ -102,7 +110,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./service-worker.js?v=19.7", {scope:"./"});
+      const reg = await navigator.serviceWorker.register("./service-worker.js?v=19.8", {scope:"./"});
       reg.update();
       document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update(); });
     } catch (err) { console.warn("DaynDraft update check failed", err); }
